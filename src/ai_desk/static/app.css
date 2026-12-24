@@ -744,3 +744,57 @@ td {
     scroll-behavior: auto !important;
   }
 }
+
+/* Approval queue */
+
+.queue-item {
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.queue-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.75rem;
+}
+
+.queue-item dl {
+  margin: 0.75rem 0;
+}
+
+.queue-item h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.queue-item .draft p {
+  margin: 0.25rem 0 0;
+}
+
+.flag {
+  margin: 0.5rem 0;
+  padding-left: 0.6rem;
+  border-left: 4px solid var(--warn);
+  font-weight: 600;
+}
+
+/* Each status differs in its word and border style as well as colour. */
+.badge {
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  font-weight: 700;
+}
+
+.badge-pending {
+  border: 2px dashed var(--warn);
+}
+
+.badge-approved {
+  border: 2px solid var(--accent);
+}
+
+.badge-rejected {
+  border: 4px double var(--danger);
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fixwelldemo.com/contracts/ai-desk.triage.response.json",
+  "title": "ai-desk.triage.response",
+  "description": "Body of the 201 (queued) and 200 (already queued) answers of POST /api/v1/triage. Owner: ai-desk. Consumers: automation, ops-app. All data is fictional.",
+  "type": "object",
+  "required": ["approval_id", "run_id", "status", "triage", "customer_on_file", "injection_markers"],
+  "additionalProperties": false,
+  "properties": {
+    "approval_id": { "type": "string", "format": "uuid" },
+    "run_id": { "type": "string", "format": "uuid" },
+    "status": {
+      "description": "The state the item was queued in. A redelivery gets the first answer again, even after a decision.",
+      "const": "pending"
+    },
+    "triage": {
+      "type": "object",
+      "required": ["category", "urgency", "needs_human", "suggested_action", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "enum": ["plumbing", "electrical", "cleaning", "appliance_repair", "billing", "other"]
+        },
+        "urgency": { "enum": ["emergency", "urgent", "routine"] },
+        "needs_human": { "type": "boolean" },
+        "suggested_action": {
+          "enum": ["book_visit", "send_quote", "ask_for_details", "escalate", "no_action"]
+        },
+        "summary": { "type": "string" }
+      }
+    },
+    "customer_on_file": {
+      "description": "Whether the address given is that of a known customer. The address is not verified.",
+      "type": "boolean"
+    },
+    "injection_markers": {
+      "description": "Names of heuristics that found text addressed to an assistant in the message.",
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

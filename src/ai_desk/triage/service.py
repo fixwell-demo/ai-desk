@@ -4,6 +4,8 @@ import hashlib
 import hmac
 import logging
 import re
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from datetime import date, timedelta
 from typing import Literal
 from uuid import UUID
@@ -80,7 +82,11 @@ def hash_ip(secret: bytes, ip: str) -> str:
 
 
 async def _reached_limit(
-    sessionmaker: async_sessionmaker[AsyncSession], settings: Settings, ip_hash: str
+    sessionmaker: async_sessionmaker[AsyncSession],
+    settings: Settings,
+    ip_hash: str,
+    *,
+    per_visitor: bool,
 ) -> Reason | None:
     # The database's clock throughout: it is the one that stamps created_at.
     spent_today = select(func.coalesce(func.sum(TriageRun.cost_usd), 0)).where(
@@ -92,7 +98,10 @@ async def _reached_limit(
     async with sessionmaker() as session:
         if (await session.execute(spent_today)).scalar_one() >= settings.daily_budget_usd:
             return "daily_budget_reached"
-        if (await session.execute(visitor_runs)).scalar_one() >= settings.live_runs_per_hour:
+        if (
+            per_visitor
+            and (await session.execute(visitor_runs)).scalar_one() >= settings.live_runs_per_hour
+        ):
             return "visitor_limit_reached"
     return None
 
@@ -134,10 +143,8 @@ async def _reserve(
     return run.id
 
 
-async def _record(
-    sessionmaker: async_sessionmaker[AsyncSession], run_id: UUID, outcome: TriageOutcome
-) -> None:
-    """Replaces the reservation with what the run really was."""
+async def apply_record(session: AsyncSession, run_id: UUID, outcome: TriageOutcome) -> None:
+    """Replaces the reservation with what the run really was. The caller commits."""
     result = outcome.result
     if result is not None:
         result = result.model_copy(
@@ -163,9 +170,60 @@ async def _record(
         )
         .returning(TriageRun.id)
     )
-    async with sessionmaker() as session:
-        (await session.execute(statement)).scalar_one()
-        await session.commit()
+    (await session.execute(statement)).scalar_one()
+
+
+class NotLive(Exception):
+    """A live run is not possible now. Nothing was spent or stored."""
+
+    def __init__(self, reason: Reason) -> None:
+        super().__init__(reason)
+        self.reason: Reason = reason
+
+
+@asynccontextmanager
+async def reserved_run(
+    inquiry: Inquiry,
+    *,
+    sample_id: str | None,
+    ip_hash: str,
+    per_visitor: bool,
+    settings: Settings,
+    sessionmaker: async_sessionmaker[AsyncSession],
+    slots: LiveSlots,
+) -> AsyncGenerator[UUID]:
+    """A live slot and the id of a run already counted at its worst, or `NotLive`."""
+    # A run that cannot be counted does not happen: without the database nothing is live.
+    try:
+        reason = await _reached_limit(sessionmaker, settings, ip_hash, per_visitor=per_visitor)
+    except SQLAlchemyError as error:
+        log_database_error(error)
+        reason = "store_unavailable"
+    if reason:
+        raise NotLive(reason)
+    if not slots.try_acquire():
+        raise NotLive("busy")
+    try:
+        try:
+            # Read again with the slot held: runs that finished meanwhile are now counted,
+            # so the caps can be passed only by the runs still in flight.
+            if reason := await _reached_limit(
+                sessionmaker, settings, ip_hash, per_visitor=per_visitor
+            ):
+                raise NotLive(reason)
+            run_id = await _reserve(
+                sessionmaker,
+                inquiry,
+                model=settings.anthropic_model,
+                sample_id=sample_id,
+                ip_hash=ip_hash,
+            )
+        except SQLAlchemyError as error:
+            log_database_error(error)
+            raise NotLive("store_unavailable") from None
+        yield run_id
+    finally:
+        slots.release()
 
 
 def _not_live(reason: Reason, sample: Sample | None, run_id: UUID | None = None) -> TriageResponse:
@@ -190,7 +248,7 @@ def _not_live(reason: Reason, sample: Sample | None, run_id: UUID | None = None)
     )
 
 
-def _log_database_error(error: SQLAlchemyError) -> None:
+def log_database_error(error: SQLAlchemyError) -> None:
     # Only the type: database messages can quote the row and the connection.
     logger.error("Triage database access failed: %s", type(error).__name__)
 
@@ -208,43 +266,29 @@ async def triage(
 ) -> TriageResponse:
     if client is None:
         return _not_live("no_api_key", sample)
-    # A run that cannot be counted does not happen: without the database nothing is live.
     try:
-        reason = await _reached_limit(sessionmaker, settings, ip_hash)
-    except SQLAlchemyError as error:
-        _log_database_error(error)
-        reason = "store_unavailable"
-    if reason:
-        return _not_live(reason, sample)
-    if not slots.try_acquire():
-        return _not_live("busy", sample)
-    try:
-        try:
-            # Read again with the slot held: runs that finished meanwhile are now counted,
-            # so the caps can be passed only by the runs still in flight.
-            if reason := await _reached_limit(sessionmaker, settings, ip_hash):
-                return _not_live(reason, sample)
-            run_id = await _reserve(
-                sessionmaker,
-                inquiry,
-                model=settings.anthropic_model,
-                sample_id=sample.id if sample else None,
-                ip_hash=ip_hash,
+        async with reserved_run(
+            inquiry,
+            sample_id=sample.id if sample else None,
+            ip_hash=ip_hash,
+            per_visitor=True,
+            settings=settings,
+            sessionmaker=sessionmaker,
+            slots=slots,
+        ) as run_id:
+            outcome = await run_triage(
+                client, inquiry, model=settings.anthropic_model, directory=directory
             )
-        except SQLAlchemyError as error:
-            _log_database_error(error)
-            return _not_live("store_unavailable", sample)
-        outcome = await run_triage(
-            client, inquiry, model=settings.anthropic_model, directory=directory
-        )
-        try:
-            await _record(sessionmaker, run_id, outcome)
-        except SQLAlchemyError as error:
-            # The reservation stays. A run not recorded is not returned as if it were.
-            _log_database_error(error)
-            raise HTTPException(status_code=500, detail="Internal Server Error") from None
-    finally:
-        slots.release()
+            try:
+                async with sessionmaker() as session:
+                    await apply_record(session, run_id, outcome)
+                    await session.commit()
+            except SQLAlchemyError as error:
+                # The reservation stays. A run not recorded is not returned as if it were.
+                log_database_error(error)
+                raise HTTPException(status_code=500, detail="Internal Server Error") from None
+    except NotLive as refusal:
+        return _not_live(refusal.reason, sample)
     if sample and outcome.error_code in _CALL_FAILURES:
         return _not_live("live_run_failed", sample, run_id)
     return TriageResponse(

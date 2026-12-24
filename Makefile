@@ -1,7 +1,7 @@
 UV ?= uv
 RUN = $(UV) run --env-file .env
 
-.PHONY: setup lint format typecheck db test eval eval-live audit check record up down
+.PHONY: setup lint format typecheck db test eval eval-live audit check record seed up down
 
 # For eval-live. It sends nothing unless YES=1; RECORD=1 stores the responses.
 REPS ?= 1
@@ -56,6 +56,10 @@ eval-live:
 # Calls the live API and costs money: started by hand, needs ANTHROPIC_API_KEY.
 record:
 	$(RUN) env PYTHONPATH=tests python scripts/record_cassettes.py
+
+# Puts the example items into the approval queue of the development database.
+seed: db
+	$(RUN) sh -c 'alembic upgrade head && python -m ai_desk.approvals seed'
 
 up:
 	docker compose up --build

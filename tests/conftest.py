@@ -1,6 +1,7 @@
 import ipaddress
 import os
 import socket
+import time
 from collections.abc import Callable, Iterator
 from decimal import Decimal
 from pathlib import Path
@@ -91,7 +92,9 @@ def build_settings(
     live_runs_per_hour: int = 5,
     requests_per_minute: int = 30,
     reports_dir: Path = REPORTS_DIR,
+    hmac_secrets: dict[str, str] | None = None,
 ) -> Settings:
+    secrets = {name: SecretStr(value) for name, value in (hmac_secrets or {}).items()}
     # Every value that .env could supply is pinned. Above all the key: no test may
     # build a client that reaches the live API.
     return Settings(
@@ -104,6 +107,8 @@ def build_settings(
         requests_per_minute=requests_per_minute,
         ip_hash_secret=SecretStr("test-ip-hash-secret-not-real"),
         reports_dir=reports_dir,
+        hmac_secret_automation=secrets.get("automation"),
+        hmac_secret_ops_app=secrets.get("ops-app"),
     )
 
 
@@ -121,6 +126,8 @@ def make_client() -> Iterator[ClientFactory]:
         live_runs_per_hour: int = 5,
         requests_per_minute: int = 30,
         reports_dir: Path = REPORTS_DIR,
+        hmac_secrets: dict[str, str] | None = None,
+        clock: Callable[[], float] = time.time,
     ) -> TestClient:
         settings = build_settings(
             environment,
@@ -129,9 +136,10 @@ def make_client() -> Iterator[ClientFactory]:
             live_runs_per_hour=live_runs_per_hour,
             requests_per_minute=requests_per_minute,
             reports_dir=reports_dir,
+            hmac_secrets=hmac_secrets,
         )
         client = TestClient(
-            create_app(settings, claude_client=claude_client),
+            create_app(settings, claude_client=claude_client, clock=clock),
             raise_server_exceptions=False,
             client=(client_ip, 50000),
         )

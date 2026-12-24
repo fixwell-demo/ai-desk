@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Approval queue - Fixwell AI desk{% endblock %}
+
+{% block content %}
+<p class="nav"><a class="tap" href="/">Back to Fixwell AI desk</a> <a class="tap" href="/triage">Try the triage</a></p>
+<h1>Approval queue</h1>
+<p>Drafted replies wait here. A person approves, edits or rejects them in the operations app through a signed API. This service never sends anything.</p>
+
+{% if cards is none %}
+<p class="banner banner-error">The queue cannot be read right now. Please try again later.</p>
+{% elif not cards %}
+<p class="banner">Nothing is waiting: the queue is empty.</p>
+{% else %}
+<p class="hint">The latest {{ page_size }} at most, newest first. Text is shown only for the bundled examples, with contact details and names masked.</p>
+{% for item in cards %}
+<article class="card queue-item">
+  <p class="queue-head"><span class="badge badge-{{ item.status }}">{{ item.status | capitalize }}</span> <span>{{ item.created_at }}</span> <span class="status">{{ item.source }}</span></p>
+  {# Only an example carries text: see page.py. #}
+  {% set example = item.message is defined %}
+  {% if example %}
+  <dl>
+    <dt>From</dt><dd>{{ item.sender }}{% if item.email %}, {{ item.email }}{% endif %}</dd>
+    <dt>Message</dt><dd class="text">{{ item.message }}</dd>
+  </dl>
+  {% endif %}
+  <dl class="verdict">
+    {% for label, value in item.labels.items() %}
+    <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+    {% endfor %}
+  </dl>
+  {% if item.markers %}
+  <p class="flag">The message contains text addressed to the assistant: {{ item.markers | join(", ") }}.</p>
+  {% endif %}
+  {% if not item.sender_verified %}
+  <p class="flag">Sender not verified</p>
+  {% endif %}
+  {% if example %}
+  <div class="draft">
+    <h2>Draft reply</h2>
+    <p class="text">{{ item.draft_reply }}</p>
+  </div>
+  {% else %}
+  <p class="hint">Text is shown to staff in the operations app, not here.</p>
+  {% endif %}
+  {% if item.decided_at %}
+  <dl>
+    <dt>{{ item.status | capitalize }} by</dt><dd>{{ item.decided_by }} on {{ item.decided_at }}</dd>
+    {% if example and item.note %}<dt>Note</dt><dd class="text">{{ item.note }}</dd>{% endif %}
+    {% if example and item.approved_text %}<dt>Approved text</dt><dd class="text">{{ item.approved_text }}</dd>{% endif %}
+  </dl>
+  {% endif %}
+</article>
+{% endfor %}
+{% endif %}
+{% endblock %}

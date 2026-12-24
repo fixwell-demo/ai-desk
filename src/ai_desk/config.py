@@ -12,6 +12,7 @@ from ai_desk.triage.pricing import PRICES_PER_MTOK
 Environment = Literal["local", "test", "production"]
 
 # `reports/` of a source checkout: an installed package has to be told.
+MIN_HMAC_SECRET_LENGTH = 32
 REPOSITORY_REPORTS = Path(__file__).resolve().parents[2] / "reports"
 
 
@@ -36,6 +37,14 @@ class Settings(BaseSettings):
     requests_per_minute: int = Field(default=30, ge=1, validation_alias="REQUESTS_PER_MINUTE")
     ip_hash_secret: SecretStr | None = Field(default=None, validation_alias="IP_HASH_SECRET")
 
+    # One per neighbouring service that signs its requests. Without one, it is refused.
+    hmac_secret_automation: SecretStr | None = Field(
+        default=None, validation_alias="HMAC_SECRET_AUTOMATION"
+    )
+    hmac_secret_ops_app: SecretStr | None = Field(
+        default=None, validation_alias="HMAC_SECRET_OPS_APP"
+    )
+
     # Published evaluation reports, read at startup.
     reports_dir: Path = Field(default=REPOSITORY_REPORTS, validation_alias="REPORTS_DIR")
 
@@ -53,11 +62,24 @@ class Settings(BaseSettings):
             raise PydanticUseDefault
         return value
 
-    @field_validator("anthropic_api_key", "ip_hash_secret", mode="before")
+    @field_validator(
+        "anthropic_api_key",
+        "ip_hash_secret",
+        "hmac_secret_automation",
+        "hmac_secret_ops_app",
+        mode="before",
+    )
     @classmethod
     def _empty_key_is_not_set(cls, value: object) -> object:
         # .env.example ships the variable with an empty value.
         return None if value == "" else value
+
+    @field_validator("hmac_secret_automation", "hmac_secret_ops_app")
+    @classmethod
+    def _long_enough(cls, secret: SecretStr | None) -> SecretStr | None:
+        if secret is not None and len(secret.get_secret_value()) < MIN_HMAC_SECRET_LENGTH:
+            raise ValueError(f"must be at least {MIN_HMAC_SECRET_LENGTH} characters")
+        return secret
 
     @field_validator("anthropic_model")
     @classmethod
@@ -66,6 +88,14 @@ class Settings(BaseSettings):
         if model not in PRICES_PER_MTOK:
             raise ValueError("ANTHROPIC_MODEL has no entry in the pricing table")
         return model
+
+    @model_validator(mode="after")
+    def _each_client_its_own_secret(self) -> Self:
+        # A shared one would let either service sign as the other.
+        automation = self.hmac_secret_automation
+        if automation is not None and automation == self.hmac_secret_ops_app:
+            raise ValueError("HMAC_SECRET_AUTOMATION and HMAC_SECRET_OPS_APP must differ")
+        return self
 
     @model_validator(mode="after")
     def _production_needs_a_stable_secret(self) -> Self:

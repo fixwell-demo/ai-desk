@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fixwelldemo.com/contracts/ai-desk.approval.item.json",
+  "title": "ai-desk.approval.item",
+  "description": "One drafted reply and what became of it, unmasked, for the operations app. Owner: ai-desk. Consumer: ops-app. All data is fictional.",
+  "type": "object",
+  "required": [
+    "id",
+    "created_at",
+    "status",
+    "source",
+    "inquiry",
+    "triage",
+    "customer_on_file",
+    "draft_reply",
+    "sender_verified",
+    "injection_markers",
+    "decided_at",
+    "decided_by",
+    "decision_note",
+    "final_reply"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "format": "uuid" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "status": { "enum": ["pending", "approved", "rejected"] },
+    "source": {
+      "description": "Who submitted the inquiry; seed is a bundled example.",
+      "enum": ["automation", "ops-app", "seed"]
+    },
+    "inquiry": {
+      "type": "object",
+      "required": [
+        "channel",
+        "name",
+        "email",
+        "phone",
+        "service",
+        "message",
+        "postcode",
+        "preferred_date"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "channel": { "enum": ["form", "email", "voice"] },
+        "name": { "type": ["string", "null"] },
+        "email": { "type": ["string", "null"], "format": "email" },
+        "phone": { "type": ["string", "null"] },
+        "service": {
+          "enum": ["plumbing", "electrical", "cleaning", "appliance-repair", "other", null]
+        },
+        "message": { "type": "string" },
+        "postcode": { "type": ["string", "null"] },
+        "preferred_date": { "type": ["string", "null"], "format": "date" }
+      }
+    },
+    "triage": {
+      "type": "object",
+      "required": ["category", "urgency", "needs_human", "suggested_action", "summary"],
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "enum": ["plumbing", "electrical", "cleaning", "appliance_repair", "billing", "other"]
+        },
+        "urgency": { "enum": ["emergency", "urgent", "routine"] },
+        "needs_human": { "type": "boolean" },
+        "suggested_action": {
+          "enum": ["book_visit", "send_quote", "ask_for_details", "escalate", "no_action"]
+        },
+        "summary": { "type": "string" }
+      }
+    },
+    "customer_on_file": { "type": "boolean" },
+    "draft_reply": { "type": "string" },
+    "sender_verified": { "type": "boolean" },
+    "injection_markers": { "type": "array", "items": { "type": "string" } },
+    "decided_at": { "type": ["string", "null"], "format": "date-time" },
+    "decided_by": { "type": ["string", "null"] },
+    "decision_note": { "type": ["string", "null"] },
+    "final_reply": {
+      "description": "The approved text; null unless approved.",
+      "type": ["string", "null"]
+    }
+  }
+}

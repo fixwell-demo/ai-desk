@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fixwelldemo.com/contracts/ai-desk.approval.decision.json",
+  "title": "ai-desk.approval.decision",
+  "description": "Body of POST /api/v1/approvals/decisions. Owner: ai-desk. Producer: ops-app. All data is fictional.",
+  "type": "object",
+  "required": ["item_id", "decision", "decided_by"],
+  "additionalProperties": false,
+  "properties": {
+    "item_id": { "type": "string", "format": "uuid" },
+    "decision": { "enum": ["approve", "reject"] },
+    "decided_by": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "final_reply": {
+      "description": "Only with approve: the approved text, when it is not the draft. Must be null or absent with reject.",
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "note": { "type": ["string", "null"], "maxLength": 1000 }
+  }
+}
