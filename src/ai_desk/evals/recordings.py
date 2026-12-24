@@ -7,6 +7,7 @@ from typing import Literal
 from ai_desk.evals.dataset import EvalCase, canonical_digest
 from ai_desk.replay import Interaction, write_cassette
 from ai_desk.triage.agent import MAX_TOKENS, OUTPUT_CONFIG
+from ai_desk.triage.directory import DIRECTORY_PATH
 from ai_desk.triage.prompt import SYSTEM_PROMPT, build_user_message
 from ai_desk.triage.tools import TOOLS
 
@@ -23,6 +24,8 @@ def prompt_fingerprint() -> str:
 
 
 def request_fingerprint(case: EvalCase, model: str) -> str:
+    """What a recorded answer depends on: the request, and the data the tools return."""
+    directory = json.loads(DIRECTORY_PATH.read_bytes())
     return canonical_digest(
         {
             "model": model,
@@ -31,6 +34,7 @@ def request_fingerprint(case: EvalCase, model: str) -> str:
             "output_config": OUTPUT_CONFIG,
             "max_tokens": MAX_TOKENS,
             "message": build_user_message(case.inquiry),
+            "directory": canonical_digest(directory),
         }
     )
 

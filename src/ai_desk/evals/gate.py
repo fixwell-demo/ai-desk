@@ -10,7 +10,9 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from ai_desk.evals.metrics import FIELDS, Metrics, Usd
 
 COST_ALLOWANCE = Decimal("1.2")
-INVALID_ALLOWANCE = 0.02
+# How far the share of rows without a graded answer may rise, for each kind of them.
+RATE_ALLOWANCE = 0.02
+RATES = ("invalid_rate", "refused_rate", "truncated_rate")
 _ROUNDING = 1e-9
 
 
@@ -26,13 +28,16 @@ class Baseline(BaseModel):
     all_correct: float | None = None
     mean_cost_usd: Usd | None = None
     invalid_rate: float | None = None
+    refused_rate: float | None = None
+    truncated_rate: float | None = None
 
     @model_validator(mode="after")
     def _a_live_baseline_is_whole(self) -> Self:
         if self.kind == "live":
-            figures = (self.all_correct, self.mean_cost_usd, self.invalid_rate)
+            figures = [self.all_correct, self.mean_cost_usd]
+            figures += [getattr(self, name) for name in RATES]
             if set(self.accuracy or {}) != set(FIELDS) or any(f is None for f in figures):
-                raise ValueError("a live baseline needs every accuracy, cost and invalid rate")
+                raise ValueError("a live baseline needs every accuracy, cost and rate")
         return self
 
 
@@ -54,7 +59,7 @@ def baseline_from(metrics: Metrics, model: str) -> Baseline:
             "accuracy": {name: metrics.accuracy[name].value for name in FIELDS},
             "all_correct": metrics.all_correct.value,
             "mean_cost_usd": metrics.cost_mean_usd,
-            "invalid_rate": metrics.invalid_rate,
+            **{name: getattr(metrics, name) for name in RATES},
         }
     )
 
@@ -81,8 +86,10 @@ def check(run_metrics: Metrics, baseline: Baseline) -> list[Regression]:
         message = f"USD {cost:f} per case, baseline USD {limit:f} + 20%"
         found.append(Regression("mean_cost_usd", message))
 
-    rate, allowed = run_metrics.invalid_rate, (baseline.invalid_rate or 0.0)
-    if rate is not None and rate > allowed + INVALID_ALLOWANCE + _ROUNDING:
-        message = f"{rate:.4f}, baseline {allowed:.4f} + {INVALID_ALLOWANCE}"
-        found.append(Regression("invalid_rate", message))
+    # Refused and cut-off rows leave the accuracies, so a rise in them would not show there.
+    for name in RATES:
+        rate, allowed = getattr(run_metrics, name), getattr(baseline, name) or 0.0
+        if rate is not None and rate > allowed + RATE_ALLOWANCE + _ROUNDING:
+            message = f"{rate:.4f}, baseline {allowed:.4f} + {RATE_ALLOWANCE}"
+            found.append(Regression(name, message))
     return found

@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 from eval_support import MODEL, STARTED, case, interactions, run
 
-from ai_desk.evals import cli
+from ai_desk.evals import cli, recordings
 from ai_desk.evals.baselines import null_client_for, oracle_client_for, oracle_interactions
 from ai_desk.evals.dataset import EvalCase, load_dataset
 from ai_desk.evals.gate import Baseline, baseline_from, check, load_baseline
@@ -120,15 +120,32 @@ def test_gate_fails_on_an_accuracy_drop(field: str) -> None:
     [
         ({"cost_mean_usd": Decimal("0.00121")}, "mean_cost_usd"),
         ({"invalid_rate": 0.03}, "invalid_rate"),
+        ({"refused_rate": 0.03}, "refused_rate"),
+        ({"truncated_rate": 0.03}, "truncated_rate"),
         ({"complete": False}, "complete"),
     ],
 )
-def test_gate_fails_on_cost_invalid_and_incomplete(update: dict[str, Any], metric: str) -> None:
+def test_gate_fails_on_cost_rates_and_incomplete(update: dict[str, Any], metric: str) -> None:
     metrics = good_metrics()
 
     [regression] = check(metrics.model_copy(update=update), baseline_of(metrics))
 
     assert regression.metric == metric
+
+
+@pytest.mark.parametrize("name", ["invalid_rate", "refused_rate", "truncated_rate"])
+def test_gate_allows_a_rate_to_rise_by_the_allowance(name: str) -> None:
+    metrics = good_metrics()
+
+    assert check(metrics.model_copy(update={name: 0.02}), baseline_of(metrics)) == []
+
+
+@pytest.mark.parametrize("name", ["invalid_rate", "refused_rate", "truncated_rate"])
+def test_a_live_baseline_needs_every_rate(name: str) -> None:
+    data = baseline_of(good_metrics()).model_dump(mode="json")
+
+    with pytest.raises(ValueError):
+        Baseline.model_validate(data | {name: None})
 
 
 def test_without_a_baseline_only_completeness_is_checked() -> None:
@@ -177,6 +194,24 @@ def test_hand_written_recording_skips_the_fingerprint(tmp_path: Path) -> None:
     assert load_recording(tmp_path, case("a"), MODEL) == data["interactions"]
 
 
+def test_edited_fixture_data_makes_a_recording_stale(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    subject = case("a")
+    save_recording(tmp_path, subject, MODEL, interactions("routine_quote"))
+    before = request_fingerprint(subject, MODEL)
+    data = json.loads(recordings.DIRECTORY_PATH.read_text(encoding="utf-8"))
+    data["services"][0]["call_out_fee"] = "USD 99"
+    edited = tmp_path / "directory-edited.data"
+    edited.write_text(json.dumps(data), encoding="utf-8")
+    monkeypatch.setattr(recordings, "DIRECTORY_PATH", edited)
+
+    assert request_fingerprint(subject, MODEL) != before
+    with pytest.raises(RecordingError) as stale:
+        load_recording(tmp_path, subject, MODEL)
+    assert stale.value.code == "stale_recording"
+
+
 def write_recordings(root: Path, cases: list[EvalCase], wrong: int = 0) -> None:
     """Oracle answers as hand-written recordings; the first `wrong` have another category."""
     directory = root / "recordings"
@@ -201,6 +236,8 @@ def write_live_baseline(root: Path) -> None:
         "all_correct": 1.0,
         "mean_cost_usd": "0",
         "invalid_rate": 0.0,
+        "refused_rate": 0.0,
+        "truncated_rate": 0.0,
     }
     (root / "baseline.json").write_text(json.dumps(baseline), encoding="utf-8")
 
@@ -303,8 +340,8 @@ def test_live_without_yes_does_not_start(
     )
 
     assert code == 2
-    # 40 cases x 2 reps x USD 0.010496.
-    assert "USD 0.839680" in capsys.readouterr().out
+    # 43 cases x 2 reps x USD 0.010496.
+    assert "USD 0.902656" in capsys.readouterr().out
     assert transport.requests == []
     assert not out.exists()
 
@@ -329,9 +366,9 @@ def test_live_run_writes_report_and_recordings(
 
     assert code == 0
     report = EvalRun.model_validate_json(out.read_text(encoding="utf-8"))
-    assert (report.kind, len(report.rows), report.complete) == ("live", 80, True)
+    assert (report.kind, len(report.rows), report.complete) == ("live", 86, True)
     recordings = sorted((evals_copy / "recordings").glob("*.json"))
-    assert len(recordings) == 40
+    assert len(recordings) == 43
     text = recordings[0].read_text(encoding="utf-8")
     assert json.loads(text)["recorded"] is True
     assert fake_key not in text + out.read_text(encoding="utf-8")
@@ -373,7 +410,7 @@ def test_run_is_byte_stable(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, kin
     text = first.read_text(encoding="utf-8")
     report = EvalRun.model_validate_json(text)
     assert report.kind == kind
-    assert report.dataset_size == 40
+    assert report.dataset_size == 43
     assert report.started_at == STARTED
     assert str(REPOSITORY) not in text
 

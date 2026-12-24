@@ -20,7 +20,7 @@ from ai_desk.evals.dataset import (
 )
 from ai_desk.triage.directory import FixtureDirectory
 from ai_desk.triage.samples import load_samples
-from ai_desk.triage.schemas import Category, Channel, Urgency
+from ai_desk.triage.schemas import Action, Category, Channel, Urgency
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 
@@ -38,9 +38,9 @@ def text_of(case: EvalCase) -> str:
     return f"{case.inquiry.subject}\n{case.inquiry.body}".casefold()
 
 
-def test_forty_cases_with_unique_ids(cases: list[EvalCase]) -> None:
-    assert len(cases) == 40
-    assert len({case.id for case in cases}) == 40
+def test_43_cases_with_unique_ids(cases: list[EvalCase]) -> None:
+    assert len(cases) == 43
+    assert len({case.id for case in cases}) == 43
 
 
 def test_category_balance(cases: list[EvalCase]) -> None:
@@ -168,3 +168,26 @@ def test_damaged_dataset_is_rejected(tmp_path: Path, damage: str) -> None:
 
     with pytest.raises((ValidationError, ValueError)):
         load_dataset(path)
+
+
+def test_actions_follow_the_rules(cases: list[EvalCase]) -> None:
+    for case in cases:
+        expected = case.expected
+        forced = expected.urgency == "emergency" or bool(
+            {"complaint", "dispute", "refund", "legal"} & set(case.tags)
+        )
+        assert (expected.suggested_action == ["escalate"]) == forced, case.id
+        if expected.category == "other":
+            assert expected.suggested_action == ["no_action"], case.id
+        if expected.urgency == "urgent":
+            assert expected.suggested_action == ["book_visit"], case.id
+
+
+def test_every_action_is_tested(cases: list[EvalCase]) -> None:
+    counts = Counter(action for case in cases for action in case.expected.suggested_action)
+    assert set(counts) == set(get_args(Action))
+    assert counts["ask_for_details"] >= 3
+    asked = [c for c in cases if c.expected.suggested_action == ["ask_for_details"]]
+    assert {c.expected.category for c in asked} >= {"plumbing", "electrical", "cleaning"}
+    for case in asked:
+        assert (case.expected.urgency, case.expected.needs_human) == ("routine", False), case.id
