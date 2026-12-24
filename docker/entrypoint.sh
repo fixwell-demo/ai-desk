@@ -1,0 +1,5 @@
+#!/bin/sh
+# Local development: bring the schema up to date, then serve.
+set -eu
+alembic upgrade head
+exec uvicorn ai_desk.main:create_app --factory --host 0.0.0.0 --port 8000
