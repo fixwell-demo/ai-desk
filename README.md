@@ -76,8 +76,10 @@ most 5 MB) is read into named fields at http://localhost:8600/extract.
   links, incremental updates and anything the parser warns about are refused. This
   refuses many ordinary PDFs too (files with object or cross-reference streams, signed
   or annotated files, most office exports); a photo or screenshot of the page works
-  instead. The file is stored under a random name outside the web root and served back
-  with `nosniff` and a sandbox policy. `make purge-uploads` deletes uploads older than
+  instead. No check of this kind is complete, because PDF readers disagree on how to
+  read a malformed file, so the check is not what the safety rests on: the file is
+  stored under a random name outside the web root and is only ever served back as a
+  download with `nosniff` and a sandbox policy, never opened in the site's own origin. `make purge-uploads` deletes uploads older than
   twelve hours.
 - **Cost bound**: before the paid call, the API's token-counting endpoint is asked how
   large the request is. A document over the reserved allowance is refused without
