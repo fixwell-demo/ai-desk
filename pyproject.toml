@@ -23,6 +23,7 @@ dev = [
     "pip-audit>=2.10.1",
     "pyright>=1.1.414",
     "pytest>=9.2.0",
+    "pytest-playwright>=0.10.0",
     "ruff>=0.17.8",
 ]
 
@@ -52,5 +53,8 @@ venv = ".venv"
 
 [tool.pytest]
 testpaths = ["tests"]
-markers = ["integration: needs Postgres"]
+markers = [
+    "integration: needs Postgres",
+    "e2e: drives the app in a real browser",
+]
 strict_markers = true

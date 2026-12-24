@@ -21,6 +21,28 @@ ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 ClientFactory = Callable[..., TestClient]
 
 
+def build_settings(
+    environment: Environment = "test",
+    database_url: str = UNREACHABLE_DATABASE_URL,
+    *,
+    daily_budget_usd: Decimal = Decimal("0.25"),
+    live_runs_per_hour: int = 5,
+    requests_per_minute: int = 30,
+) -> Settings:
+    # Every value that .env could supply is pinned. Above all the key: no test may
+    # build a client that reaches the live API.
+    return Settings(
+        database_url=database_url,
+        environment=environment,
+        anthropic_api_key=None,
+        anthropic_model="claude-haiku-5-5",
+        daily_budget_usd=daily_budget_usd,
+        live_runs_per_hour=live_runs_per_hour,
+        requests_per_minute=requests_per_minute,
+        ip_hash_secret=SecretStr("test-ip-hash-secret-not-real"),
+    )
+
+
 @pytest.fixture
 def make_client() -> Iterator[ClientFactory]:
     clients: list[TestClient] = []
@@ -35,17 +57,12 @@ def make_client() -> Iterator[ClientFactory]:
         live_runs_per_hour: int = 5,
         requests_per_minute: int = 30,
     ) -> TestClient:
-        # Every value that .env could supply is pinned. Above all the key: no test may
-        # build a client that reaches the live API.
-        settings = Settings(
-            database_url=database_url,
-            environment=environment,
-            anthropic_api_key=None,
-            anthropic_model="claude-haiku-5-5",
+        settings = build_settings(
+            environment,
+            database_url,
             daily_budget_usd=daily_budget_usd,
             live_runs_per_hour=live_runs_per_hour,
             requests_per_minute=requests_per_minute,
-            ip_hash_secret=SecretStr("test-ip-hash-secret-not-real"),
         )
         client = TestClient(
             create_app(settings, claude_client=claude_client),

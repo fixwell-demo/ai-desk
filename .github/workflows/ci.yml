@@ -47,6 +47,7 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pyright
       - run: uv run alembic upgrade head
+      - run: uv run playwright install --with-deps chromium
       - run: uv run pytest
       - name: Dependency audit
         run: |

@@ -107,4 +107,9 @@ def create_app(
     async def index(request: Request) -> HTMLResponse:
         return templates.TemplateResponse(request, "index.html")
 
+    @app.get("/triage", response_class=HTMLResponse)
+    async def triage_page(request: Request) -> HTMLResponse:
+        samples = list(request.app.state.samples.values())
+        return templates.TemplateResponse(request, "triage.html", {"samples": samples})
+
     return app

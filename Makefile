@@ -5,6 +5,7 @@ RUN = $(UV) run --env-file .env
 
 setup:
 	$(UV) sync
+	$(UV) run playwright install chromium
 	@test -f .env || cp .env.example .env
 
 lint:

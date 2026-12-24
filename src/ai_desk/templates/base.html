@@ -6,10 +6,11 @@
   <meta name="robots" content="noindex,nofollow">
   <title>{% block title %}Fixwell AI desk{% endblock %}</title>
   <link rel="stylesheet" href="/static/app.css">
+  {% block scripts %}{% endblock %}
 </head>
 <body>
   <p class="notice">Fictional company, demo data</p>
-  <main>
+  <main class="{% block main_class %}{% endblock %}">
     {% block content %}{% endblock %}
   </main>
   <footer>
