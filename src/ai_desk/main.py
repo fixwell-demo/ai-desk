@@ -1,5 +1,6 @@
 import secrets
-from collections.abc import AsyncGenerator
+import time
+from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -9,7 +10,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from sqlalchemy.exc import SQLAlchemyError
 
+from ai_desk.approvals.page import PAGE_SIZE, card
+from ai_desk.approvals.routes import router as approvals_router
+from ai_desk.approvals.service import list_items
 from ai_desk.claude import create_client
 from ai_desk.config import Settings, get_settings
 from ai_desk.db import check_database, create_engine, create_sessionmaker
@@ -20,7 +25,7 @@ from ai_desk.triage.directory import FixtureDirectory
 from ai_desk.triage.limits import LiveSlots, SlidingWindowLimiter
 from ai_desk.triage.routes import router as triage_router
 from ai_desk.triage.samples import load_samples
-from ai_desk.triage.service import MAX_CONCURRENT_LIVE
+from ai_desk.triage.service import MAX_CONCURRENT_LIVE, log_database_error
 
 PACKAGE_DIR = Path(__file__).parent
 
@@ -47,7 +52,10 @@ async def _invalid_request(request: Request, error: Exception) -> JSONResponse:
 
 
 def create_app(
-    settings: Settings | None = None, *, claude_client: AsyncAnthropic | None = None
+    settings: Settings | None = None,
+    *,
+    claude_client: AsyncAnthropic | None = None,
+    clock: Callable[[], float] = time.time,
 ) -> FastAPI:
     """A client passed in stays the caller's to close."""
     settings = settings or get_settings()
@@ -57,6 +65,16 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         app.state.settings = settings
+        app.state.clock = clock
+        configured = {
+            "automation": settings.hmac_secret_automation,
+            "ops-app": settings.hmac_secret_ops_app,
+        }
+        app.state.hmac_secrets = {
+            name: secret.get_secret_value().encode()
+            for name, secret in configured.items()
+            if secret is not None
+        }
         app.state.directory = FixtureDirectory()
         app.state.samples = load_samples()
         app.state.reports = load_reports(settings.reports_dir)
@@ -94,6 +112,7 @@ def create_app(
     # Jinja2Templates autoescapes .html templates.
     templates = Jinja2Templates(directory=PACKAGE_DIR / "templates")
     app.include_router(triage_router)
+    app.include_router(approvals_router)
     app.add_exception_handler(RequestValidationError, _invalid_request)
 
     @app.get("/healthz")
@@ -114,6 +133,21 @@ def create_app(
     async def triage_page(request: Request) -> HTMLResponse:
         samples = list(request.app.state.samples.values())
         return templates.TemplateResponse(request, "triage.html", {"samples": samples})
+
+    @app.get("/approvals", response_class=HTMLResponse)
+    async def approvals_page(request: Request) -> HTMLResponse:
+        try:
+            rows = await list_items(request.app.state.sessionmaker, limit=PAGE_SIZE)
+            cards = [card(row) for row in rows]
+        except SQLAlchemyError as error:
+            log_database_error(error)
+            cards = None
+        return templates.TemplateResponse(
+            request,
+            "approvals.html",
+            {"cards": cards, "page_size": PAGE_SIZE},
+            status_code=503 if cards is None else 200,
+        )
 
     def evals_response(request: Request, name: str | None) -> HTMLResponse:
         reports: list[PublishedReport] = request.app.state.reports

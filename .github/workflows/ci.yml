@@ -50,7 +50,9 @@ jobs:
       - run: uv run playwright install --with-deps chromium
       - run: uv run pytest
       - name: Evaluation gate
-        run: uv run python -m ai_desk.evals check
+        run: |
+          uv run python -m ai_desk.evals check
+          uv run python -m ai_desk.evals injection-check
       - name: Dependency audit
         run: |
           uv export --frozen --all-groups --no-emit-project --quiet -o "$RUNNER_TEMP/requirements.txt"

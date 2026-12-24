@@ -1,7 +1,7 @@
 UV ?= uv
 RUN = $(UV) run --env-file .env
 
-.PHONY: setup lint format typecheck db test eval eval-live audit check record up down
+.PHONY: setup lint format typecheck db test eval eval-live audit check record seed up down
 
 # For eval-live. It sends nothing unless YES=1; RECORD=1 stores the responses.
 REPS ?= 1
@@ -44,9 +44,11 @@ audit:
 
 check: lint typecheck test eval audit
 
-# The regression gate: no network and no key.
-eval:
+# The regression gates: no model and no key.
+# injection-check makes a database of its own on the server of DATABASE_URL, and drops it.
+eval: db
 	$(UV) run python -m ai_desk.evals check
+	$(RUN) python -m ai_desk.evals injection-check
 
 # Calls the live API and costs money: started by hand, needs ANTHROPIC_API_KEY.
 eval-live:
@@ -56,6 +58,10 @@ eval-live:
 # Calls the live API and costs money: started by hand, needs ANTHROPIC_API_KEY.
 record:
 	$(RUN) env PYTHONPATH=tests python scripts/record_cassettes.py
+
+# Puts the example items into the approval queue of the development database.
+seed: db
+	$(RUN) sh -c 'alembic upgrade head && python -m ai_desk.approvals seed'
 
 up:
 	docker compose up --build

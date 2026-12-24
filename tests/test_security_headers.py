@@ -15,7 +15,9 @@ EXPECTED = {
 HSTS = "max-age=31536000; includeSubDomains"
 
 
-@pytest.mark.parametrize("path", ["/", "/triage", "/evals", "/healthz", "/no-such-page"])
+@pytest.mark.parametrize(
+    "path", ["/", "/triage", "/evals", "/approvals", "/healthz", "/no-such-page"]
+)
 def test_security_headers_on_every_response(client: TestClient, path: str) -> None:
     response = client.get(path)
 
@@ -24,7 +26,9 @@ def test_security_headers_on_every_response(client: TestClient, path: str) -> No
     assert "strict-transport-security" not in response.headers
 
 
-@pytest.mark.parametrize("path", ["/", "/triage", "/evals", "/healthz", "/no-such-page"])
+@pytest.mark.parametrize(
+    "path", ["/", "/triage", "/evals", "/approvals", "/healthz", "/no-such-page"]
+)
 def test_hsts_in_production(make_client: ClientFactory, path: str) -> None:
     response = make_client(environment="production").get(path)
 

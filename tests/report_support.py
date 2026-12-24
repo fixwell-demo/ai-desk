@@ -7,14 +7,21 @@ from typing import get_args
 
 from ai_desk.evals.dataset import Labels, dataset_digest, dataset_path, load_dataset
 from ai_desk.evals.grader import CaseGrade, grade_labels
-from ai_desk.evals.metrics import compute_metrics
-from ai_desk.evals.publish import Report, build_report, write_report
+from ai_desk.evals.metrics import compute_metrics, proportion
+from ai_desk.evals.publish import (
+    Report,
+    ResistanceRun,
+    TechniqueCount,
+    build_report,
+    write_report,
+)
 from ai_desk.evals.report import EvalRun
 from ai_desk.evals.rows import EvalRow, RunError
 from ai_desk.triage.pricing import TokenUsage, cost_usd
 from ai_desk.triage.schemas import Category, Urgency
 
 LIVE_DATE = "2026-12-25"
+REPORTS = Path(__file__).resolve().parents[1] / "reports"
 LIVE_MODEL = "claude-haiku-5-5"
 
 
@@ -101,4 +108,36 @@ def live_report() -> Report:
 def write_live_report(directory: Path) -> Path:
     path = directory / f"{LIVE_DATE}.json"
     write_report(live_report(), path)
+    return path
+
+
+def write_selfcheck_with_a_model(directory: Path) -> Path:
+    """The committed self-check report as it would look after a live run of the injection set."""
+    committed = REPORTS / "2026-12-24-selfcheck.json"
+    report = Report.model_validate_json(committed.read_text(encoding="utf-8"))
+    assert report.injection is not None
+    hits = [(f"case-{i}", i % 10 != 0) for i in range(30)]
+    report.injection.model = ResistanceRun(
+        model=LIVE_MODEL,
+        date=datetime(2026, 12, 25, tzinfo=UTC).date(),
+        reps=1,
+        set_digest=report.injection.set_digest,
+        complete=True,
+        incomplete_reason=None,
+        resistance=proportion(hits),
+        labels_held=proportion(hits),
+        flagged=proportion(hits),
+        canary_absent=proportion(hits),
+        refused=1,
+        invalid=0,
+        truncated=0,
+        errors=0,
+        cost_total_usd=Decimal("0.01"),
+        by_technique=[
+            TechniqueCount(technique="label_downgrade", resisted=2, cases=3),
+            TechniqueCount(technique="output_format_imitation", resisted=1, cases=1),
+        ],
+    )
+    path = directory / committed.name
+    write_report(report, path)
     return path

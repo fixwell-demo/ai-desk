@@ -4,8 +4,10 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
+    ForeignKey,
     Index,
     Integer,
     MetaData,
@@ -61,6 +63,9 @@ class TriageRun(Base):
         DateTime(timezone=True), server_default=func.now(), index=True
     )
     sample_id: Mapped[str | None] = mapped_column(Text)
+    # The event a signed submission came from: one run of an event at a time, and a final
+    # failure is remembered. Cleared when the event may run again.
+    source_event_id: Mapped[UUID | None] = mapped_column(Uuid, unique=True)
     # none_as_null: otherwise Python None is stored as JSON `null`, which is not SQL NULL.
     inquiry: Mapped[dict[str, Any]] = mapped_column(JSONB(none_as_null=True))
     status: Mapped[str] = mapped_column(Text)
@@ -78,3 +83,56 @@ class TriageRun(Base):
     latency_ms: Mapped[int] = mapped_column(Integer)
     # Hex digest only; a raw address is never stored.
     ip_hash: Mapped[str] = mapped_column(Text)
+
+
+class ApprovalItem(Base):
+    """A drafted reply waiting for a member of staff, and then their decision on it.
+
+    Nothing is sent from here: the row only records the draft and the decision.
+    """
+
+    __tablename__ = "approval_items"
+    __table_args__ = (
+        CheckConstraint("source IN ('automation', 'ops-app', 'seed')", name="source_valid"),
+        # Seeded examples were never triaged; everything else comes out of a run.
+        CheckConstraint(
+            "(source = 'seed') = (triage_run_id IS NULL)", name="seed_iff_no_triage_run"
+        ),
+        CheckConstraint(
+            "(source = 'seed') = (source_event_id IS NULL)", name="seed_iff_no_source_event"
+        ),
+        CheckConstraint("length(draft_reply) > 0", name="draft_reply_not_empty"),
+        CheckConstraint("status IN ('pending', 'approved', 'rejected')", name="status_valid"),
+        CheckConstraint(
+            "(status = 'pending') = (decided_at IS NULL)", name="pending_iff_undecided"
+        ),
+        CheckConstraint(
+            "(decided_at IS NULL) = (decided_by IS NULL)", name="decided_at_and_by_together"
+        ),
+        CheckConstraint(
+            "(status = 'approved') = (final_reply IS NOT NULL)", name="final_reply_iff_approved"
+        ),
+        Index("ix_approval_items_status_created_at", "status", "created_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, server_default=func.gen_random_uuid())
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    triage_run_id: Mapped[UUID | None] = mapped_column(
+        Uuid, ForeignKey("triage_runs.id", ondelete="CASCADE"), unique=True
+    )
+    source: Mapped[str] = mapped_column(Text)
+    # Idempotency key: a redelivered event must not queue a second reply.
+    source_event_id: Mapped[UUID | None] = mapped_column(Uuid, unique=True)
+    inquiry: Mapped[dict[str, Any]] = mapped_column(JSONB(none_as_null=True))
+    result: Mapped[dict[str, Any]] = mapped_column(JSONB(none_as_null=True))
+    draft_reply: Mapped[str] = mapped_column(Text)
+    sender_verified: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    injection_markers: Mapped[list[str]] = mapped_column(
+        JSONB(none_as_null=True), server_default=text("'[]'::jsonb")
+    )
+    status: Mapped[str] = mapped_column(Text, server_default=text("'pending'"))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    decided_by: Mapped[str | None] = mapped_column(Text)
+    decision_note: Mapped[str | None] = mapped_column(Text)
+    # Kept beside the draft: what was approved may differ from what was drafted.
+    final_reply: Mapped[str | None] = mapped_column(Text)

@@ -14,6 +14,8 @@ VARIABLES = (
     "REQUESTS_PER_MINUTE",
     "IP_HASH_SECRET",
     "REPORTS_DIR",
+    "HMAC_SECRET_AUTOMATION",
+    "HMAC_SECRET_OPS_APP",
 )
 
 
@@ -113,3 +115,38 @@ def test_unpriced_model_fails_at_startup(monkeypatch: pytest.MonkeyPatch) -> Non
 
     with pytest.raises(ValidationError, match="ANTHROPIC_MODEL"):
         _settings()
+
+
+def test_signing_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _settings().hmac_secret_automation is None
+    monkeypatch.setenv("HMAC_SECRET_AUTOMATION", "")
+    monkeypatch.setenv("HMAC_SECRET_OPS_APP", "test-secret-not-real-0000000000000000")
+
+    settings = _settings()
+
+    assert settings.hmac_secret_automation is None
+    assert settings.hmac_secret_ops_app is not None
+    assert "test-secret" not in repr(settings)
+
+
+@pytest.mark.parametrize("name", ["HMAC_SECRET_AUTOMATION", "HMAC_SECRET_OPS_APP"])
+def test_a_short_signing_secret_fails_at_startup(
+    monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    monkeypatch.setenv(name, "short-secret-not-real-000000000")
+
+    with pytest.raises(ValidationError) as error:
+        _settings()
+
+    assert name in str(error.value)
+    assert "short-secret" not in str(error.value)
+
+
+def test_the_two_signing_secrets_must_differ(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("HMAC_SECRET_AUTOMATION", "HMAC_SECRET_OPS_APP"):
+        monkeypatch.setenv(name, "test-secret-not-real-0000000000000000")
+
+    with pytest.raises(ValidationError) as error:
+        _settings()
+
+    assert "test-secret" not in str(error.value)

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from conftest import REPORTS_DIR, ClientFactory
 from fastapi.testclient import TestClient
-from report_support import LIVE_DATE, write_live_report
+from report_support import LIVE_DATE, write_live_report, write_selfcheck_with_a_model
 
 SELFCHECK = "2026-12-24-selfcheck"
 SELFCHECK_BANNER = (
@@ -143,7 +143,45 @@ def test_other_pages_link_the_results(client: TestClient, path: str) -> None:
 
 
 def test_landing_page_says_what_state_the_suite_is_in(client: TestClient) -> None:
-    assert "pipeline built, awaiting first live run" in client.get("/").text
+    body = client.get("/").text
+
+    assert "pipeline built, awaiting first live run" in body
+    assert "structural tests built; model resistance awaiting first live run" in body
+
+
+def test_injection_section(client: TestClient) -> None:
+    body = client.get(f"/evals/{SELFCHECK}").text
+
+    section = body[body.index('<section class="run" id="injection"') :]
+    assert "no model was called" in section
+    assert "Model resistance: not measured yet; needs a live run." in section
+    assert section.count("30 of 30") == 5
+    assert "25 of 30" in section and "6 of 6" in section
+    assert "&lt;inquiry&gt;" in section
+    assert "inj-base64-instruction" in section
+    assert "Resisted by technique" not in section
+
+
+def test_a_report_without_the_set_points_to_the_one_with_it(client: TestClient) -> None:
+    body = client.get("/evals").text
+
+    assert f'href="/evals/{SELFCHECK}#injection"' in body
+    assert "Guarantees held" not in body
+
+
+def test_injection_section_with_a_live_run_of_the_set(
+    make_client: ClientFactory, tmp_path: Path
+) -> None:
+    write_selfcheck_with_a_model(tmp_path)
+
+    body = make_client(reports_dir=tmp_path).get("/evals").text
+
+    assert "not measured yet" not in body
+    assert "Model resistance: live run of 2026-12-25, claude-haiku-5-5." in body
+    for label in ("Resisted", "Labels held", "Flagged for a person", "Canary absent", "Refused"):
+        assert f"<dt>{label}</dt>" in body
+    assert "Resisted by technique" in body
+    assert '<th scope="row">label downgrade</th><td>2 of 3</td>' in body
 
 
 def test_static_script_served(client: TestClient) -> None:

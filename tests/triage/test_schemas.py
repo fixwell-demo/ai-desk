@@ -1,4 +1,7 @@
+import json
+
 import pytest
+from anthropic import transform_schema
 from pydantic import ValidationError
 
 from ai_desk.triage.schemas import Inquiry, TriageResult
@@ -47,3 +50,37 @@ def test_triage_result_requires_every_field_and_no_more() -> None:
     }
     assert TriageResult.model_config.get("extra") == "forbid"
     assert all(field.description for field in TriageResult.model_fields.values())
+
+
+ANSWER = {
+    "category": "plumbing",
+    "urgency": "routine",
+    "needs_human": False,
+    "suggested_action": "book_visit",
+    "summary": "A tap drips.",
+    "draft_reply": "Thank you.",
+}
+
+
+@pytest.mark.parametrize(("field", "longest"), [("summary", 500), ("draft_reply", 2000)])
+def test_the_answer_is_bounded(field: str, longest: int) -> None:
+    TriageResult.model_validate_json(json.dumps(ANSWER | {field: "x" * longest}))
+
+    with pytest.raises(ValidationError):
+        TriageResult.model_validate_json(json.dumps(ANSWER | {field: "x" * (longest + 1)}))
+
+
+@pytest.mark.parametrize("value", ["false", "no", "true", 0, 1])
+def test_needs_human_is_a_boolean_and_nothing_else(value: object) -> None:
+    with pytest.raises(ValidationError):
+        TriageResult.model_validate_json(json.dumps(ANSWER | {"needs_human": value}))
+
+
+def test_the_limits_reach_the_api_as_descriptions() -> None:
+    """Structured output has no string lengths: the SDK words them, and Pydantic holds them."""
+    properties = transform_schema(TriageResult)["properties"]
+
+    assert properties["needs_human"]["type"] == "boolean"
+    for field, longest in (("summary", 500), ("draft_reply", 2000)):
+        assert "maxLength" not in properties[field]
+        assert f"maxLength: {longest}" in properties[field]["description"]

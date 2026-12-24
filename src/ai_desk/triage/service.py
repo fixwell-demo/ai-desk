@@ -4,6 +4,8 @@ import hashlib
 import hmac
 import logging
 import re
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from datetime import date, timedelta
 from typing import Literal
 from uuid import UUID
@@ -79,8 +81,12 @@ def hash_ip(secret: bytes, ip: str) -> str:
     return hmac.new(secret, ip.encode(), hashlib.sha256).hexdigest()
 
 
-async def _reached_limit(
-    sessionmaker: async_sessionmaker[AsyncSession], settings: Settings, ip_hash: str
+async def reached_limit(
+    session: AsyncSession,
+    settings: Settings,
+    ip_hash: str,
+    *,
+    per_visitor: bool,
 ) -> Reason | None:
     # The database's clock throughout: it is the one that stamps created_at.
     spent_today = select(func.coalesce(func.sum(TriageRun.cost_usd), 0)).where(
@@ -89,11 +95,13 @@ async def _reached_limit(
     visitor_runs = select(func.count()).where(
         TriageRun.ip_hash == ip_hash, TriageRun.created_at > func.now() - timedelta(hours=1)
     )
-    async with sessionmaker() as session:
-        if (await session.execute(spent_today)).scalar_one() >= settings.daily_budget_usd:
-            return "daily_budget_reached"
-        if (await session.execute(visitor_runs)).scalar_one() >= settings.live_runs_per_hour:
-            return "visitor_limit_reached"
+    if (await session.execute(spent_today)).scalar_one() >= settings.daily_budget_usd:
+        return "daily_budget_reached"
+    if (
+        per_visitor
+        and (await session.execute(visitor_runs)).scalar_one() >= settings.live_runs_per_hour
+    ):
+        return "visitor_limit_reached"
     return None
 
 
@@ -110,17 +118,22 @@ def _tool_calls(outcome: TriageOutcome) -> list[ToolCallSummary]:
     ]
 
 
-async def _reserve(
+async def reserve(
     sessionmaker: async_sessionmaker[AsyncSession],
     inquiry: Inquiry,
     *,
     model: str,
     sample_id: str | None,
     ip_hash: str,
+    source_event_id: UUID | None = None,
 ) -> UUID:
-    """Counts the run at its worst before anything is spent on it."""
+    """Counts the run at its worst before anything is spent on it.
+
+    An earlier run of the same event gives up the id: the caller has seen that it may.
+    """
     run = TriageRun(
         sample_id=sample_id,
+        source_event_id=source_event_id,
         inquiry=mask_inquiry(inquiry),
         status="pending",
         model=model,
@@ -129,15 +142,19 @@ async def _reserve(
         ip_hash=ip_hash,
     )
     async with sessionmaker() as session:
+        if source_event_id is not None:
+            await session.execute(
+                update(TriageRun)
+                .where(TriageRun.source_event_id == source_event_id)
+                .values(source_event_id=None)
+            )
         session.add(run)
         await session.commit()
     return run.id
 
 
-async def _record(
-    sessionmaker: async_sessionmaker[AsyncSession], run_id: UUID, outcome: TriageOutcome
-) -> None:
-    """Replaces the reservation with what the run really was."""
+async def apply_record(session: AsyncSession, run_id: UUID, outcome: TriageOutcome) -> None:
+    """Replaces the reservation with what the run really was. The caller commits."""
     result = outcome.result
     if result is not None:
         result = result.model_copy(
@@ -163,9 +180,26 @@ async def _record(
         )
         .returning(TriageRun.id)
     )
-    async with sessionmaker() as session:
-        (await session.execute(statement)).scalar_one()
-        await session.commit()
+    (await session.execute(statement)).scalar_one()
+
+
+class NotLive(Exception):
+    """A live run is not possible now. Nothing was spent or stored."""
+
+    def __init__(self, reason: Reason) -> None:
+        super().__init__(reason)
+        self.reason: Reason = reason
+
+
+@asynccontextmanager
+async def live_slot(slots: LiveSlots) -> AsyncGenerator[None]:
+    """One of the live slots, or `NotLive` at once: nothing waits for one."""
+    if not slots.try_acquire():
+        raise NotLive("busy")
+    try:
+        yield
+    finally:
+        slots.release()
 
 
 def _not_live(reason: Reason, sample: Sample | None, run_id: UUID | None = None) -> TriageResponse:
@@ -190,7 +224,7 @@ def _not_live(reason: Reason, sample: Sample | None, run_id: UUID | None = None)
     )
 
 
-def _log_database_error(error: SQLAlchemyError) -> None:
+def log_database_error(error: SQLAlchemyError) -> None:
     # Only the type: database messages can quote the row and the connection.
     logger.error("Triage database access failed: %s", type(error).__name__)
 
@@ -210,41 +244,45 @@ async def triage(
         return _not_live("no_api_key", sample)
     # A run that cannot be counted does not happen: without the database nothing is live.
     try:
-        reason = await _reached_limit(sessionmaker, settings, ip_hash)
+        async with sessionmaker() as session:
+            reason = await reached_limit(session, settings, ip_hash, per_visitor=True)
     except SQLAlchemyError as error:
-        _log_database_error(error)
+        log_database_error(error)
         reason = "store_unavailable"
     if reason:
         return _not_live(reason, sample)
-    if not slots.try_acquire():
-        return _not_live("busy", sample)
     try:
-        try:
-            # Read again with the slot held: runs that finished meanwhile are now counted,
-            # so the caps can be passed only by the runs still in flight.
-            if reason := await _reached_limit(sessionmaker, settings, ip_hash):
-                return _not_live(reason, sample)
-            run_id = await _reserve(
-                sessionmaker,
-                inquiry,
-                model=settings.anthropic_model,
-                sample_id=sample.id if sample else None,
-                ip_hash=ip_hash,
+        async with live_slot(slots):
+            try:
+                # Read again with the slot held: runs that finished meanwhile are now
+                # counted, so the caps can be passed only by the runs still in flight.
+                async with sessionmaker() as session:
+                    reason = await reached_limit(session, settings, ip_hash, per_visitor=True)
+                if reason:
+                    return _not_live(reason, sample)
+                run_id = await reserve(
+                    sessionmaker,
+                    inquiry,
+                    model=settings.anthropic_model,
+                    sample_id=sample.id if sample else None,
+                    ip_hash=ip_hash,
+                )
+            except SQLAlchemyError as error:
+                log_database_error(error)
+                return _not_live("store_unavailable", sample)
+            outcome = await run_triage(
+                client, inquiry, model=settings.anthropic_model, directory=directory
             )
-        except SQLAlchemyError as error:
-            _log_database_error(error)
-            return _not_live("store_unavailable", sample)
-        outcome = await run_triage(
-            client, inquiry, model=settings.anthropic_model, directory=directory
-        )
-        try:
-            await _record(sessionmaker, run_id, outcome)
-        except SQLAlchemyError as error:
-            # The reservation stays. A run not recorded is not returned as if it were.
-            _log_database_error(error)
-            raise HTTPException(status_code=500, detail="Internal Server Error") from None
-    finally:
-        slots.release()
+            try:
+                async with sessionmaker() as session:
+                    await apply_record(session, run_id, outcome)
+                    await session.commit()
+            except SQLAlchemyError as error:
+                # The reservation stays. A run not recorded is not returned as if it were.
+                log_database_error(error)
+                raise HTTPException(status_code=500, detail="Internal Server Error") from None
+    except NotLive as refusal:
+        return _not_live(refusal.reason, sample)
     if sample and outcome.error_code in _CALL_FAILURES:
         return _not_live("live_run_failed", sample, run_id)
     return TriageResponse(

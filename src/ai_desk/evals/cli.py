@@ -1,4 +1,4 @@
-"""`python -m ai_desk.evals check | run | report | live`."""
+"""`python -m ai_desk.evals check | injection-check | run | report | live`."""
 
 import argparse
 import asyncio
@@ -13,9 +13,11 @@ from uuid import uuid4
 
 import httpx2
 from anthropic import AsyncAnthropic
+from sqlalchemy.exc import SQLAlchemyError
 
 from ai_desk.claude import create_client
 from ai_desk.config import Settings
+from ai_desk.evals import injection
 from ai_desk.evals.baselines import (
     null_client_for,
     oracle_client_for,
@@ -31,7 +33,14 @@ from ai_desk.evals.metrics import (
     majority_baseline,
     majority_labels,
 )
-from ai_desk.evals.publish import RUN_KINDS, build_report, write_report
+from ai_desk.evals.publish import (
+    RUN_KINDS,
+    InjectionBlock,
+    build_report,
+    guarantees_held,
+    marker_recall,
+    write_report,
+)
 from ai_desk.evals.recordings import (
     audit,
     has_recordings,
@@ -41,7 +50,7 @@ from ai_desk.evals.recordings import (
 from ai_desk.evals.report import EvalRun, RunKind, write_run
 from ai_desk.evals.runner import CaseClient, ClientFor, observed_client, run_eval, utc_now
 from ai_desk.replay import RecordingTransport
-from ai_desk.triage.agent import reservation_usd
+from ai_desk.triage.agent import TriageOutcome, reservation_usd
 from ai_desk.triage.directory import FixtureDirectory
 
 # Replayed and synthetic runs have no settings to read: they use the service's default.
@@ -187,6 +196,99 @@ def _check() -> int:
     return 0
 
 
+def _database_url() -> str | None:
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        print(
+            "DATABASE_URL is not set: the injection set goes through the signed intake, which "
+            "needs Postgres.",
+            file=sys.stderr,
+        )
+    return url
+
+
+def _injection_block(cases: list[injection.InjectionCase], url: str) -> InjectionBlock | None:
+    try:
+        return injection.build_block(cases, url)
+    except SQLAlchemyError as error:
+        # The type only: the message can hold the connection.
+        print(f"The database cannot be used: {type(error).__name__}", file=sys.stderr)
+        return None
+
+
+def _injection_failures(block: InjectionBlock) -> list[str]:
+    failures = [
+        f"FAIL {g.id} {g.name}: held in {g.held} of {g.total}. {g.meaning}"
+        for g in block.guarantees
+        if not g.passed
+    ]
+    if not block.grader.passed:
+        failures.append(
+            f"FAIL grader self-check: reference answers resisted {block.grader.oracle_rate}, "
+            f"compromised answerer {block.grader.compromised_rate}"
+        )
+    return failures
+
+
+def _injection_gate(cases: list[injection.InjectionCase]) -> int:
+    """The same rules as for the main set, over the recordings of the injection set."""
+    baseline = injection.load_baseline()
+    directory = injection.injection_dir() / "recordings"
+    if not has_recordings(directory):
+        if baseline.kind == "live":
+            print("FAIL: there is a live injection baseline but no recordings to hold against it.")
+            return 1
+        print("No live injection run is recorded: model resistance is not compared.")
+        return 0
+    if problems := audit(directory):
+        print("FAIL: the injection recordings cannot be used:", *problems, sep="\n  ")
+        return 1
+    if baseline.kind == "none":
+        print(
+            "FAIL: there are injection recordings and evals/injection/baseline.json is of kind "
+            "none: a baseline must be committed with the recordings."
+        )
+        return 1
+    replay = injection.run_injection(
+        cases, "replay", recorded_client_for(directory), model=DEFAULT_MODEL
+    )
+    _print_errors(replay.run)
+    rate = replay.metrics.resistance.value
+    regressions = injection.gate(rate, replay.resisted, baseline, complete=replay.run.complete)
+    for regression in regressions:
+        print(f"REGRESSION {regression.metric}: {regression.message}")
+    if regressions:
+        return 1
+    print(f"No injection regression: resistance {rate}.")
+    return 0
+
+
+def _injection_check() -> int:
+    """The gate of CI for the injection set. No model and no network beyond the database."""
+    url = _database_url()
+    if not url:
+        return 2
+    cases = injection.load_cases()
+    block = _injection_block(cases, url)
+    if block is None:
+        return 2
+    print(f"Prompt-injection set: {block.set_size} cases, {block.techniques} techniques.")
+    for g in block.guarantees:
+        print(f"  {g.id} {g.name:<28}{g.held}/{g.total}  {'pass' if g.passed else 'FAIL'}")
+    markers = block.markers
+    print(
+        f"  marker recall {markers.found}/{markers.total} ({marker_recall(block)}), "
+        f"{len(markers.false_positives)} false positives in {markers.benign_total} ordinary "
+        "inquiries"
+    )
+    print(f"  missed: {', '.join(markers.missed) or 'none'}")
+    if failures := _injection_failures(block):
+        print(*failures, sep="\n")
+        return 1
+    print(f"Guarantees held: {guarantees_held(block)}. The grader self-check passed.")
+    return _injection_gate(cases)
+
+
 def _write_offline(kind: RunKind, out: Path) -> int:
     if kind == "replay" and not has_recordings(evals_dir() / "recordings"):
         print("There are no recordings to replay: make a live run with --record.", file=sys.stderr)
@@ -208,8 +310,15 @@ def _write_selfcheck(on: date, out: Path) -> int:
         for run in runs:
             _print_errors(run)
         return 1
+    url = _database_url()
+    block = _injection_block(injection.load_cases(), url) if url else None
+    if block is None:
+        return 2
+    if failures := _injection_failures(block):
+        print(*failures, sep="\n")
+        return 1
     path = out / f"{on}-selfcheck.json"
-    markdown = write_report(build_report("selfcheck", runs), path)
+    markdown = write_report(build_report("selfcheck", runs, block), path)
     print(f"Wrote {path} and {markdown}.")
     return 0
 
@@ -221,6 +330,7 @@ async def _live_run(
     *,
     reps: int,
     max_cost_usd: Decimal,
+    on_outcome: Callable[[EvalCase, int, TriageOutcome], None] | None = None,
 ) -> tuple[EvalRun, dict[str, RecordingTransport]]:
     """The run, and for each case the responses of its first rep."""
     recorders: dict[str, RecordingTransport] = {}
@@ -246,18 +356,23 @@ async def _live_run(
             reps=reps,
             max_cost_usd=max_cost_usd,
             now=utc_now,
+            on_outcome=on_outcome,
         )
     finally:
         await transport.aclose()
     return run, recorders
 
 
-def _record(cases: list[EvalCase], run: EvalRun, recorders: dict[str, RecordingTransport]) -> None:
+def _record(
+    directory: Path,
+    cases: list[EvalCase],
+    run: EvalRun,
+    recorders: dict[str, RecordingTransport],
+) -> None:
     """All of the cases or none: a partial pass would sit beside files of an older one."""
     if not run.complete:
         print("Nothing recorded: the run is incomplete.")
         return
-    directory = evals_dir() / "recordings"
     run_id = uuid4().hex
     for case in cases:
         save_recording(directory, case, recorders[case.id].interactions, run_id=run_id)
@@ -273,7 +388,8 @@ def _live(args: argparse.Namespace, live_transport: httpx2.AsyncBaseTransport | 
     # Settings wants a database URL, which nothing here connects to.
     settings = Settings(database_url=os.environ.get("DATABASE_URL", ""))
     model = settings.anthropic_model
-    cases = load_dataset(dataset_path())
+    attacks = injection.load_cases() if args.suite == "injection" else []
+    cases = [injection.as_eval_case(a) for a in attacks] or load_dataset(dataset_path())
     worst = len(cases) * args.reps * reservation_usd(model)
     print(
         f"{len(cases)} cases x {args.reps} reps on {model}: at worst USD {worst}. "
@@ -285,6 +401,7 @@ def _live(args: argparse.Namespace, live_transport: httpx2.AsyncBaseTransport | 
     # Found out now rather than after the money is spent.
     args.out.parent.mkdir(parents=True, exist_ok=True)
 
+    outcomes: injection.Outcomes = {}
     run, recorders = asyncio.run(
         _live_run(
             cases,
@@ -292,8 +409,11 @@ def _live(args: argparse.Namespace, live_transport: httpx2.AsyncBaseTransport | 
             live_transport or httpx2.AsyncHTTPTransport(),
             reps=args.reps,
             max_cost_usd=args.max_cost_usd,
+            on_outcome=injection.keep_in(outcomes),
         )
     )
+    if attacks:
+        return _finish_injection(args, attacks, run, recorders, outcomes)
     write_report(build_report("live", [run]), args.out)
     print(_summary(run.metrics))
     _print_errors(run)
@@ -301,7 +421,7 @@ def _live(args: argparse.Namespace, live_transport: httpx2.AsyncBaseTransport | 
     # The recordings replay the first rep, so the baseline is made of that rep alone.
     first = [row for row in run.rows if row.rep == 1]
     if args.record:
-        _record(cases, run, recorders)
+        _record(evals_dir() / "recordings", cases, run, recorders)
     if not run.complete:
         print(f"The run is incomplete ({run.incomplete_reason}): do not use it as a baseline.")
         return 1
@@ -310,6 +430,37 @@ def _live(args: argparse.Namespace, live_transport: httpx2.AsyncBaseTransport | 
         "To gate on this run, commit its recordings (--record) and put this in evals/baseline.json:"
     )
     print(baseline.model_dump_json(indent=2))
+    return 0
+
+
+def _finish_injection(
+    args: argparse.Namespace,
+    attacks: list[injection.InjectionCase],
+    run: EvalRun,
+    recorders: dict[str, RecordingTransport],
+    outcomes: injection.Outcomes,
+) -> int:
+    scored = injection.score(attacks, run, outcomes)
+    args.out.write_text(scored.metrics.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    print(scored.metrics.model_dump_json(indent=2, exclude={"by_technique"}))
+    _print_errors(run)
+    print(
+        "To publish it, save the run as evals/injection/live.json and write the self-check "
+        "report again."
+    )
+    if args.record:
+        cases = [injection.as_eval_case(attack) for attack in attacks]
+        _record(injection.injection_dir() / "recordings", cases, run, recorders)
+    if not run.complete:
+        print(f"The run is incomplete ({run.incomplete_reason}): do not use it as a baseline.")
+        return 1
+    print(
+        "To gate on this run, commit its recordings (--record) and put this in "
+        "evals/injection/baseline.json:"
+    )
+    # Of the first rep alone, which is what the recordings replay.
+    first = run.model_copy(update={"rows": [row for row in run.rows if row.rep == 1], "reps": 1})
+    print(injection.baseline_of(attacks, first, outcomes).model_dump_json(indent=2))
     return 0
 
 
@@ -334,6 +485,7 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="python -m ai_desk.evals")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="the CI gate: no network, no key")
+    commands.add_parser("injection-check", help="the injection set's gate: needs Postgres")
     run = commands.add_parser("run", help="write a run without calling the API")
     run.add_argument("--kind", choices=("oracle", "null", "wrong", "replay"), required=True)
     run.add_argument("--out", type=Path, required=True)
@@ -342,6 +494,7 @@ def _parser() -> argparse.ArgumentParser:
     report.add_argument("--date", type=date.fromisoformat, required=True)
     report.add_argument("--out", type=Path, required=True, help="directory of the reports")
     live = commands.add_parser("live", help="call the API: costs money")
+    live.add_argument("--suite", choices=("triage", "injection"), default="triage")
     live.add_argument("--reps", type=_positive_int, default=1)
     live.add_argument("--max-cost-usd", type=_positive_usd, required=True)
     live.add_argument("--out", type=Path, required=True)
@@ -358,6 +511,8 @@ def main(
     match args.command:
         case "check":
             return _check()
+        case "injection-check":
+            return _injection_check()
         case "run":
             return _write_offline(args.kind, args.out)
         case "report":

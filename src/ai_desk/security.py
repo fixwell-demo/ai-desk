@@ -18,6 +18,9 @@ SECURITY_HEADERS = {
 }
 HSTS = "max-age=31536000; includeSubDomains"
 MAX_BODY_BYTES = 16 * 1024
+# Signed services send whole texts, which JSON escaping can make twelve bytes a character.
+MAX_SIGNED_BODY_BYTES = 64 * 1024
+SIGNED_PREFIX = "/api/v1/"
 
 
 def client_key(scope: Scope) -> str:
@@ -111,6 +114,7 @@ class RequestGuardMiddleware:
         if length is not None:
             if not (length.isascii() and length.isdigit()):
                 return JSONResponse({"detail": "Invalid Content-Length"}, 400)
-            if int(length) > MAX_BODY_BYTES:
+            signed = scope["path"].startswith(SIGNED_PREFIX)
+            if int(length) > (MAX_SIGNED_BODY_BYTES if signed else MAX_BODY_BYTES):
                 return JSONResponse({"detail": "Request body too large"}, 413)
         return None

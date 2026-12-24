@@ -32,6 +32,8 @@ services:
       LIVE_RUNS_PER_HOUR: ${LIVE_RUNS_PER_HOUR:-5}
       REQUESTS_PER_MINUTE: ${REQUESTS_PER_MINUTE:-30}
       IP_HASH_SECRET: ${IP_HASH_SECRET:-}
+      HMAC_SECRET_AUTOMATION: ${HMAC_SECRET_AUTOMATION:-}
+      HMAC_SECRET_OPS_APP: ${HMAC_SECRET_OPS_APP:-}
     depends_on:
       db:
         condition: service_healthy
