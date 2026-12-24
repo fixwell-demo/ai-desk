@@ -1,7 +1,7 @@
 UV ?= uv
 RUN = $(UV) run --env-file .env
 
-.PHONY: setup lint format typecheck db test eval eval-live audit check record seed up down
+.PHONY: setup lint format typecheck db test eval eval-live audit check record seed mcp-role up down
 
 # For eval-live. It sends nothing unless YES=1; RECORD=1 stores the responses.
 REPS ?= 1
@@ -33,7 +33,9 @@ test: db
 		"SELECT 1 FROM pg_database WHERE datname = 'ai_desk_test'" | grep -q 1 \
 		|| docker compose exec -T db createdb -U ai_desk ai_desk_test
 	$(RUN) sh -c 'export DATABASE_URL="$${TEST_DATABASE_URL:-$${DATABASE_URL%/*}/ai_desk_test}"; \
-		alembic upgrade head && pytest'
+		alembic upgrade head && \
+		if [ -n "$$MCP_DB_READONLY_URL" ]; then python -m ai_desk.tenants ensure-login-role; fi && \
+		pytest'
 
 # pip-audit does not read uv.lock, so audit a hashed export of it.
 audit:
@@ -59,9 +61,15 @@ eval-live:
 record:
 	$(RUN) env PYTHONPATH=tests python scripts/record_cassettes.py
 
-# Puts the example items into the approval queue of the development database.
+# Puts the example items into the approval queue of the development database, and the two
+# fictional companies into its tables.
 seed: db
-	$(RUN) sh -c 'alembic upgrade head && python -m ai_desk.approvals seed'
+	$(RUN) sh -c 'alembic upgrade head && python -m ai_desk.approvals seed && \
+		python -m ai_desk.tenants seed'
+
+# The login of the MCP server, from MCP_DB_READONLY_URL.
+mcp-role: db
+	$(RUN) sh -c 'alembic upgrade head && python -m ai_desk.tenants ensure-login-role'
 
 up:
 	docker compose up --build

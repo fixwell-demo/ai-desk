@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     )
 
     database_url: str = Field(validation_alias="DATABASE_URL")
+    # The login of the MCP server, which may only read its views. Without one there is none.
+    mcp_db_readonly_url: SecretStr | None = Field(
+        default=None, validation_alias="MCP_DB_READONLY_URL"
+    )
     environment: Environment = Field(default="local", validation_alias="APP_ENV")
     anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
     anthropic_model: str = Field(default="claude-haiku-5-5", validation_alias="ANTHROPIC_MODEL")
@@ -63,6 +67,7 @@ class Settings(BaseSettings):
         return value
 
     @field_validator(
+        "mcp_db_readonly_url",
         "anthropic_api_key",
         "ip_hash_secret",
         "hmac_secret_automation",

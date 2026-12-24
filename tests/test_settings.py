@@ -16,6 +16,7 @@ VARIABLES = (
     "REPORTS_DIR",
     "HMAC_SECRET_AUTOMATION",
     "HMAC_SECRET_OPS_APP",
+    "MCP_DB_READONLY_URL",
 )
 
 
@@ -37,6 +38,7 @@ def test_defaults() -> None:
     assert settings.live_runs_per_hour == 5
     assert settings.requests_per_minute == 30
     assert settings.ip_hash_secret is None
+    assert settings.mcp_db_readonly_url is None
     assert (settings.reports_dir / "2026-12-24-selfcheck.json").is_file()
 
 
@@ -66,6 +68,7 @@ def test_empty_strings_mean_unset(monkeypatch: pytest.MonkeyPatch) -> None:
     assert settings.live_runs_per_hour == 5
     assert settings.requests_per_minute == 30
     assert settings.ip_hash_secret is None
+    assert settings.mcp_db_readonly_url is None
 
 
 @pytest.mark.parametrize(
@@ -150,3 +153,14 @@ def test_the_two_signing_secrets_must_differ(monkeypatch: pytest.MonkeyPatch) ->
         _settings()
 
     assert "test-secret" not in str(error.value)
+
+
+def test_the_read_only_url_is_kept_secret(monkeypatch: pytest.MonkeyPatch) -> None:
+    url = "postgresql+psycopg://reader:mcp-password-not-real@h/d"
+    monkeypatch.setenv("MCP_DB_READONLY_URL", url)
+
+    settings = _settings()
+
+    assert settings.mcp_db_readonly_url is not None
+    assert settings.mcp_db_readonly_url.get_secret_value() == url
+    assert "mcp-password-not-real" not in repr(settings)

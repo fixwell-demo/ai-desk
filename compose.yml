@@ -24,6 +24,7 @@ services:
     command: ["/app/docker/entrypoint.sh"]
     environment:
       DATABASE_URL: postgresql+psycopg://ai_desk:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/ai_desk
+      MCP_DB_READONLY_URL: postgresql+psycopg://ai_desk_mcp:${MCP_DB_PASSWORD:-local-dev-only-mcp}@db:5432/ai_desk
       APP_ENV: local
       # Empty means no live calls: the app then replays stored runs.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -6,13 +6,16 @@ from uuid import UUID
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     MetaData,
     Numeric,
     Text,
+    UniqueConstraint,
     Uuid,
     func,
     text,
@@ -136,3 +139,52 @@ class ApprovalItem(Base):
     decision_note: Mapped[str | None] = mapped_column(Text)
     # Kept beside the draft: what was approved may differ from what was drafted.
     final_reply: Mapped[str | None] = mapped_column(Text)
+
+
+class Tenant(Base):
+    """A company whose customers and jobs the MCP server may show to that company only."""
+
+    __tablename__ = "tenants"
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    slug: Mapped[str] = mapped_column(Text, unique=True)
+    name: Mapped[str] = mapped_column(Text)
+
+
+class Customer(Base):
+    __tablename__ = "customers"
+    __table_args__ = (
+        # What a job's foreign key points at, so that it cannot name another tenant's customer.
+        UniqueConstraint("tenant_id", "id"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True)
+    tenant_id: Mapped[UUID] = mapped_column(
+        Uuid, ForeignKey("tenants.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(Text)
+    email: Mapped[str] = mapped_column(Text)
+    phone: Mapped[str] = mapped_column(Text)
+    address: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Job(Base):
+    __tablename__ = "jobs"
+    __table_args__ = (
+        ForeignKeyConstraint(["tenant_id", "customer_id"], ["customers.tenant_id", "customers.id"]),
+        CheckConstraint(
+            "category IN ('plumbing', 'electrical', 'cleaning', 'appliance_repair')",
+            name="category_valid",
+        ),
+        CheckConstraint("status IN ('scheduled', 'in_progress', 'done')", name="status_valid"),
+        Index("ix_jobs_tenant_id_status", "tenant_id", "status"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True)
+    tenant_id: Mapped[UUID] = mapped_column(Uuid, ForeignKey("tenants.id", ondelete="CASCADE"))
+    customer_id: Mapped[str] = mapped_column(Text)
+    category: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text)
+    scheduled_for: Mapped[date] = mapped_column(Date)
+    description: Mapped[str] = mapped_column(Text)

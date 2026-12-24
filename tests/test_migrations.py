@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -10,11 +10,12 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
-from sqlalchemy import create_engine, delete, func, inspect, select
+from sqlalchemy import Engine, create_engine, delete, func, inspect, make_url, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from ai_desk.models import ApprovalItem, Base, TriageRun
+from ai_desk.config import get_settings
+from ai_desk.models import ApprovalItem, Base, Customer, Job, Tenant, TriageRun
 
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 
@@ -62,6 +63,44 @@ def _item(triage_run_id: UUID | None, **overrides: Any) -> ApprovalItem:
     return ApprovalItem(**values)
 
 
+def _customer(session: Session) -> Customer:
+    """A customer of a tenant of their own."""
+    tag = uuid4().hex
+    tenant = Tenant(id=uuid4(), slug=tag, name="Test Tenant")
+    session.add(tenant)
+    session.flush()
+    customer = Customer(
+        id=f"cus_{tag}",
+        tenant_id=tenant.id,
+        name="Test Person",
+        email="test.person@example.com",
+        phone="555-0100",
+        address="1 Test Street, Northbay",
+    )
+    session.add(customer)
+    session.flush()
+    return customer
+
+
+def _job(customer: Customer, **overrides: Any) -> Job:
+    values: dict[str, Any] = {
+        "id": f"job_{uuid4().hex}",
+        "tenant_id": customer.tenant_id,
+        "customer_id": customer.id,
+        "category": "plumbing",
+        "status": "scheduled",
+        "scheduled_for": date(2027, 1, 5),
+        "description": "Replace a tap",
+    }
+    return Job(**(values | overrides))
+
+
+def _public_may_make_temp_tables(engine: Engine) -> bool:
+    query = text("SELECT has_database_privilege('public', current_database(), 'TEMPORARY')")
+    with engine.connect() as connection:
+        return connection.execute(query).scalar_one()
+
+
 def _saved_run_id(session: Session) -> UUID:
     run = _run(status="ok", result={"category": "plumbing"})
     session.add(run)
@@ -90,13 +129,83 @@ def test_alembic_downgrade_and_upgrade_again(database_url: str) -> None:
     try:
         command.upgrade(config, "head")
         command.downgrade(config, "base")
-        assert not inspect(engine).has_table("triage_runs")
-        assert not inspect(engine).has_table("approval_items")
+        for table in ("triage_runs", "approval_items", "tenants", "customers", "jobs"):
+            assert not inspect(engine).has_table(table)
+        assert "mcp" not in inspect(engine).get_schema_names()
         command.upgrade(config, "head")
-        assert inspect(engine).has_table("triage_runs")
-        assert inspect(engine).has_table("approval_items")
+        for table in ("triage_runs", "approval_items", "tenants", "customers", "jobs"):
+            assert inspect(engine).has_table(table)
+        assert sorted(inspect(engine).get_view_names(schema="mcp")) == ["customers", "jobs"]
     finally:
         engine.dispose()
+
+
+@pytest.mark.integration
+def test_downgrading_the_read_surface_keeps_runs_and_items(database_url: str) -> None:
+    config = Config(ALEMBIC_INI)
+    engine = create_engine(database_url)
+    try:
+        command.upgrade(config, "head")
+        assert not _public_may_make_temp_tables(engine)
+        # Committed, because the migrations run on connections of their own.
+        with Session(engine) as session:
+            run_id = _saved_run_id(session)
+            session.add(_item(run_id))
+            session.commit()
+        try:
+            command.downgrade(config, "0002")
+            for table in ("tenants", "customers", "jobs"):
+                assert not inspect(engine).has_table(table)
+            assert "mcp" not in inspect(engine).get_schema_names()
+            assert _public_may_make_temp_tables(engine)
+            # The role is the whole cluster's, so it stays.
+            with engine.connect() as connection:
+                role = text("SELECT count(*) FROM pg_roles WHERE rolname = 'ai_desk_mcp_ro'")
+                assert connection.execute(role).scalar_one() == 1
+            command.upgrade(config, "head")
+            assert not _public_may_make_temp_tables(engine)
+            with Session(engine) as session:
+                assert session.get(TriageRun, run_id) is not None
+                items = select(func.count()).select_from(ApprovalItem)
+                assert session.scalar(items.where(ApprovalItem.triage_run_id == run_id)) == 1
+        finally:
+            with Session(engine) as session:
+                session.execute(delete(TriageRun).where(TriageRun.id == run_id))
+                session.commit()
+    finally:
+        command.upgrade(config, "head")
+        engine.dispose()
+
+
+@pytest.mark.integration
+def test_upgrading_a_second_database_of_a_cluster_that_has_the_role(
+    database_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = Config(ALEMBIC_INI)
+    command.upgrade(config, "head")
+    name = f"ai_desk_second_{uuid4().hex[:12]}"
+    target = make_url(database_url).set(database=name).render_as_string(hide_password=False)
+    admin = create_engine(database_url, isolation_level="AUTOCOMMIT")
+    try:
+        with admin.connect() as connection:
+            connection.execute(text(f'CREATE DATABASE "{name}"'))
+        engine = create_engine(target)
+        try:
+            # The settings are cached, and migrations/env.py reads the URL from them.
+            monkeypatch.setenv("DATABASE_URL", target)
+            get_settings.cache_clear()
+            command.upgrade(config, "head")
+
+            assert sorted(inspect(engine).get_view_names(schema="mcp")) == ["customers", "jobs"]
+            assert not _public_may_make_temp_tables(engine)
+        finally:
+            monkeypatch.undo()
+            get_settings.cache_clear()
+            engine.dispose()
+            with admin.connect() as connection:
+                connection.execute(text(f'DROP DATABASE "{name}" WITH (FORCE)'))
+    finally:
+        admin.dispose()
 
 
 @pytest.mark.integration
@@ -392,3 +501,50 @@ def test_deleting_a_triage_run_deletes_its_item(session: Session) -> None:
     # Counted in the database: the session still holds the object it inserted.
     query = select(func.count()).select_from(ApprovalItem).where(ApprovalItem.id == item_id)
     assert session.scalar(query) == 0
+
+
+@pytest.mark.integration
+def test_a_job_of_a_customer_is_accepted(session: Session) -> None:
+    customer = _customer(session)
+    session.add(_job(customer))
+    session.flush()
+
+    session.refresh(customer)
+    assert customer.created_at.tzinfo is not None
+
+
+@pytest.mark.integration
+def test_a_job_may_not_point_at_another_tenants_customer(session: Session) -> None:
+    ours, theirs = _customer(session), _customer(session)
+
+    session.add(_job(ours, customer_id=theirs.id))
+    with pytest.raises(IntegrityError, match="fk_jobs_tenant_id_customers"):
+        session.flush()
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("overrides", "constraint"),
+    [({"category": "roofing"}, "category_valid"), ({"status": "cancelled"}, "status_valid")],
+)
+def test_constraint_rejects_job(
+    session: Session, overrides: dict[str, Any], constraint: str
+) -> None:
+    session.add(_job(_customer(session), **overrides))
+    with pytest.raises(IntegrityError, match=f"ck_jobs_{constraint}"):
+        session.flush()
+
+
+@pytest.mark.integration
+def test_deleting_a_tenant_removes_its_customers_and_jobs(session: Session) -> None:
+    customer, other = _customer(session), _customer(session)
+    session.add_all([_job(customer), _job(other)])
+    session.flush()
+    gone, kept = customer.tenant_id, other.tenant_id
+
+    session.execute(delete(Tenant).where(Tenant.id == gone))
+
+    for model in (Customer, Job):
+        count = select(func.count()).select_from(model)
+        assert session.scalar(count.where(model.tenant_id == gone)) == 0
+        assert session.scalar(count.where(model.tenant_id == kept)) == 1

@@ -99,6 +99,7 @@ def build_settings(
     # build a client that reaches the live API.
     return Settings(
         database_url=database_url,
+        mcp_db_readonly_url=None,
         environment=environment,
         anthropic_api_key=None,
         anthropic_model="claude-haiku-5-5",
