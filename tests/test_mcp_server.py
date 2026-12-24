@@ -1,6 +1,7 @@
 """The MCP server, asked by the SDK's client over HTTP and reading through the read-only role."""
 
 import asyncio
+import itertools
 import json
 import logging
 from collections.abc import Iterator
@@ -291,9 +292,23 @@ def test_an_unreachable_database_is_a_tool_error(
 
     assert_fixed_error(first)
     assert_fixed_error(second)
-    for secret in ("127.0.0.1:1", "set_config", str(FIXWELL_ID), MCP_ROLE):
-        assert secret not in first.content[0].text
-        assert secret not in caplog.text
+    logged = [r.getMessage() for r in caplog.records if r.name.startswith("ai_desk.mcp_server")]
+    assert (
+        logged == ["MCP read failed: OperationalError", "MCP tool failed: DatabaseUnavailable"] * 2
+    )
+    # What the driver itself says: "connection to server at "127.0.0.1", port 1 failed: ..."
+    said = caplog.text + first.content[0].text
+    for fragment in (
+        "port 1",
+        "connection to server",
+        "Connection refused",
+        "psycopg",
+        "127.0.0.1",
+        "set_config",
+        str(FIXWELL_ID),
+        MCP_ROLE,
+    ):
+        assert fragment not in said
 
 
 def test_a_statement_that_takes_too_long(
@@ -352,3 +367,51 @@ def test_a_tenant_left_on_a_pooled_connection_is_gone_at_the_next_read(mcp_db_ur
     assert first == second
     assert before == len(FIXWELL["jobs"])
     assert after == 0
+
+
+@pytest.mark.parametrize("mode", ["auto", "legacy"])
+def test_overlapping_requests_keep_to_their_own_company(
+    server: tuple[str, FastAPI], monkeypatch: pytest.MonkeyPatch, mode: str
+) -> None:
+    url, app = server
+    delays = itertools.cycle([0.03, 0.0, 0.05, 0.01, 0.02])
+    handle = app.state.mcp.sessions.handle_request
+    run = app.state.mcp.reader.run
+    at_once = busiest = 0
+
+    # Once between the token and the tool, once between the tool and the database: whatever
+    # held the company in one place for all requests would be overwritten at one of them.
+    async def slow_handle(*args: Any) -> None:
+        await asyncio.sleep(next(delays))
+        await handle(*args)
+
+    async def slow_run(*args: Any) -> Any:
+        nonlocal at_once, busiest
+        at_once += 1
+        busiest = max(busiest, at_once)
+        try:
+            await asyncio.sleep(next(delays))
+            return await run(*args)
+        finally:
+            at_once -= 1
+
+    monkeypatch.setattr(app.state.mcp.sessions, "handle_request", slow_handle)
+    monkeypatch.setattr(app.state.mcp.reader, "run", slow_run)
+
+    async def visit(token: str, own: dict[str, Any]) -> None:
+        async with mcp_client(url, token, mode) as client:
+            for _ in range(2):
+                listed = await client.call_tool("list_jobs", {"limit": 50})
+                assert listed.structured_content == {"jobs": jobs_of(own)}
+                found = await client.call_tool("find_customers", {"name_contains": "a"})
+                assert found.structured_content is not None
+                assert {c["id"] for c in found.structured_content["customers"]} == {
+                    c["id"] for c in own["customers"] if "a" in c["name"].lower()
+                }
+
+    async def everyone() -> None:
+        await asyncio.gather(*[visit(token, own) for token, own, _ in TENANTS * 6])
+
+    asyncio.run(everyone())
+
+    assert busiest > 3

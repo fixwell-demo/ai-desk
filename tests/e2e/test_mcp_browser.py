@@ -126,3 +126,27 @@ def test_readable_without_javascript(new_context: Callable[..., object], mcp_url
     # Chromium does not render <noscript> when scripts are switched off this way.
     expect(page.get_by_role("button", name="Call the tool")).to_be_disabled()
     expect(page.get_by_text(f"{mcp_url}/mcp", exact=True)).to_be_visible()
+
+
+@pytest.mark.parametrize(
+    ("status", "detail", "said"),
+    [
+        (429, "Too many requests", "Too many requests. Try again shortly."),
+        (504, "The MCP server took too long to answer.", "The call took too long."),
+    ],
+)
+def test_a_call_that_does_not_come_back(
+    page: Page, mcp_url: str, problems: list[str], status: int, detail: str, said: str
+) -> None:
+    page.route(
+        "**/api/mcp-demo/call",
+        lambda route: route.fulfill(status=status, json={"detail": detail}),
+    )
+    page.goto(f"{mcp_url}/mcp-demo")
+
+    page.get_by_role("button", name="Call the tool").click()
+
+    expect(page.locator("#call-result .banner")).to_contain_text(said)
+    # The browser's own note of the failed request, which is the point of this test.
+    assert [p for p in problems if str(status) not in p] == []
+    problems.clear()

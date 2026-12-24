@@ -5,24 +5,29 @@ import logging
 import shlex
 import time
 from dataclasses import asdict
-from typing import Annotated, Any, Literal, get_args
+from typing import Annotated, Any, Literal, cast, get_args
 
 import httpx2
 from fastapi import APIRouter, Body, HTTPException, Request
-from mcp import Client
+from mcp import Client, MCPError
 from mcp.client.streamable_http import streamable_http_client
+from mcp_types.jsonrpc import REQUEST_TIMEOUT
 from mcp_types.version import LATEST_MODERN_VERSION
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import SQLAlchemyError
 
 from ai_desk.mcp_server import proof, tools
 from ai_desk.mcp_server.auth import FIXWELL_ID, HARBOURSIDE_ID
+from ai_desk.mcp_server.db import within
 from ai_desk.mcp_server.server import NOT_SWITCHED_ON, McpService
 from ai_desk.security import MCP_PATH
 
 logger = logging.getLogger(__name__)
 
-CALL_TIMEOUT_SECONDS = 15
+# Over the deadline of a read, so that a slow database is answered by the tool itself.
+CALL_TIMEOUT_SECONDS: float = 15
+# For all the attempts together. Each is instant unless the database stops answering.
+PROOF_DEADLINE_SECONDS: float = 10
 
 Tenant = Literal["fixwell", "harbourside"]
 COMPANIES: dict[Tenant, tuple[str, Any]] = {
@@ -104,6 +109,34 @@ def _service(request: Request) -> McpService:
     return service
 
 
+def _leaves(error: BaseException) -> list[BaseException]:
+    """What is inside the exception groups that the client wraps its failures in."""
+    if isinstance(error, BaseExceptionGroup):
+        group = cast("BaseExceptionGroup[BaseException]", error)
+        return [leaf for inner in group.exceptions for leaf in _leaves(inner)]
+    return [error]
+
+
+def _timed_out(error: BaseException) -> bool:
+    return isinstance(error, TimeoutError | httpx2.TimeoutException) or (
+        isinstance(error, MCPError) and error.code == REQUEST_TIMEOUT
+    )
+
+
+def _call_failure(error: Exception, refused: httpx2.Response | None) -> HTTPException:
+    """The visitor's answer to a failed call to /mcp, and the one line logged about it."""
+    leaves = _leaves(error)
+    names = ", ".join(sorted({type(leaf).__name__ for leaf in leaves}))
+    status = "" if refused is None else f" (HTTP {refused.status_code})"
+    logger.warning("MCP demo call failed: %s%s", names, status)
+    if refused is not None and refused.status_code == 429:
+        wait = refused.headers.get("Retry-After", "60")
+        return HTTPException(429, "Too many requests", headers={"Retry-After": wait})
+    if any(_timed_out(leaf) for leaf in leaves):
+        return HTTPException(504, "The MCP server took too long to answer.")
+    return HTTPException(503, "The MCP server did not answer. Try again shortly.")
+
+
 @router.post("/call")
 async def call_tool(call: DemoCall, request: Request) -> dict[str, Any]:
     service = _service(request)
@@ -117,6 +150,13 @@ async def call_tool(call: DemoCall, request: Request) -> dict[str, Any]:
         if message.get("method") == "tools/call":
             sent.append(message)
 
+    refusals: list[httpx2.Response] = []
+
+    async def keep_a_refusal(incoming: httpx2.Response) -> None:
+        # The client's own error does not say which status it was.
+        if incoming.status_code >= 400:
+            refusals.append(incoming)
+
     # A real client and a real request to /mcp, through its guards and its authentication,
     # without leaving the process. The visitor's address goes along, so that /mcp counts the
     # call against them.
@@ -128,7 +168,7 @@ async def call_tool(call: DemoCall, request: Request) -> dict[str, Any]:
             httpx2.AsyncClient(
                 transport=httpx2.ASGITransport(app=request.app, client=(visitor, 0)),
                 headers={"Authorization": f"Bearer {token.decode()}"},
-                event_hooks={"request": [keep_the_call]},
+                event_hooks={"request": [keep_the_call], "response": [keep_a_refusal]},
                 timeout=CALL_TIMEOUT_SECONDS,
             ) as http,
             Client(
@@ -142,9 +182,7 @@ async def call_tool(call: DemoCall, request: Request) -> dict[str, Any]:
                 call.tool, call.arguments.model_dump(mode="json", exclude_unset=True)
             )
     except Exception as error:
-        # The client wraps failures in exception groups; only the type is worth keeping.
-        logger.warning("MCP demo call failed: %s", type(error).__name__)
-        raise HTTPException(503, "The MCP server did not answer. Try again shortly.") from None
+        raise _call_failure(error, refusals[0] if refusals else None) from None
     return {
         "request": sent[0],
         "result": result.model_dump(mode="json", by_alias=True, exclude_unset=True),
@@ -162,7 +200,7 @@ async def run_proof(
     if not service.proof_slots.try_acquire():
         raise HTTPException(503, "busy")
     try:
-        outcomes = await proof.run_proof(service.reader.engine)
+        outcomes = await within(PROOF_DEADLINE_SECONDS, proof.run_proof(service.reader.engine))
     except (SQLAlchemyError, OSError) as error:
         logger.warning("MCP proof failed: %s", type(error).__name__)
         raise HTTPException(503, "The database cannot be reached.") from None

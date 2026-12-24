@@ -131,6 +131,7 @@
       const [first] = (await response.json()).detail;
       return `${words(first.loc.at(-1))}: ${first.msg}`;
     }
+    if (response.status === 504) return "The call took too long. Try again shortly.";
     if (response.status === 503) {
       const { detail } = await response.json();
       return detail === "busy" ? "Busy. Try again in a moment." : detail;

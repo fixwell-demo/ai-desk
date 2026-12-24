@@ -1,7 +1,9 @@
 """The demo page of the MCP server and the two endpoints behind it."""
 
+import asyncio
 import json
 import re
+import time
 from typing import Any, cast
 
 import pytest
@@ -11,6 +13,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from test_mcp_server import FIXWELL, HARBOURSIDE, row_counts
 
+from ai_desk.mcp_server import demo as mcp_demo
+from ai_desk.security import MCP_REQUESTS_PER_MINUTE
 from ai_desk.triage.limits import LiveSlots
 
 pytestmark = pytest.mark.integration
@@ -201,3 +205,56 @@ def test_script_is_served(demo: TestClient) -> None:
 
     assert response.status_code == 200
     assert "innerHTML" not in response.text
+
+
+def warnings_of_the_demo(caplog: pytest.LogCaptureFixture) -> list[str]:
+    return [r.getMessage() for r in caplog.records if r.name == mcp_demo.__name__]
+
+
+def test_call_over_the_mcp_limit(demo: TestClient, caplog: pytest.LogCaptureFixture) -> None:
+    for _ in range(MCP_REQUESTS_PER_MINUTE):
+        assert demo.post("/mcp", json={}).status_code == 401
+
+    response = call(demo, "jobs_summary", {})
+
+    assert response.status_code == 429
+    assert 0 < int(response.headers["retry-after"]) <= 60
+    assert response.json() == {"detail": "Too many requests"}
+    [line] = warnings_of_the_demo(caplog)
+    assert line == "MCP demo call failed: MCPError (HTTP 429)"
+
+
+def test_call_that_takes_too_long(
+    demo: TestClient, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    async def never(*_: Any) -> None:
+        await asyncio.sleep(30)
+
+    monkeypatch.setattr(mcp_demo, "CALL_TIMEOUT_SECONDS", 0.5)
+    monkeypatch.setattr(cast(FastAPI, demo.app).state.mcp.reader, "run", never)
+    started = time.monotonic()
+
+    response = call(demo, "jobs_summary", {})
+
+    assert time.monotonic() - started < 5
+    assert response.status_code == 504
+    assert response.json() == {"detail": "The MCP server took too long to answer."}
+    [line] = warnings_of_the_demo(caplog)
+    assert line == "MCP demo call failed: RequestTimeoutError"
+
+
+def test_call_that_fails_otherwise(
+    demo: TestClient, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    async def broken(*_: Any) -> None:
+        raise RuntimeError("secret detail of the failure")
+
+    monkeypatch.setattr(cast(FastAPI, demo.app).state.mcp.sessions, "handle_request", broken)
+
+    response = call(demo, "jobs_summary", {})
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "The MCP server did not answer. Try again shortly."}
+    [line] = warnings_of_the_demo(caplog)
+    assert re.fullmatch(r"MCP demo call failed: [A-Za-z]+( \(HTTP 500\))?", line), line
+    assert "secret" not in line
