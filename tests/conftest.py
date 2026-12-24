@@ -184,11 +184,11 @@ def database_url() -> str:
 
 @pytest.fixture
 def runs_engine(database_url: str) -> Iterator[Engine]:
-    """A migrated database with an empty triage_runs table."""
+    """A migrated database with empty run tables."""
     command.upgrade(Config(ALEMBIC_INI), "head")
     engine = create_engine(database_url)
     with engine.begin() as connection:
-        connection.execute(text("TRUNCATE triage_runs CASCADE"))
+        connection.execute(text("TRUNCATE triage_runs, extraction_runs CASCADE"))
     yield engine
     engine.dispose()
 

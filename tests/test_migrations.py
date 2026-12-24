@@ -17,7 +17,15 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import NullPool
 
 from ai_desk.config import get_settings
-from ai_desk.models import ApprovalItem, Base, Customer, Job, Tenant, TriageRun
+from ai_desk.models import (
+    ApprovalItem,
+    Base,
+    Customer,
+    ExtractionRun,
+    Job,
+    Tenant,
+    TriageRun,
+)
 from ai_desk.tenants.login_role import ensure_login_role
 
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
@@ -64,6 +72,19 @@ def _item(triage_run_id: UUID | None, **overrides: Any) -> ApprovalItem:
     if values["source"] != "seed":
         values.setdefault("source_event_id", uuid4())
     return ApprovalItem(**values)
+
+
+def _extraction(**overrides: Any) -> ExtractionRun:
+    values: dict[str, Any] = {
+        "status": "error",
+        "media_type": "image/png",
+        "size_bytes": 1024,
+        "pages": 1,
+        "model": "test-model",
+        "latency_ms": 12,
+        "ip_hash": "0" * 64,
+    }
+    return ExtractionRun(**(values | overrides))
 
 
 def _customer(session: Session) -> Customer:
@@ -121,6 +142,16 @@ def _decision(*fields: str) -> dict[str, Any]:
     return {field: values[field] for field in fields}
 
 
+TABLES = (
+    "triage_runs",
+    "approval_items",
+    "tenants",
+    "customers",
+    "jobs",
+    "extraction_runs",
+)
+
+
 @pytest.mark.integration
 def test_alembic_upgrade_head_is_clean(database_url: str) -> None:
     command.upgrade(Config(ALEMBIC_INI), "head")
@@ -133,11 +164,11 @@ def test_alembic_downgrade_and_upgrade_again(database_url: str) -> None:
     try:
         command.upgrade(config, "head")
         command.downgrade(config, "base")
-        for table in ("triage_runs", "approval_items", "tenants", "customers", "jobs"):
+        for table in TABLES:
             assert not inspect(engine).has_table(table)
         assert "mcp" not in inspect(engine).get_schema_names()
         command.upgrade(config, "head")
-        for table in ("triage_runs", "approval_items", "tenants", "customers", "jobs"):
+        for table in TABLES:
             assert inspect(engine).has_table(table)
         assert sorted(inspect(engine).get_view_names(schema="mcp")) == ["customers", "jobs"]
     finally:
@@ -168,6 +199,39 @@ def test_downgrading_the_read_surface_keeps_runs_and_items(database_url: str) ->
                 assert connection.execute(role).scalar_one() == 1
             command.upgrade(config, "head")
             assert not _public_may_make_temp_tables(engine)
+            with Session(engine) as session:
+                assert session.get(TriageRun, run_id) is not None
+                items = select(func.count()).select_from(ApprovalItem)
+                assert session.scalar(items.where(ApprovalItem.triage_run_id == run_id)) == 1
+        finally:
+            with Session(engine) as session:
+                session.execute(delete(TriageRun).where(TriageRun.id == run_id))
+                session.commit()
+    finally:
+        command.upgrade(config, "head")
+        engine.dispose()
+
+
+@pytest.mark.integration
+def test_downgrading_extraction_runs_keeps_the_other_tables(database_url: str) -> None:
+    config = Config(ALEMBIC_INI)
+    engine = create_engine(database_url)
+    try:
+        command.upgrade(config, "head")
+        # Committed, because the migrations run on connections of their own.
+        with Session(engine) as session:
+            run_id = _saved_run_id(session)
+            session.add(_item(run_id))
+            session.commit()
+        try:
+            command.downgrade(config, "0003")
+            assert not inspect(engine).has_table("extraction_runs")
+            for table in TABLES:
+                if table != "extraction_runs":
+                    assert inspect(engine).has_table(table)
+            assert sorted(inspect(engine).get_view_names(schema="mcp")) == ["customers", "jobs"]
+            command.upgrade(config, "head")
+            assert inspect(engine).has_table("extraction_runs")
             with Session(engine) as session:
                 assert session.get(TriageRun, run_id) is not None
                 items = select(func.count()).select_from(ApprovalItem)
@@ -753,3 +817,84 @@ def test_deleting_a_tenant_removes_its_customers_and_jobs(session: Session) -> N
         count = select(func.count()).select_from(model)
         assert session.scalar(count.where(model.tenant_id == gone)) == 0
         assert session.scalar(count.where(model.tenant_id == kept)) == 1
+
+
+@pytest.mark.integration
+def test_pending_extraction_gets_server_defaults(session: Session) -> None:
+    run = _extraction(status="pending", cost_usd=None)
+    session.add(run)
+    session.flush()
+    session.refresh(run)
+
+    assert isinstance(run.id, UUID)
+    assert run.created_at.tzinfo is not None
+    assert run.checks == []
+    assert run.result is None
+    assert run.sample_id is None
+    assert run.file_id is None
+    assert run.file_deleted_at is None
+    assert run.error_code is None
+    assert run.input_tokens == 0
+    assert run.output_tokens == 0
+    assert run.cache_read_input_tokens == 0
+    assert run.cache_creation_input_tokens == 0
+    assert run.cost_usd == Decimal(0)
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"status": "ok", "result": {"total": "12.50"}, "sample_id": "invoice-1"},
+        {"status": "refused"},
+        {"media_type": "image/jpeg"},
+        {"media_type": "application/pdf", "pages": 5},
+        {"size_bytes": 0},
+        # A purged upload keeps its id.
+        {"file_id": uuid4(), "file_deleted_at": datetime.now(UTC)},
+    ],
+)
+def test_valid_extraction_is_accepted(session: Session, overrides: dict[str, Any]) -> None:
+    session.add(_extraction(**overrides))
+    session.flush()
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("overrides", "constraint"),
+    [
+        ({"status": "ok"}, "result_iff_ok"),
+        ({"status": "error", "result": {"total": "12.50"}}, "result_iff_ok"),
+        ({"status": "pending", "result": {"total": "12.50"}}, "result_iff_ok"),
+        ({"status": "bogus"}, "status_valid"),
+        ({"media_type": "image/gif"}, "media_type_valid"),
+        ({"pages": 0}, "pages_in_range"),
+        ({"pages": 6}, "pages_in_range"),
+        ({"size_bytes": -1}, "size_bytes_non_negative"),
+        ({"input_tokens": -1}, "input_tokens_non_negative"),
+        ({"output_tokens": -1}, "output_tokens_non_negative"),
+        ({"cache_read_input_tokens": -1}, "cache_read_input_tokens_non_negative"),
+        ({"cache_creation_input_tokens": -1}, "cache_creation_input_tokens_non_negative"),
+        ({"cost_usd": Decimal("-0.000001")}, "cost_usd_non_negative"),
+        ({"latency_ms": -1}, "latency_ms_non_negative"),
+        ({"file_deleted_at": datetime.now(UTC)}, "file_deleted_at_needs_file_id"),
+    ],
+)
+def test_constraint_rejects_extraction(
+    session: Session, overrides: dict[str, Any], constraint: str
+) -> None:
+    session.add(_extraction(**overrides))
+    with pytest.raises(IntegrityError, match=f"ck_extraction_runs_{constraint}"):
+        session.flush()
+
+
+@pytest.mark.integration
+def test_one_extraction_per_stored_file(session: Session) -> None:
+    file_id = uuid4()
+    # Samples store no file: their NULLs do not collide.
+    session.add_all([_extraction(), _extraction(), _extraction(file_id=file_id)])
+    session.flush()
+
+    session.add(_extraction(file_id=file_id))
+    with pytest.raises(IntegrityError, match="uq_extraction_runs_file_id"):
+        session.flush()

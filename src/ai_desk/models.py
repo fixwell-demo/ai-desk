@@ -88,6 +88,67 @@ class TriageRun(Base):
     ip_hash: Mapped[str] = mapped_column(Text)
 
 
+class ExtractionRun(Base):
+    """One extraction of a scanned document: run log, spend counter and rate limit.
+
+    A row is written as `pending`, holding the most the run could cost, before Claude is
+    called, and then updated. One that stays pending keeps that cost.
+    """
+
+    __tablename__ = "extraction_runs"
+    __table_args__ = (
+        CheckConstraint("status IN ('pending', 'ok', 'refused', 'error')", name="status_valid"),
+        CheckConstraint("(status = 'ok') = (result IS NOT NULL)", name="result_iff_ok"),
+        CheckConstraint(
+            "media_type IN ('image/png', 'image/jpeg', 'application/pdf')", name="media_type_valid"
+        ),
+        CheckConstraint("size_bytes >= 0", name="size_bytes_non_negative"),
+        CheckConstraint("pages BETWEEN 1 AND 5", name="pages_in_range"),
+        CheckConstraint(
+            "file_deleted_at IS NULL OR file_id IS NOT NULL", name="file_deleted_at_needs_file_id"
+        ),
+        CheckConstraint("input_tokens >= 0", name="input_tokens_non_negative"),
+        CheckConstraint("output_tokens >= 0", name="output_tokens_non_negative"),
+        CheckConstraint(
+            "cache_read_input_tokens >= 0", name="cache_read_input_tokens_non_negative"
+        ),
+        CheckConstraint(
+            "cache_creation_input_tokens >= 0", name="cache_creation_input_tokens_non_negative"
+        ),
+        CheckConstraint("cost_usd >= 0", name="cost_usd_non_negative"),
+        CheckConstraint("latency_ms >= 0", name="latency_ms_non_negative"),
+        Index("ix_extraction_runs_ip_hash_created_at", "ip_hash", "created_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, server_default=func.gen_random_uuid())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+    status: Mapped[str] = mapped_column(Text)
+    error_code: Mapped[str | None] = mapped_column(Text)
+    sample_id: Mapped[str | None] = mapped_column(Text)
+    # The stored upload; a sample has none. Kept after the file is purged, which is why the
+    # database does not require exactly one of this and `sample_id`.
+    file_id: Mapped[UUID | None] = mapped_column(Uuid, unique=True)
+    file_deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    media_type: Mapped[str] = mapped_column(Text)
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    pages: Mapped[int] = mapped_column(Integer)
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    checks: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB(none_as_null=True), server_default=text("'[]'::jsonb")
+    )
+    model: Mapped[str] = mapped_column(Text)
+    input_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    output_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    cache_read_input_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    cache_creation_input_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6), server_default=text("0"))
+    latency_ms: Mapped[int] = mapped_column(Integer)
+    # Hex digest only; a raw address is never stored.
+    ip_hash: Mapped[str] = mapped_column(Text)
+
+
 class ApprovalItem(Base):
     """A drafted reply waiting for a member of staff, and then their decision on it.
 
