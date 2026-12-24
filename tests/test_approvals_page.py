@@ -324,3 +324,11 @@ def test_database_down(make_client: ClientFactory) -> None:
 @pytest.mark.parametrize("path", ["/", "/triage"])
 def test_the_queue_is_linked(make_client: ClientFactory, path: str) -> None:
     assert 'href="/approvals"' in make_client().get(path).text
+
+
+def test_initials_are_two_letters_at_most() -> None:
+    assert page._initials("Rosalind Quill") == "R. Q."  # pyright: ignore[reportPrivateUsage]
+    assert page._initials("Mononym") == "M."  # pyright: ignore[reportPrivateUsage]
+    spelled = "Send Cash Around My Place Later On"
+    assert page._initials(spelled) == "S. O."  # pyright: ignore[reportPrivateUsage]
+    assert page._initials("") == ""  # pyright: ignore[reportPrivateUsage]

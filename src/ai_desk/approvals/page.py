@@ -53,7 +53,12 @@ class ExampleCard(Card):
 
 
 def _initials(name: str) -> str:
-    return " ".join(f"{word[0].upper()}." for word in _WORD.findall(name))
+    words = _WORD.findall(name)
+    # First and last word only: a decider's name comes from the operations app, and one
+    # letter per word of a long made-up name would spell a message on a public page.
+    return " ".join(
+        f"{word[0].upper()}." for word in (words[:1] + words[-1:] if words[1:] else words)
+    )
 
 
 def _mask_address(email: str) -> str:
