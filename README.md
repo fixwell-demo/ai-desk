@@ -22,7 +22,7 @@ and all data is made up.
 |---|---|
 | LLM evaluation suite: accuracy, cost per task, regression gate | pipeline built; first live run pending |
 | Triage agent with tools and a human approval step | built, runs locally |
-| MCP server with a read-only, least-privilege database role | planned |
+| MCP server with a read-only, least-privilege database role | built, runs locally |
 | Prompt-injection test set and its results | structural tests built; model resistance pending a live run |
 | Photos and PDFs extracted into validated JSON | planned |
 | Voice receptionist in the browser with barge-in | planned |
@@ -62,6 +62,37 @@ person approves, edits or rejects it.
 - Deliveries are idempotent on the event id, and a decision is recorded exactly once.
 - http://localhost:8600/approvals shows the queue read-only. Submitted text is shown
   only for the bundled examples (`make seed`), with contact details and names masked.
+
+## MCP server
+
+A read-only [Model Context Protocol](https://modelcontextprotocol.io) server over the
+jobs and customers of two fictional companies, served over Streamable HTTP at `/mcp`
+by the same app (official Python SDK).
+
+- Five tools: `list_jobs`, `get_job`, `find_customers`, `get_customer`, `jobs_summary`.
+  None takes SQL, a table name or a company.
+- A bearer token names the company. The two demo tokens (`MCP_TOKEN_FIXWELL`,
+  `MCP_TOKEN_HARBOURSIDE`) are published on the demo page on purpose: read-only access
+  to made-up data, one company each. This is a pre-shared token, not MCP's OAuth flow.
+- Every read runs as a database role that may `SELECT` two views in the schema `mcp`
+  and nothing else. The views return only the rows of the company set for that
+  transaction, with emails and phone numbers masked and no street address, and return
+  nothing when no company is set.
+- `tests/test_mcp_role.py` connects as that role and proves it cannot write, cannot
+  read the base tables or the other company, and cannot leak a foreign row through an
+  error. `tests/test_mcp_access.py` and `tests/test_mcp_server.py` prove the same
+  through the protocol with the SDK's client.
+- http://localhost:8600/mcp-demo shows how to connect a client, calls a tool through
+  a real MCP client, and runs a fixed list of statements as the role so you can watch
+  PostgreSQL refuse them.
+
+Where the line is, as stated at the top of `tests/test_mcp_role.py`: a caller who could
+run SQL of their own on that role could set the company themselves, so the isolation
+between companies rests on the server taking the company from the token and on no tool
+accepting SQL. What holds even against arbitrary SQL is that nothing but the two views
+can be read and no row of the application can be changed. The migration needs to run as the database owner
+with the right to create roles, or the group role `ai_desk_mcp_ro` must exist
+beforehand; `make mcp-role` prepares the login role.
 
 ## Prompt-injection tests
 
