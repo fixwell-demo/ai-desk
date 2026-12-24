@@ -1,3 +1,5 @@
+import re
+
 from fastapi.testclient import TestClient
 
 FEATURES = [
@@ -32,3 +34,13 @@ def test_static_css_served(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/css")
+
+
+def test_document_extraction_is_marked_as_built(client: TestClient) -> None:
+    body = client.get("/").text
+
+    assert re.search(
+        r'Photos and PDFs extracted into validated JSON</span> <span class="status">built, runs '
+        "locally<",
+        body,
+    )

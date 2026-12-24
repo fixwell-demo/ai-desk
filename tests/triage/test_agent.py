@@ -332,3 +332,27 @@ def test_connection_error_is_counted_at_the_worst_case() -> None:
 
 def test_reservation_covers_every_turn_at_the_worst_case() -> None:
     assert reservation_usd(MODEL) == 4 * ATTEMPT == Decimal("0.010496")
+
+
+def test_only_the_turn_over_the_line_pays_the_long_prompt_rate() -> None:
+    transport = ReplayTransport("burst_pipe")
+    turns = transport.interactions
+    assert len(turns) > 1
+    for number, turn in enumerate(turns):
+        turn["response"]["body"]["usage"] = {
+            "input_tokens": 100_001 if number == 1 else 60_000,
+            "output_tokens": 0,
+        }
+
+    async def call() -> TriageOutcome:
+        async with replay_client(transport) as client:
+            return await run_triage(
+                client, scenarios.BURST_PIPE.inquiry, model=MODEL, directory=FixtureDirectory()
+            )
+
+    outcome = asyncio.run(call())
+
+    # 60000 x 0.10 for each short turn and 100001 x 0.50 for the long one, a million tokens.
+    short_turns = len(turns) - 1
+    assert outcome.cost_usd == short_turns * Decimal("0.006") + Decimal("0.050001")
+    assert outcome.usage.input_tokens == short_turns * 60_000 + 100_001

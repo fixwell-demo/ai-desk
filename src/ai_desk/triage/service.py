@@ -7,6 +7,7 @@ import re
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
+from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
@@ -18,7 +19,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from ai_desk.config import Settings
-from ai_desk.models import TriageRun
+from ai_desk.models import ExtractionRun, TriageRun
 from ai_desk.triage.agent import (
     ErrorCode,
     Status,
@@ -88,19 +89,23 @@ async def reached_limit(
     *,
     per_visitor: bool,
 ) -> Reason | None:
+    """The cap that has been reached. Both kinds of live run count toward both caps."""
     # The database's clock throughout: it is the one that stamps created_at.
-    spent_today = select(func.coalesce(func.sum(TriageRun.cost_usd), 0)).where(
-        TriageRun.created_at >= func.date_trunc("day", func.now(), "UTC")
-    )
-    visitor_runs = select(func.count()).where(
-        TriageRun.ip_hash == ip_hash, TriageRun.created_at > func.now() - timedelta(hours=1)
-    )
-    if (await session.execute(spent_today)).scalar_one() >= settings.daily_budget_usd:
+    spent = Decimal(0)
+    runs = 0
+    for table in (TriageRun, ExtractionRun):
+        spent_today = select(func.coalesce(func.sum(table.cost_usd), 0)).where(
+            table.created_at >= func.date_trunc("day", func.now(), "UTC")
+        )
+        spent += (await session.execute(spent_today)).scalar_one()
+        if per_visitor:
+            visitor_runs = select(func.count()).where(
+                table.ip_hash == ip_hash, table.created_at > func.now() - timedelta(hours=1)
+            )
+            runs += (await session.execute(visitor_runs)).scalar_one()
+    if spent >= settings.daily_budget_usd:
         return "daily_budget_reached"
-    if (
-        per_visitor
-        and (await session.execute(visitor_runs)).scalar_one() >= settings.live_runs_per_hour
-    ):
+    if per_visitor and runs >= settings.live_runs_per_hour:
         return "visitor_limit_reached"
     return None
 

@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 
 @dataclass(frozen=True)
-class Prices:
+class Rates:
     """US dollars per million tokens."""
 
     input: Decimal
@@ -14,14 +14,30 @@ class Prices:
     cache_write: Decimal
 
 
-# Checked against the pricing page on 2026-12-24, for prompts of up to 100K tokens.
-# cache_write is the 5-minute cache.
+@dataclass(frozen=True)
+class Prices:
+    standard: Rates
+    # For a request whose whole prompt, cached tokens included, is over `long_prompt_above`.
+    long_prompt: Rates
+    long_prompt_above: int
+
+
+# Checked against the pricing page on 2026-12-24. cache_write is the 5-minute cache.
 PRICES_PER_MTOK: dict[str, Prices] = {
     "claude-haiku-5-5": Prices(
-        input=Decimal("0.10"),
-        output=Decimal("0.50"),
-        cache_read=Decimal("0.01"),
-        cache_write=Decimal("0.125"),
+        standard=Rates(
+            input=Decimal("0.10"),
+            output=Decimal("0.50"),
+            cache_read=Decimal("0.01"),
+            cache_write=Decimal("0.125"),
+        ),
+        long_prompt=Rates(
+            input=Decimal("0.50"),
+            output=Decimal("2.50"),
+            cache_read=Decimal("0.05"),
+            cache_write=Decimal("0.625"),
+        ),
+        long_prompt_above=100_000,
     ),
 }
 
@@ -47,14 +63,21 @@ class TokenUsage(BaseModel):
         )
 
 
-def cost_usd(model: str, usage: TokenUsage) -> Decimal:
+def _request_cost(prices: Prices, usage: TokenUsage) -> Decimal:
+    prompt = usage.input_tokens + usage.cache_read_input_tokens + usage.cache_creation_input_tokens
+    rates = prices.long_prompt if prompt > prices.long_prompt_above else prices.standard
+    return (
+        usage.input_tokens * rates.input
+        + usage.output_tokens * rates.output
+        + usage.cache_read_input_tokens * rates.cache_read
+        + usage.cache_creation_input_tokens * rates.cache_write
+    )
+
+
+def cost_usd(model: str, *requests: TokenUsage) -> Decimal:
+    """The price of the requests, each on its own: never pass the sum of several."""
     prices = PRICES_PER_MTOK.get(model)
     if prices is None:
         raise UnknownModelError(f"no prices for model {model!r}")
-    total = (
-        usage.input_tokens * prices.input
-        + usage.output_tokens * prices.output
-        + usage.cache_read_input_tokens * prices.cache_read
-        + usage.cache_creation_input_tokens * prices.cache_write
-    )
+    total = sum((_request_cost(prices, usage) for usage in requests), Decimal(0))
     return (total / 1_000_000).quantize(Decimal("0.000001"), rounding=ROUND_HALF_UP)

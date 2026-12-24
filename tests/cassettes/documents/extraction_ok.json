@@ -1,0 +1,46 @@
+{
+  "name": "extraction_ok",
+  "recorded": false,
+  "note": "Hand-written to the Messages API response shape; to be replaced by a recorded response.",
+  "interactions": [
+    {
+      "count_tokens": true,
+      "response": {
+        "status": 200,
+        "body": {
+          "input_tokens": 1900
+        }
+      }
+    },
+    {
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "msg_handwritten_extraction_ok",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "handwritten-signature"
+            },
+            {
+              "type": "text",
+              "text": "{\"document_type\": \"invoice\", \"vendor_name\": \"Kestrel Quay Plumbing\", \"document_number\": \"KQP-0417\", \"customer_name\": \"Fixwell Home Services\", \"job_reference\": null, \"issue_date\": \"2026-12-02\", \"due_date\": \"2026-12-16\", \"currency\": \"USD\", \"subtotal\": \"100.00\", \"tax\": \"20.00\", \"total\": \"120.00\", \"line_items\": [{\"description\": \"Labour\", \"quantity\": \"2\", \"unit_price\": \"50.00\", \"amount\": \"100.00\"}], \"notes\": null, \"unreadable\": []}"
+            }
+          ],
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 1900,
+            "output_tokens": 420,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

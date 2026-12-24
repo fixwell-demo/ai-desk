@@ -37,9 +37,9 @@ entries:
     title: Photos and PDFs extracted into validated JSON
     status: planned
     url:
-    try:
-    source:
-    tests:
+    try: Pick the sample invoice whose total does not add up, or upload your own scan, and see the extracted fields next to the document with the arithmetic checks.
+    source: src/ai_desk/documents/
+    tests: tests/documents/
     runs:
   - skill: voice-ai-receptionist
     title: Voice receptionist in the browser with barge-in

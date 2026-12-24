@@ -26,7 +26,34 @@ def test_cost_includes_cache_tokens() -> None:
         cache_creation_input_tokens=1_000_000,
     )
 
-    assert cost_usd("claude-haiku-5-5", usage) == Decimal("0.735000")
+    # Three million tokens of prompt: the rates above 100,000.
+    assert cost_usd("claude-haiku-5-5", usage) == Decimal("3.675000")
+
+
+@pytest.mark.parametrize(
+    ("input_tokens", "cost"),
+    [(99_999, "0.010500"), (100_000, "0.010500"), (100_001, "0.052501")],
+)
+def test_a_long_prompt_is_priced_higher(input_tokens: int, cost: str) -> None:
+    usage = TokenUsage(input_tokens=input_tokens, output_tokens=1000)
+
+    assert cost_usd("claude-haiku-5-5", usage) == Decimal(cost)
+
+
+def test_cache_tokens_count_toward_a_long_prompt() -> None:
+    usage = TokenUsage(
+        input_tokens=1000, cache_read_input_tokens=99_000, cache_creation_input_tokens=1
+    )
+
+    # 1000 x 0.50 + 99000 x 0.05 + 1 x 0.625, a million tokens.
+    assert cost_usd("claude-haiku-5-5", usage) == Decimal("0.005451")
+
+
+def test_each_request_is_priced_on_its_own() -> None:
+    short = TokenUsage(input_tokens=60_000)
+
+    assert cost_usd("claude-haiku-5-5", short, short) == Decimal("0.012000")
+    assert cost_usd("claude-haiku-5-5", short + short) == Decimal("0.060000")
 
 
 def test_cost_is_quantised_to_six_places() -> None:
