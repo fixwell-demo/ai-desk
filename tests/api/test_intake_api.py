@@ -1,8 +1,9 @@
 import asyncio
 import json
 import threading
+import time
 from collections.abc import Iterator
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
@@ -15,8 +16,10 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from signed import SECRETS, event, headers, signed_post
 from sqlalchemy import Engine, select
+from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.orm import Session
 
+import ai_desk.main
 from ai_desk.approvals import service as approvals
 from ai_desk.models import ApprovalItem, TriageRun
 from ai_desk.triage.service import hash_ip
@@ -315,8 +318,159 @@ def test_optional_fields_may_be_absent(intake: Intake) -> None:
 
 
 def test_body_over_the_cap(intake: Intake) -> None:
-    body = json.dumps(event(message="a" * 17_000)).encode()
+    body = json.dumps(event(message="a" * 65_300)).encode()
+    assert 64 * 1024 < len(body) < 66 * 1024
 
     response = intake.client().post(PATH, content=body, headers=headers("automation", body))
 
     assert response.status_code == 413
+
+
+# A run that gave no draft
+
+
+@pytest.mark.parametrize(
+    ("cassette", "error_code"),
+    [
+        ("refusal", "refusal"),
+        ("max_tokens", "max_tokens"),
+        ("invalid_output", "invalid_output"),
+        ("schema_failed", "schema_failed"),
+        ("too_many_turns", "too_many_turns"),
+    ],
+)
+def test_a_final_failure_is_remembered(intake: Intake, cassette: str, error_code: str) -> None:
+    sent = event()
+    first = signed_post(intake.client(cassette), PATH, sent)
+    asked = intake.claude_requests
+
+    again = signed_post(intake.client(), PATH, sent)
+    without_a_model = signed_post(
+        intake.client(None, daily_budget_usd=Decimal(0)), PATH, sent, by="automation"
+    )
+
+    assert (first.status_code, first.json()["error_code"]) == (502, error_code)
+    for response in (again, without_a_model):
+        assert (response.status_code, response.content) == (502, first.content)
+    assert intake.claude_requests == asked
+    [run] = intake.runs()
+    assert run.source_event_id == UUID(sent["id"])
+    assert intake.items() == []
+
+
+@pytest.mark.parametrize("cassette", ["server_error", "rate_limited", "timeout"])
+def test_a_transient_failure_may_be_retried(intake: Intake, cassette: str) -> None:
+    sent = event()
+    first = signed_post(intake.client(cassette), PATH, sent)
+
+    again = signed_post(intake.client(), PATH, sent)
+
+    assert (first.status_code, again.status_code) == (502, 201)
+    failed, done = sorted(intake.runs(), key=lambda run: run.created_at)
+    assert (failed.source_event_id, done.source_event_id) == (None, UUID(sent["id"]))
+
+
+def test_the_reservation_holds_the_event_id(
+    intake: Intake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = approvals.run_triage
+    seen: list[tuple[str, UUID | None]] = []
+
+    async def look_first(*args: Any, **kwargs: Any) -> Any:
+        seen.extend((run.status, run.source_event_id) for run in intake.runs())
+        return await real(*args, **kwargs)
+
+    monkeypatch.setattr(approvals, "run_triage", look_first)
+    sent = event()
+
+    signed_post(intake.client(), PATH, sent)
+
+    assert seen == [("pending", UUID(sent["id"]))]
+
+
+def test_a_run_left_unfinished_does_not_block_its_event(
+    intake: Intake, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def crash(*args: Any, **kwargs: Any) -> Any:
+        raise RuntimeError("boom")
+
+    sent = event()
+    with monkeypatch.context() as patch:
+        patch.setattr(approvals, "run_triage", crash)
+        client = intake.client()
+        assert signed_post(client, PATH, sent).status_code == 500
+        assert slots(client).in_flight == 0
+
+    assert signed_post(intake.client(), PATH, sent).status_code == 201
+
+    left, done = sorted(intake.runs(), key=lambda run: run.created_at)
+    assert (left.status, left.source_event_id) == ("pending", None)
+    assert left.cost_usd > 0
+    assert done.source_event_id == UUID(sent["id"])
+
+
+# A burst
+
+
+class Held(httpx2.AsyncBaseTransport):
+    """Answers every request with the same message, but not before it is released."""
+
+    def __init__(self) -> None:
+        self.answer = ReplayTransport("routine_quote").interactions[0]["response"]
+        self.release = threading.Event()
+
+    async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
+        await asyncio.to_thread(self.release.wait, 20)
+        return httpx2.Response(self.answer["status"], json=self.answer["body"])
+
+
+def test_a_burst_does_not_exhaust_the_pool(intake: Intake, monkeypatch: pytest.MonkeyPatch) -> None:
+    pool_timeout = 5
+    monkeypatch.setattr(
+        ai_desk.main,
+        "create_engine",
+        lambda settings: create_async_engine(
+            settings.database_url, pool_size=5, max_overflow=0, pool_timeout=pool_timeout
+        ),
+    )
+    held = Held()
+    client = intake.make_client(
+        database_url=intake.database_url,
+        claude_client=replay_client(held),
+        hmac_secrets=SECRETS,
+        requests_per_minute=1000,
+    )
+    started = time.monotonic()
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        calls = [pool.submit(signed_post, client, PATH, event()) for _ in range(12)]
+        try:
+            # All but the two with a slot answer while those two are still running.
+            done, running = wait(calls, timeout=pool_timeout - 1)
+            while len(done) < 10 and time.monotonic() - started < pool_timeout - 1:
+                done, running = wait(calls, timeout=0.1)
+            assert (len(done), len(running)) == (10, 2)
+            assert client.get("/approvals").status_code == 200
+            assert time.monotonic() - started < pool_timeout
+        finally:
+            held.release.set()
+        responses = [call.result() for call in calls]
+
+    assert sorted(r.status_code for r in responses) == [201, 201] + [503] * 10
+    assert {r.json()["reason"] for r in responses if r.status_code == 503} == {"busy"}
+    assert slots(client).in_flight == 0
+
+
+# The size of a body
+
+
+def test_the_longest_message_fits_however_it_is_escaped(intake: Intake) -> None:
+    client = intake.client()
+    message = "\U0001f527" * 2000
+    body = json.dumps(event(message=message, name="\u00e9" * 120)).encode()
+    assert len(body) > 16 * 1024
+
+    response = client.post(PATH, content=body, headers=headers("automation", body))
+
+    assert response.status_code == 201, response.text
+    assert intake.items()[0].inquiry["message"] == message

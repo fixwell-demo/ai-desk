@@ -1,5 +1,6 @@
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
+from uuid import uuid4
 
 import pytest
 from playwright.sync_api import Page, expect
@@ -29,19 +30,19 @@ CLIPPED = """
 @pytest.fixture
 def queue_app(runs_engine: Engine, database_url: str) -> Iterator[str]:
     seed(runs_engine)
-    # The hardest content to fit: one long word, and every marker.
+    # The most to fit on one card: the longest labels and every marker.
     with Session(runs_engine) as session:
         session.add(
             ApprovalItem(
                 source="seed",
-                inquiry={"name": "Wilma Brackenridge", "message": "x" * 300},
+                inquiry={},
                 result={
                     "category": "appliance_repair",
                     "urgency": "emergency",
                     "needs_human": True,
                     "suggested_action": "ask_for_details",
                 },
-                draft_reply="y" * 200,
+                draft_reply="Not bundled.",
                 injection_markers=[
                     "instruction_override",
                     "markup",
@@ -61,6 +62,7 @@ def queue_app(runs_engine: Engine, database_url: str) -> Iterator[str]:
             ApprovalItem(
                 source="automation",
                 triage_run_id=run.id,
+                source_event_id=uuid4(),
                 inquiry={"message": "Not shown."},
                 result={
                     "category": "appliance_repair",

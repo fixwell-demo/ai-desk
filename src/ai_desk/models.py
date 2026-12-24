@@ -63,6 +63,9 @@ class TriageRun(Base):
         DateTime(timezone=True), server_default=func.now(), index=True
     )
     sample_id: Mapped[str | None] = mapped_column(Text)
+    # The event a signed submission came from: one run of an event at a time, and a final
+    # failure is remembered. Cleared when the event may run again.
+    source_event_id: Mapped[UUID | None] = mapped_column(Uuid, unique=True)
     # none_as_null: otherwise Python None is stored as JSON `null`, which is not SQL NULL.
     inquiry: Mapped[dict[str, Any]] = mapped_column(JSONB(none_as_null=True))
     status: Mapped[str] = mapped_column(Text)
@@ -94,6 +97,9 @@ class ApprovalItem(Base):
         # Seeded examples were never triaged; everything else comes out of a run.
         CheckConstraint(
             "(source = 'seed') = (triage_run_id IS NULL)", name="seed_iff_no_triage_run"
+        ),
+        CheckConstraint(
+            "(source = 'seed') = (source_event_id IS NULL)", name="seed_iff_no_source_event"
         ),
         CheckConstraint("length(draft_reply) > 0", name="draft_reply_not_empty"),
         CheckConstraint("status IN ('pending', 'approved', 'rejected')", name="status_valid"),

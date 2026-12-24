@@ -110,9 +110,13 @@ def test_the_raw_bytes_are_signed(api: TestClient) -> None:
 
 
 def test_a_get_is_signed_over_the_empty_body(api: TestClient) -> None:
-    response = api.get("/api/v1/approvals", headers=good(body=b"x", client="ops-app"))
+    def get(signed_over: bytes) -> int:
+        sent = good(body=signed_over, client="automation")
+        return api.request("GET", "/api/v1/approvals", content=b"ignored", headers=sent).status_code
 
-    assert response.status_code == 401
+    # 403: the signature passed, and this client may not read the queue.
+    assert get(b"") == 403
+    assert get(b"ignored") == 401
 
 
 def test_signing_does_not_get_past_the_origin_check(api: TestClient) -> None:

@@ -1,3 +1,5 @@
+import base64
+import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -6,7 +8,7 @@ from uuid import UUID, uuid4
 import pytest
 from conftest import ClientFactory
 from fastapi.testclient import TestClient
-from signed import SECRETS, signed_get, signed_post
+from signed import SECRETS, headers, signed_get, signed_post
 from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
 
@@ -108,30 +110,63 @@ def test_get_one(api: TestClient, runs_engine: Engine) -> None:
     assert signed_get(api, f"{LIST}/nonsense").status_code == 422
 
 
+def listed(api: TestClient, query: str) -> tuple[list[str], str | None]:
+    response = signed_get(api, f"{LIST}?{query}")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    return [item["id"] for item in body["items"]], body["next_cursor"]
+
+
 def test_list_is_newest_first_filtered_and_paged(api: TestClient, runs_engine: Engine) -> None:
     ids = [str(add(runs_engine, minutes)) for minutes in range(5)]
     rejected = add(runs_engine, 9, status="rejected", decided_at=START, decided_by="Rosa Quill")
 
-    def listed(query: str) -> tuple[list[str], str | None]:
-        body = signed_get(api, f"{LIST}?{query}").json()
-        return [item["id"] for item in body["items"]], body["next_before"]
-
-    assert listed("") == ([str(rejected), *reversed(ids)], None)
-    assert listed("status=rejected") == ([str(rejected)], None)
-    assert listed("status=approved") == ([], None)
-    first, before = listed("status=pending&limit=2")
-    assert (first, before) == ([ids[4], ids[3]], "2026-12-20T08:03:00Z")
-    second, before = listed(f"status=pending&limit=2&before={before}")
+    assert listed(api, "") == ([str(rejected), *reversed(ids)], None)
+    assert listed(api, "status=rejected") == ([str(rejected)], None)
+    assert listed(api, "status=approved") == ([], None)
+    first, cursor = listed(api, "status=pending&limit=2")
+    assert first == [ids[4], ids[3]]
+    second, cursor = listed(api, f"status=pending&limit=2&cursor={cursor}")
     assert second == [ids[2], ids[1]]
-    assert listed(f"status=pending&limit=2&before={before}") == ([ids[0]], None)
+    assert listed(api, f"status=pending&limit=2&cursor={cursor}") == ([ids[0]], None)
+
+
+def test_items_of_one_moment_are_each_listed_once(api: TestClient, runs_engine: Engine) -> None:
+    same = sorted((str(add(runs_engine, 3)) for _ in range(5)), reverse=True)
+    older = str(add(runs_engine, 1))
+    seen: list[str] = []
+    cursor: str | None = ""
+
+    while cursor is not None:
+        page, cursor = listed(api, "limit=2" + (f"&cursor={cursor}" if cursor else ""))
+        seen += page
+
+    assert seen == [*same, older]
+
+
+def encoded(text: str) -> str:
+    return base64.urlsafe_b64encode(text.encode()).decode()
 
 
 @pytest.mark.parametrize(
     "query",
-    ["limit=0", "limit=101", "status=done", "before=yesterday", "before=2026-12-20T08:00:00"],
+    [
+        "limit=0",
+        "limit=101",
+        "status=done",
+        "cursor=555-0142",
+        "cursor=" + encoded("555-0142"),
+        "cursor=" + encoded("2026-12-20T08:00:00+00:00|555-0142"),
+        "cursor=" + encoded(f"2026-12-20T08:00:00|{uuid4()}"),
+        "cursor=" + "a" * 201,
+        "cursor=",
+    ],
 )
 def test_list_parameters_are_checked(api: TestClient, query: str) -> None:
-    assert signed_get(api, f"{LIST}?{query}").status_code == 422
+    response = signed_get(api, f"{LIST}?{query}")
+
+    assert response.status_code == 422
+    assert "555" not in response.text
 
 
 def test_the_default_page_is_fifty(api: TestClient, runs_engine: Engine) -> None:
@@ -239,3 +274,68 @@ def test_database_down(make_client: ClientFactory) -> None:
         signed_post(api, DECIDE, decision(uuid4())),
     ):
         assert (response.status_code, response.json()) == (503, {"detail": "store_unavailable"})
+
+
+@pytest.mark.parametrize("character", ["a", "\u00e9", "\U0001f527"])
+def test_the_longest_decision_fits_however_it_is_escaped(
+    api: TestClient, runs_engine: Engine, character: str
+) -> None:
+    item_id = add(runs_engine)
+    sent = decision(
+        item_id,
+        final_reply=character * 4000,
+        note=character * 1000,
+        decided_by=character * 120,
+    )
+    body = json.dumps(sent).encode()
+    assert len(body) <= 64 * 1024
+
+    response = api.post(DECIDE, content=body, headers=headers("ops-app", body))
+
+    assert response.status_code == 200, response.text
+    assert row(runs_engine, item_id).final_reply == character * 4000
+
+
+def test_a_decision_over_the_cap(api: TestClient, runs_engine: Engine) -> None:
+    body = json.dumps(decision(add(runs_engine))).encode()
+    body += b" " * (64 * 1024 + 1 - len(body))
+
+    response = api.post(DECIDE, content=body, headers=headers("ops-app", body))
+
+    assert response.status_code == 413
+
+
+def test_the_public_endpoint_keeps_its_cap(api: TestClient) -> None:
+    body = b" " * (16 * 1024 + 1)
+
+    assert api.post("/api/triage", content=body).status_code == 413
+
+
+INVISIBLE = ["\u200b", " \u200b\ufeff ", "\u2060\u00ad", "\x07\x1b", "\u3164", "\ufe0f", "\u2800"]
+
+
+@pytest.mark.parametrize("text", INVISIBLE)
+@pytest.mark.parametrize("field", ["final_reply", "decided_by", "note"])
+def test_text_nobody_can_see_is_not_text(
+    api: TestClient, runs_engine: Engine, field: str, text: str
+) -> None:
+    item_id = add(runs_engine)
+
+    response = signed_post(api, DECIDE, decision(item_id) | {field: text})
+
+    assert response.status_code == 422, response.text
+    assert row(runs_engine, item_id).status == "pending"
+
+
+def test_an_empty_note_is_not_a_note(api: TestClient, runs_engine: Engine) -> None:
+    item_id = add(runs_engine)
+
+    assert signed_post(api, DECIDE, decision(item_id, note="")).status_code == 422
+
+
+def test_invisible_characters_among_others_are_kept(api: TestClient, runs_engine: Engine) -> None:
+    reply = "Thank you \U0001f469\u200d\U0001f527\nSee you."
+
+    response = signed_post(api, DECIDE, decision(add(runs_engine), final_reply=reply))
+
+    assert response.json()["final_reply"] == reply

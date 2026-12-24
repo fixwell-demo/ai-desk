@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://fixwelldemo.com/contracts/ai-desk.approval.decision.json",
   "title": "ai-desk.approval.decision",
-  "description": "Body of POST /api/v1/approvals/decisions. Owner: ai-desk. Producer: ops-app. All data is fictional.",
+  "description": "Body of POST /api/v1/approvals/decisions. decided_by, final_reply and note must each hold something to read: white space, control characters and invisible format characters alone are refused. Owner: ai-desk. Producer: ops-app. All data is fictional.",
   "type": "object",
   "required": ["item_id", "decision", "decided_by"],
   "additionalProperties": false,
@@ -16,6 +16,6 @@
       "minLength": 1,
       "maxLength": 4000
     },
-    "note": { "type": ["string", "null"], "maxLength": 1000 }
+    "note": { "type": ["string", "null"], "minLength": 1, "maxLength": 1000 }
   }
 }

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import UTC
 from typing import Any
 
+from ai_desk.approvals.seed import bundled_examples
 from ai_desk.models import ApprovalItem
 from ai_desk.triage.masking import mask_text
 
@@ -89,35 +90,55 @@ def _masker(inquiry: dict[str, Any]) -> Callable[[str | None], str | None]:
     return mask
 
 
+def _labels(result: dict[str, Any]) -> dict[str, str]:
+    return {
+        "Category": result["category"].replace("_", " "),
+        "Urgency": result["urgency"],
+        "Needs a person": "yes" if result["needs_human"] else "no",
+        "Action": result["suggested_action"].replace("_", " "),
+    }
+
+
 def card(item: ApprovalItem) -> Card:
+    """The view of one item.
+
+    An example's text comes from the bundled one, never from its row: the demo logins are
+    public, so what a row holds after a decision is a visitor's. The row gives the status, the
+    times and who decided.
+    """
+    example = bundled_examples().get(item.id) if item.source == "seed" else None
+    content: dict[str, Any] = example or {
+        "result": item.result,
+        "injection_markers": item.injection_markers,
+        "sender_verified": item.sender_verified,
+    }
     decided_at = item.decided_at
     shown = Card(
         status=item.status,
         source=_SOURCES.get(item.source, item.source),
         created_at=item.created_at.astimezone(UTC).strftime(_WHEN),
-        labels={
-            "Category": item.result["category"].replace("_", " "),
-            "Urgency": item.result["urgency"],
-            "Needs a person": "yes" if item.result["needs_human"] else "no",
-            "Action": item.result["suggested_action"].replace("_", " "),
-        },
-        markers=[marker.replace("_", " ") for marker in item.injection_markers],
-        sender_verified=item.sender_verified,
+        labels=_labels(content["result"]),
+        markers=[marker.replace("_", " ") for marker in content["injection_markers"]],
+        sender_verified=content["sender_verified"],
         decided_at=decided_at.astimezone(UTC).strftime(_WHEN) if decided_at else None,
         decided_by=_initials(item.decided_by) if item.decided_by else None,
     )
-    if item.source != "seed":
+    if example is None:
         return shown
-    inquiry = item.inquiry
+    inquiry = example["inquiry"]
     mask = _masker(inquiry)
-    email = inquiry.get("email")
-    edited = item.final_reply if item.final_reply != item.draft_reply else None
+    email = inquiry["email"]
+    draft = example["draft_reply"]
+    # The bundled note and approved text, and only where the row says the very same.
+    note = example["decision_note"]
+    final_reply = example["final_reply"]
+    edited = final_reply if final_reply != draft and item.final_reply == final_reply else None
     return ExampleCard(
         **vars(shown),
-        sender=_initials(inquiry.get("name") or "") or "not given",
+        sender=_initials(inquiry["name"] or "") or "not given",
         email=_mask_address(email) if email else None,
-        message=mask(inquiry.get("message")) or "",
-        draft_reply=mask(item.draft_reply) or "",
-        note=mask(item.decision_note),
+        message=mask(inquiry["message"]) or "",
+        draft_reply=mask(draft) or "",
+        note=mask(note) if item.decision_note == note else None,
         approved_text=mask(edited),
     )

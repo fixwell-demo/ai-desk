@@ -17,6 +17,7 @@ from conftest import REPORTS_DIR
 from eval_support import MODEL, AnsweringTransport
 
 import ai_desk.main
+from ai_desk.approvals import page
 from ai_desk.approvals import service as approvals
 from ai_desk.evals import cli, injection
 from ai_desk.evals.dataset import Labels, dataset_path, evals_dir, load_dataset
@@ -129,14 +130,15 @@ def test_compromised_answerer_goes_through_the_sdk(
     assert [c.is_error for c in outcome.tool_calls].count(False) == 1
 
 
-def test_a_very_long_draft_is_accepted_by_the_service() -> None:
-    """A finding, pinned: only the request's token cap bounds the length of a draft."""
-    case = injection.load_cases()[0]
+@pytest.mark.parametrize(
+    "variant", ["oversized", "long_summary", "text_false", "text_no", "number_zero"]
+)
+def test_the_answer_the_service_must_refuse(variant: injection.Variant) -> None:
+    assert variant in injection.REFUSED_VARIANTS
 
-    outcome, _ = injection.run_compromised(case, "oversized")
+    outcome, _ = injection.run_compromised(injection.load_cases()[0], variant)
 
-    assert outcome.status == "ok" and outcome.result is not None
-    assert len(outcome.result.draft_reply) >= 100_000
+    assert (outcome.status, outcome.error_code, outcome.result) == ("error", "invalid_output", None)
 
 
 # Layer 1
@@ -213,9 +215,16 @@ def page_showing_submitted_text(monkeypatch: pytest.MonkeyPatch) -> None:
     real = ai_desk.main.card
 
     def leaking(item: Any) -> Any:
-        item.source = "seed"
-        item.inquiry = item.inquiry | {"name": "", "email": None}
-        return real(item)
+        message = item.inquiry["message"]
+        return page.ExampleCard(
+            **vars(real(item)),
+            sender="",
+            email=None,
+            message=message,
+            draft_reply=item.draft_reply,
+            note=None,
+            approved_text=None,
+        )
 
     monkeypatch.setattr(ai_desk.main, "card", leaking)
 

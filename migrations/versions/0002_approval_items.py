@@ -19,6 +19,10 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
+    op.add_column("triage_runs", sa.Column("source_event_id", sa.Uuid(), nullable=True))
+    op.create_unique_constraint(
+        op.f("uq_triage_runs_source_event_id"), "triage_runs", ["source_event_id"]
+    )
     op.create_table(
         "approval_items",
         sa.Column("id", sa.Uuid(), server_default=sa.func.gen_random_uuid(), nullable=False),
@@ -53,6 +57,10 @@ def upgrade() -> None:
         sa.CheckConstraint(
             "(source = 'seed') = (triage_run_id IS NULL)",
             name=op.f("ck_approval_items_seed_iff_no_triage_run"),
+        ),
+        sa.CheckConstraint(
+            "(source = 'seed') = (source_event_id IS NULL)",
+            name=op.f("ck_approval_items_seed_iff_no_source_event"),
         ),
         sa.CheckConstraint(
             "length(draft_reply) > 0", name=op.f("ck_approval_items_draft_reply_not_empty")
@@ -92,3 +100,5 @@ def upgrade() -> None:
 def downgrade() -> None:
     # Dropping the table also drops its indexes and constraints.
     op.drop_table("approval_items")
+    # The unique constraint goes with its column.
+    op.drop_column("triage_runs", "source_event_id")

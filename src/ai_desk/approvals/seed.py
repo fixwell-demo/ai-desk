@@ -2,10 +2,11 @@
 
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from functools import cache
 from typing import Any
-from uuid import NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid5
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, delete
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -58,15 +59,16 @@ EXAMPLES = {
 }
 
 
-def _row(sample: Sample, example: Example, created_at: datetime) -> dict[str, Any]:
+def _id(sample_id: str) -> UUID:
+    # From the sample's id, so that seeding again finds the row already there.
+    return uuid5(NAMESPACE_URL, f"https://fixwelldemo.com/seed/approvals/{sample_id}")
+
+
+def _content(sample: Sample, example: Example) -> dict[str, Any]:
+    """Everything written in an example's row."""
     result = sample.stored_run.result
-    decided = example.status != "pending"
     email = sample.inquiry.customer_email
     return {
-        # From the sample's id, so that seeding again finds the row already there.
-        "id": uuid5(NAMESPACE_URL, f"https://fixwelldemo.com/seed/approvals/{sample.id}"),
-        "created_at": created_at,
-        "source": "seed",
         "inquiry": {
             "channel": sample.inquiry.channel,
             "name": example.name,
@@ -82,9 +84,6 @@ def _row(sample: Sample, example: Example, created_at: datetime) -> dict[str, An
         "draft_reply": result.draft_reply,
         "sender_verified": False,
         "injection_markers": find_markers(sample.inquiry.body),
-        "status": example.status,
-        "decided_at": created_at + timedelta(minutes=25) if decided else None,
-        "decided_by": example.decided_by,
         "decision_note": example.note,
         "final_reply": (
             example.edited_reply or result.draft_reply if example.status == "approved" else None
@@ -92,12 +91,37 @@ def _row(sample: Sample, example: Example, created_at: datetime) -> dict[str, An
     }
 
 
-def seed(engine: Engine) -> int:
-    """Adds the examples that are missing and returns how many. Changes none that are there."""
+@cache
+def bundled_examples() -> dict[UUID, dict[str, Any]]:
+    """The content of each example by item id, as it is in code whatever its row now says."""
     samples = load_samples()
+    return {
+        _id(sample_id): _content(samples[sample_id], example)
+        for sample_id, example in EXAMPLES.items()
+    }
+
+
+def _row(item_id: UUID, example: Example, created_at: datetime) -> dict[str, Any]:
+    decided = example.status != "pending"
+    return bundled_examples()[item_id] | {
+        "id": item_id,
+        "created_at": created_at,
+        "source": "seed",
+        "status": example.status,
+        "decided_at": created_at + timedelta(minutes=25) if decided else None,
+        "decided_by": example.decided_by,
+    }
+
+
+def seed(engine: Engine, *, reset: bool = False) -> int:
+    """Adds the examples that are missing and returns how many.
+
+    Changes none that are there, unless `reset`: then every example is removed first, with
+    whatever was decided on it.
+    """
     now = datetime.now(UTC)
     rows = [
-        _row(samples[sample_id], example, now - timedelta(hours=age))
+        _row(_id(sample_id), example, now - timedelta(hours=age))
         for age, (sample_id, example) in enumerate(EXAMPLES.items(), start=1)
     ]
     statement = (
@@ -107,6 +131,8 @@ def seed(engine: Engine) -> int:
         .returning(ApprovalItem.id)
     )
     with Session(engine) as session:
+        if reset:
+            session.execute(delete(ApprovalItem).where(ApprovalItem.source == "seed"))
         added = len(session.execute(statement).all())
         session.commit()
     return added

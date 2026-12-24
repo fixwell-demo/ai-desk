@@ -33,7 +33,7 @@ characters, set here as `HMAC_SECRET_AUTOMATION` and `HMAC_SECRET_OPS_APP`.
 | `GET /api/v1/approvals/{id}` | 403 | yes |
 | `POST /api/v1/approvals/decisions` | 403 | yes |
 
-All of them: `401` bad signature; `413` body over 16 KB; `429` too many POSTs from one network
+All of them: `401` bad signature; `413` body over 64 KB; `429` too many POSTs from one network
 (see `Retry-After`); `422` invalid input, as `{"detail": [{"type", "loc"}]}` without the input.
 
 ### `POST /api/v1/triage`
@@ -45,19 +45,25 @@ phone, postcode and preferred date are only stored for staff.
 |---|---|
 | 201 | Triaged and queued |
 | 200 | This event `id` was queued before: the same body as the 201, and nothing ran |
-| 502 | `{"detail": "triage_failed", "error_code"}`: the run gave no draft, nothing queued |
+| 502 | `{"detail": "triage_failed", "error_code"}`: the run gave no draft, nothing queued. Final or not by `error_code`, below |
 | 503 | `{"detail": "live_unavailable", "reason"}` with `Retry-After`: nothing stored |
 
 `reason` is `no_api_key`, `daily_budget_reached`, `busy` or `store_unavailable`.
 
 The event `id` is the idempotency key. While one delivery of an event is being triaged, another
-gets `503` with `busy`; delivered again afterwards, it gets the `200`.
+gets `503` with `busy`; delivered again afterwards, it gets the answer of the first. Only a few
+events are triaged at once: any more get `busy` too.
+
+| `error_code` of a 502 | |
+|---|---|
+| `refusal`, `max_tokens`, `invalid_output`, `schema_failed`, `too_many_turns` | Final: the same event gets the same `502` and nothing runs. Do not retry; hand it to a person |
+| `api_error`, `rate_limited`, `timeout` | Transient: delivering the event again runs it again |
 
 ### `GET /api/v1/approvals`
 
 `status` (`pending`, `approved`, `rejected`; all when absent), `limit` (1 to 100, default 50),
-`before` (ISO 8601 with a zone). Answers `{"items": [...], "next_before"}`, newest first; pass
-`next_before` as `before` for the next page, until it is null.
+`cursor`. Answers `{"items": [...], "next_cursor"}`, newest first; pass `next_cursor` as
+`cursor` for the next page, until it is null. The cursor is opaque.
 
 ### `GET /api/v1/approvals/{id}`
 
@@ -66,6 +72,9 @@ The item, or `404`.
 ### `POST /api/v1/approvals/decisions`
 
 Body: `ai-desk.approval.decision.json`. `approve` without a `final_reply` approves the draft.
+`decided_by`, `final_reply` and `note` must hold something to read; leave `note` out (or null)
+when there is none.
+
 `200` with the item; `404` for an unknown item; `409`
 `{"detail": "already_decided", "item"}` when it was decided before. A decision is never changed.
 

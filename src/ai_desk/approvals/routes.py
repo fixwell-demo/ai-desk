@@ -7,10 +7,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
-from pydantic import AwareDatetime, BaseModel, ValidationError
+from pydantic import BaseModel, ValidationError
 from sqlalchemy.exc import SQLAlchemyError
 
 from ai_desk.approvals import service
+from ai_desk.approvals.cursor import MAX_CURSOR_LENGTH, decode_cursor, encode_cursor
 from ai_desk.approvals.schemas import Decision, InquiryCreated, Item, ItemPage, ItemStatus
 from ai_desk.signing import FromOpsApp, Signed, require_ops_app
 from ai_desk.triage.service import hash_ip, log_database_error
@@ -81,15 +82,25 @@ async def list_approvals(
     request: Request,
     status: ItemStatus | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
-    before: AwareDatetime | None = None,
+    cursor: Annotated[str | None, Query(max_length=MAX_CURSOR_LENGTH)] = None,
 ) -> ItemPage:
+    after = None
+    if cursor is not None:
+        try:
+            after = decode_cursor(cursor)
+        except ValueError:
+            detail = [{"type": "cursor_invalid", "loc": ["query", "cursor"]}]
+            raise HTTPException(status_code=422, detail=detail) from None
     async with _queue():
         # One more than asked for, to know whether there is a next page.
         rows = await service.list_items(
-            request.app.state.sessionmaker, status=status, before=before, limit=limit + 1
+            request.app.state.sessionmaker, status=status, after=after, limit=limit + 1
         )
     items = [Item.of(row) for row in rows[:limit]]
-    return ItemPage(items=items, next_before=items[-1].created_at if len(rows) > limit else None)
+    next_cursor = None
+    if len(rows) > limit:
+        next_cursor = encode_cursor(items[-1].created_at, items[-1].id)
+    return ItemPage(items=items, next_cursor=next_cursor)
 
 
 @router.get("/approvals/{item_id}", dependencies=[Depends(require_ops_app)])

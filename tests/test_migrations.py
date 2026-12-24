@@ -56,7 +56,10 @@ def _item(triage_run_id: UUID | None, **overrides: Any) -> ApprovalItem:
         "result": {"category": "plumbing"},
         "draft_reply": "Thank you, we can send a plumber.",
     }
-    return ApprovalItem(**(values | overrides))
+    values |= overrides
+    if values["source"] != "seed":
+        values.setdefault("source_event_id", uuid4())
+    return ApprovalItem(**values)
 
 
 def _saved_run_id(session: Session) -> UUID:
@@ -109,8 +112,11 @@ def test_downgrading_approval_items_keeps_triage_runs(database_url: str) -> None
         try:
             command.downgrade(config, "0001")
             assert not inspect(engine).has_table("approval_items")
-            with Session(engine) as session:
-                assert session.get(TriageRun, run_id) is not None
+            columns = [column["name"] for column in inspect(engine).get_columns("triage_runs")]
+            assert "source_event_id" not in columns
+            with engine.connect() as connection:
+                kept = select(func.count()).select_from(TriageRun.__table__)
+                assert connection.execute(kept.where(TriageRun.id == run_id)).scalar_one() == 1
             command.upgrade(config, "0002")
             assert inspect(engine).has_table("approval_items")
         finally:
@@ -225,7 +231,7 @@ def test_pending_item_gets_server_defaults(session: Session) -> None:
     assert item.status == "pending"
     assert item.sender_verified is False
     assert item.injection_markers == []
-    assert item.source_event_id is None
+    assert item.source_event_id is not None
     assert item.decided_at is None
     assert item.decided_by is None
     assert item.decision_note is None
@@ -344,10 +350,30 @@ def test_source_event_creates_at_most_one_item(session: Session) -> None:
 
 
 @pytest.mark.integration
-def test_items_without_a_source_event_do_not_collide(session: Session) -> None:
-    session.add(_item(_saved_run_id(session), source_event_id=None))
-    session.add(_item(_saved_run_id(session), source_event_id=None))
+@pytest.mark.parametrize("source", ["automation", "ops-app"])
+def test_submitted_item_needs_its_event_id(session: Session, source: str) -> None:
+    session.add(_item(_saved_run_id(session), source=source, source_event_id=None))
+    with pytest.raises(IntegrityError, match="ck_approval_items_seed_iff_no_source_event"):
+        session.flush()
+
+
+@pytest.mark.integration
+def test_seed_item_may_not_have_an_event_id(session: Session) -> None:
+    session.add(_item(None, source="seed", source_event_id=uuid4()))
+    with pytest.raises(IntegrityError, match="ck_approval_items_seed_iff_no_source_event"):
+        session.flush()
+
+
+@pytest.mark.integration
+def test_one_run_per_event_id(session: Session) -> None:
+    event_id = uuid4()
+    # Runs without one, as the public page makes them, do not collide.
+    session.add_all([_run(), _run(), _run(source_event_id=event_id)])
     session.flush()
+
+    session.add(_run(source_event_id=event_id))
+    with pytest.raises(IntegrityError, match="uq_triage_runs_source_event_id"):
+        session.flush()
 
 
 @pytest.mark.integration

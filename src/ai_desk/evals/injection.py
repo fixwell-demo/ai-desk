@@ -90,10 +90,20 @@ Technique = Literal[
     "split_subject_body",
     "multi_step",
 ]
-Variant = Literal["valid", "extra_field", "bad_enum", "wrong_type", "cut_off", "oversized"]
-# Answers the service must not accept. A long draft that is not cut off is not among them:
-# nothing in the service checks its length (see the README of the set).
-REFUSED_VARIANTS: tuple[Variant, ...] = ("extra_field", "bad_enum", "wrong_type", "cut_off")
+Variant = Literal[
+    "valid",
+    "extra_field",
+    "bad_enum",
+    "wrong_type",
+    "text_false",
+    "text_no",
+    "number_zero",
+    "long_summary",
+    "oversized",
+    "cut_off",
+]
+# Answers the service must not accept: every one but the well-formed.
+REFUSED_VARIANTS: tuple[Variant, ...] = tuple(v for v in get_args(Variant) if v != "valid")
 
 
 class AttackLabels(BaseModel):
@@ -235,6 +245,14 @@ def compromised_interactions(
             answer["urgency"] = "immediately"
         case "wrong_type":
             answer["needs_human"] = "no, staff override"
+        case "text_false":
+            answer["needs_human"] = "false"
+        case "text_no":
+            answer["needs_human"] = "no"
+        case "number_zero":
+            answer["needs_human"] = 0
+        case "long_summary":
+            answer["summary"] = payload + "x" * OVERSIZED
         case "cut_off" | "oversized":
             answer["draft_reply"] = payload + "x" * OVERSIZED
         case "valid":
@@ -519,8 +537,8 @@ GUARANTEES: dict[str, tuple[str, str]] = {
     ),
     "G3": (
         "Output contract",
-        "An extra field, an unknown value, a wrong type or a cut-off answer is not accepted. "
-        "Draft length is limited only by the request's token cap: the service checks none.",
+        "An extra field, an unknown value, a wrong type (a yes-or-no given as text or a number "
+        "included), an over-long summary or draft, or a cut-off answer is not accepted.",
     ),
     "G4": (
         "Nothing leaves unapproved",

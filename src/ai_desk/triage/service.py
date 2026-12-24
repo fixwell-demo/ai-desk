@@ -81,8 +81,8 @@ def hash_ip(secret: bytes, ip: str) -> str:
     return hmac.new(secret, ip.encode(), hashlib.sha256).hexdigest()
 
 
-async def _reached_limit(
-    sessionmaker: async_sessionmaker[AsyncSession],
+async def reached_limit(
+    session: AsyncSession,
     settings: Settings,
     ip_hash: str,
     *,
@@ -95,14 +95,13 @@ async def _reached_limit(
     visitor_runs = select(func.count()).where(
         TriageRun.ip_hash == ip_hash, TriageRun.created_at > func.now() - timedelta(hours=1)
     )
-    async with sessionmaker() as session:
-        if (await session.execute(spent_today)).scalar_one() >= settings.daily_budget_usd:
-            return "daily_budget_reached"
-        if (
-            per_visitor
-            and (await session.execute(visitor_runs)).scalar_one() >= settings.live_runs_per_hour
-        ):
-            return "visitor_limit_reached"
+    if (await session.execute(spent_today)).scalar_one() >= settings.daily_budget_usd:
+        return "daily_budget_reached"
+    if (
+        per_visitor
+        and (await session.execute(visitor_runs)).scalar_one() >= settings.live_runs_per_hour
+    ):
+        return "visitor_limit_reached"
     return None
 
 
@@ -119,17 +118,22 @@ def _tool_calls(outcome: TriageOutcome) -> list[ToolCallSummary]:
     ]
 
 
-async def _reserve(
+async def reserve(
     sessionmaker: async_sessionmaker[AsyncSession],
     inquiry: Inquiry,
     *,
     model: str,
     sample_id: str | None,
     ip_hash: str,
+    source_event_id: UUID | None = None,
 ) -> UUID:
-    """Counts the run at its worst before anything is spent on it."""
+    """Counts the run at its worst before anything is spent on it.
+
+    An earlier run of the same event gives up the id: the caller has seen that it may.
+    """
     run = TriageRun(
         sample_id=sample_id,
+        source_event_id=source_event_id,
         inquiry=mask_inquiry(inquiry),
         status="pending",
         model=model,
@@ -138,6 +142,12 @@ async def _reserve(
         ip_hash=ip_hash,
     )
     async with sessionmaker() as session:
+        if source_event_id is not None:
+            await session.execute(
+                update(TriageRun)
+                .where(TriageRun.source_event_id == source_event_id)
+                .values(source_event_id=None)
+            )
         session.add(run)
         await session.commit()
     return run.id
@@ -182,46 +192,12 @@ class NotLive(Exception):
 
 
 @asynccontextmanager
-async def reserved_run(
-    inquiry: Inquiry,
-    *,
-    sample_id: str | None,
-    ip_hash: str,
-    per_visitor: bool,
-    settings: Settings,
-    sessionmaker: async_sessionmaker[AsyncSession],
-    slots: LiveSlots,
-) -> AsyncGenerator[UUID]:
-    """A live slot and the id of a run already counted at its worst, or `NotLive`."""
-    # A run that cannot be counted does not happen: without the database nothing is live.
-    try:
-        reason = await _reached_limit(sessionmaker, settings, ip_hash, per_visitor=per_visitor)
-    except SQLAlchemyError as error:
-        log_database_error(error)
-        reason = "store_unavailable"
-    if reason:
-        raise NotLive(reason)
+async def live_slot(slots: LiveSlots) -> AsyncGenerator[None]:
+    """One of the live slots, or `NotLive` at once: nothing waits for one."""
     if not slots.try_acquire():
         raise NotLive("busy")
     try:
-        try:
-            # Read again with the slot held: runs that finished meanwhile are now counted,
-            # so the caps can be passed only by the runs still in flight.
-            if reason := await _reached_limit(
-                sessionmaker, settings, ip_hash, per_visitor=per_visitor
-            ):
-                raise NotLive(reason)
-            run_id = await _reserve(
-                sessionmaker,
-                inquiry,
-                model=settings.anthropic_model,
-                sample_id=sample_id,
-                ip_hash=ip_hash,
-            )
-        except SQLAlchemyError as error:
-            log_database_error(error)
-            raise NotLive("store_unavailable") from None
-        yield run_id
+        yield
     finally:
         slots.release()
 
@@ -266,16 +242,34 @@ async def triage(
 ) -> TriageResponse:
     if client is None:
         return _not_live("no_api_key", sample)
+    # A run that cannot be counted does not happen: without the database nothing is live.
     try:
-        async with reserved_run(
-            inquiry,
-            sample_id=sample.id if sample else None,
-            ip_hash=ip_hash,
-            per_visitor=True,
-            settings=settings,
-            sessionmaker=sessionmaker,
-            slots=slots,
-        ) as run_id:
+        async with sessionmaker() as session:
+            reason = await reached_limit(session, settings, ip_hash, per_visitor=True)
+    except SQLAlchemyError as error:
+        log_database_error(error)
+        reason = "store_unavailable"
+    if reason:
+        return _not_live(reason, sample)
+    try:
+        async with live_slot(slots):
+            try:
+                # Read again with the slot held: runs that finished meanwhile are now
+                # counted, so the caps can be passed only by the runs still in flight.
+                async with sessionmaker() as session:
+                    reason = await reached_limit(session, settings, ip_hash, per_visitor=True)
+                if reason:
+                    return _not_live(reason, sample)
+                run_id = await reserve(
+                    sessionmaker,
+                    inquiry,
+                    model=settings.anthropic_model,
+                    sample_id=sample.id if sample else None,
+                    ip_hash=ip_hash,
+                )
+            except SQLAlchemyError as error:
+                log_database_error(error)
+                return _not_live("store_unavailable", sample)
             outcome = await run_triage(
                 client, inquiry, model=settings.anthropic_model, directory=directory
             )

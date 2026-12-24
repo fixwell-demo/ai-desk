@@ -1,5 +1,6 @@
 """What the signed endpoints take and give. The files in contracts/ describe the same."""
 
+import unicodedata
 from collections.abc import Callable
 from datetime import UTC, date
 from typing import Annotated, Literal, Self
@@ -32,6 +33,22 @@ def _storable(value: object) -> object:
     # Checked before anything runs: what cannot be stored would be paid for and lost.
     if isinstance(value, str) and has_unstorable_text(value):
         raise ValueError("text must not contain NUL or surrogate characters")
+    return value
+
+
+# Characters that show nothing although Unicode counts them as letters or symbols: the Hangul
+# fillers and the empty braille pattern.
+_BLANK = frozenset("\u115f\u1160\u3164\uffa0\u2800")
+
+
+def has_visible_text(text: str) -> bool:
+    """Whether there is more than white space, controls, format characters and marks."""
+    return any(unicodedata.category(c)[0] not in "CMZ" and c not in _BLANK for c in text)
+
+
+def _visible(value: str | None) -> str | None:
+    if value is not None and not has_visible_text(value):
+        raise ValueError("text must have something to read")
     return value
 
 
@@ -143,8 +160,7 @@ class Item(BaseModel):
     @classmethod
     def of(cls, row: ApprovalItem) -> Self:
         fields = {name: getattr(row, name) for name in cls.model_fields if hasattr(row, name)}
-        # In UTC whatever the database session's zone: "+01:00" in a `before` query would
-        # arrive as a space.
+        # In UTC whatever the database session's zone.
         for name in ("created_at", "decided_at"):
             if fields[name] is not None:
                 fields[name] = fields[name].astimezone(UTC)
@@ -155,7 +171,7 @@ class Item(BaseModel):
 
 class ItemPage(BaseModel):
     items: list[Item]
-    next_before: AwareDatetime | None
+    next_cursor: str | None
 
 
 class Decision(BaseModel):
@@ -170,9 +186,10 @@ class Decision(BaseModel):
         Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=4000)]
         | None
     ) = None
-    note: Annotated[str, StringConstraints(max_length=1000)] | None = None
+    note: Annotated[str, StringConstraints(min_length=1, max_length=1000)] | None = None
 
     _text = field_validator("*")(_storable)
+    _read = field_validator("decided_by", "final_reply", "note")(_visible)
 
     @model_validator(mode="after")
     def _nothing_approved_when_rejecting(self) -> Self:
