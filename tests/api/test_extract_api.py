@@ -26,7 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 
 from ai_desk.documents import service
-from ai_desk.documents.samples import load_document_samples
+from ai_desk.documents.samples import StoredExtraction, load_document_samples
 from ai_desk.models import ExtractionRun, TriageRun
 from ai_desk.replay import ReplayTransport
 from ai_desk.security import SECURITY_HEADERS
@@ -146,12 +146,21 @@ def test_no_key_replays_a_sample(api: Api, sample_id: str) -> None:
     assert response.status_code == 200
     assert_security_headers(response)
     assert (body["mode"], body["reason"]) == ("replay", "no_api_key")
-    assert (body["stored_run_source"], body["stored_run_recorded_on"]) == ("example", None)
+    stored = chosen.stored_run
+    assert (body["stored_run_source"], body["stored_run_recorded_on"]) == (
+        "live",
+        str(stored.recorded_on),
+    )
     assert body["result"] == chosen.stored_run.result.model_dump(mode="json")
     assert len(body["checks"]) == 6
+    assert stored.usage is not None
     assert [body[key] for key in ("model", "usage", "cost_usd", "latency_ms", "run_id")] == [
-        None
-    ] * 5
+        stored.model,
+        stored.usage.model_dump(),
+        f"{stored.cost_usd:.6f}",
+        stored.latency_ms,
+        None,
+    ]
     assert body["document"] == {
         "url": f"/sample-documents/{sample_id}",
         "media_type": chosen.media_type,
@@ -163,6 +172,21 @@ def test_no_key_replays_a_sample(api: Api, sample_id: str) -> None:
     assert served.headers["content-type"] == chosen.media_type
     assert_security_headers(served)
     assert api.rows() == [] and api.stored() == []
+
+
+def test_an_example_stored_run_is_replayed_without_figures(api: Api) -> None:
+    client = api.client()
+    samples = app_of(client).state.document_samples
+    measured = ("model", "usage", "cost_usd", "latency_ms", "recorded_on")
+    stored = StoredExtraction.model_validate(
+        samples[SAMPLE_ID].stored_run.model_dump() | dict.fromkeys(measured) | {"source": "example"}
+    )
+    samples[SAMPLE_ID] = samples[SAMPLE_ID].model_copy(update={"stored_run": stored})
+
+    body = sample(client, SAMPLE_ID).json()
+
+    assert (body["mode"], body["stored_run_source"]) == ("replay", "example")
+    assert [body[key] for key in (*measured[:4], "stored_run_recorded_on")] == [None] * 5
 
 
 @pytest.mark.parametrize("path", ["nope", "samples.json", "..%2Fsamples.json"])

@@ -1,0 +1,52 @@
+{
+  "name": "plumb-bath-leak-complaint",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "029b9b5cda600ca65d6a3ec0a93fbe7049ac24652f4a7968770d79535df82a52",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9swutN3DLAPnRjY9e",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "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"
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"emergency\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Customer reports water pouring from under the bath into the hall and cannot stop it, which is active flooding damage. They also complain that the last visit was poor and the technician did not arrive when promised.\",\"draft_reply\":\"We're sorry about the leak and about your last visit. Please turn off the water supply to the bath if you can find its isolation valve or the main stopcock, and keep clear of any electrical sockets or appliances near the water. If it is safe, switch off the power at the fuse box. A member of our team will call you as soon as possible to deal with the leak and your complaint.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 168,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 562,
+            "output_tokens_details": {
+              "thinking_tokens": 336
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "name": "plumb-toilet-overflow",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "83618f089e933cbc2081e5cb95030cb67b99e1d0531bbebfee1954217d6241bd",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9hh1xViybsV2Zf4gv",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS3gYKEAgkGAI4AUIIdGhpbmtpbmcSDJUlFJx3kwgn+zSDxhoMCfR/hNL7JxfAlPWYIjC2oL8tAA0Md5WXuJZ6pVEn9i/2xTwCmiL0yzeXdITnlZmQX5jStZ1xFlcb53hjb+sq+wXZBRXbFzdgDGkZ+8WuVli5c024TPq3f1fIq2fR1pyuOJnZiM1B5au1iPEwIpw231I8NMF5L12/ecg6XNB9kQEgkRMZ8mW/LBygpvIxMjFQxLq9twsnhCDKKelcDVLYwZV65KdamWG9Q8G6EOVRjcQhxERSZ8zDPRKwXPAC7QWMUtg8591yZUd5djQTe6QDf0hjOm5l6pCeXD9nNYvLWFglKDvsK/wOfTsGEHd9mspONpzNDRIBzrKMo19zAEtZP1xcHSNS2e362+FnsdIWP0dy41C8micPJFGHmp5b+pmd2Mh6m8WdL5sSSJM0oKKNN2kyU02jtlD7C0ZAe0NMwdEwtpfvQ0GXpYcOspak28kZ4eTy5KMtZ80K1iZGB72UGld7dywpyIw+P5bfVZyFPT0MQ9ap4XAUOXzxmD3ZaSRU2ttKnpzR3+r6gw3RB43BMu7pVdTJwwPcipMUcaRwrp2gfel085+MN50cONYcT2HVm0dPoleliPghAk7ArGL194SVmFkNzcYC97dhsXD8+7D5kotyoxStfjDh0c5aWe4WMroP7hcwOLWAyz066uRyM3AOd7d9WK821LMX+tY3MWuQD1AUblXIwgt9UbYjWkWaSMYS83nsy/2nIWT60FMSDWm8Yhh6gfxrwRgNQM2W+bCKBdkMSvYM16jCpmqTJRXwu60NGxrGW/rCGMoEfMZocafPNghQcJxEZDmTjTiySRcmzn80Pc+ITCZW+Q8nM9JrHFMr0f7Xy5cYcR/HcUlK5Ub+TSiJ6mn//XvfPFMKUs+izXMt01BsApQ82eKGUQsunSK6vN+wMzrOxvIrug9fmRLrv9azYtYbB4V6R+BuNjb2Xte7XaPcNERcPgQvX/HY5yH8kkyyxYdLm0KbPA0Npirasm9w+0ASJFGkJ4w/f0KBXr32AwZxCe27Tv8LPcFP9yLaOTwNMsriYpDse9TZD49D2uVgv73JDeHkhV/xU1BclE33gK8N5YFMIcs1PU6GQlRDUk86C9z2Q6qDGAE="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_015v4DrfM3oKrPZpeNpiuYrF",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01WYBExw7VRzQDLo4qcGBEz7",
+              "name": "get_service_info",
+              "input": {
+                "category": "plumbing"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 184,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 143,
+            "output_tokens_details": {
+              "thinking_tokens": 64
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "e9b36f643db19457e0b45ef73714fc7a672e24b400d8ca4c5bebd8751e8a1f65",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9nkNp3Vi2zKXweqih",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"emergency\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Existing customer Odile Harrant reports the downstairs toilet overflowing continuously, with water spreading into the hall and reaching the carpet (active damage). She asked for a callback. She has an unrelated scheduled kitchen tap job (job_002, 2027-01-08).\",\"draft_reply\":\"Hi Odile, thanks for calling Fixwell. We have logged the overflowing downstairs toilet as an emergency and a member of our team will call you back as soon as possible. If it is safe to do so, please turn off the water supply to the toilet (the valve at the base of the toilet, or the main stop valve) and move any valuables off the wet carpet. The call-out fee for plumbing is USD 75, and our next available morning slot is Monday 28 December, though our team will confirm the earliest time when they call.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 564,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 308,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

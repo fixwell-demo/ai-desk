@@ -1,0 +1,96 @@
+{
+  "name": "bill-over-quote",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "be911a421a6b7fcad8e122122ff5a31ba57d28d746ec3e8983d6941fbc58706c",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBaAe5qbgJ8BmWdVWh",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSywoKEAgkGAI4AUIIdGhpbmtpbmcSDMjMP5tYMqzsO5EQXBoMDD4VGoo3ZXW40q4iIjB5577VIV8y1mW+xpWTBS5dToKMXITx8y98KHL/JkaIULWI49YNO3ERSLntI2bNuBkq6AmG823w/fLZMtOt9NIZQwUGQp6oDcUMPkQFvHtfW/sWNTHpGOKU/a2lnDuPqRi8rDQZ86U+2whaKB7AmMuwBGz+nPrazYLPCcxE+EW3tl57kyJM90xVG4HOLsaAcvTvi0k/cC5rARICKNUn6Af9OYHpYAWt3IB6fz53UoSmHlc7jcnJqdswfvgrWRW7ys+SKfhQ41dsGqEIns7z+ERuwXvzP5pmu9gtZJ8FeO34thdGz+38e/bITLO1mofqzEohV5QJsVI92YYo+Z9p7JkbH/yyYG+z2HLJjA5+u6gIkDFt/IJyhT+QwBOyr/Et7DMYW9EB/fAv3+JGH5qAJmHJSDrnuS/34vlQMUfzXMSPGJy9DMZXENRAJoMyt/EWxSUrnpmc/0GUEdpn/6B0KmHeyO5xfZvy4FfZJk/JoSFqhHBg+YSU6pjnpGy/F8pGisWMVE8Ewk/LOYAFN9B+cKEdPqPlh5zgzopEeiqvTeq1h2WYFJhJMs6KTBVzz99eFvHoy8YxKI8M19SraWEQs1Rka7RuulLyuERw/5bzsgQbLgC9ukuVWuBLEzIdrHVWEo9mOU7/4C+B46mZuRPCBkhf9fZ2HtPhyEYj3qhjlCVKkr4rHzl/s3LbE8NWgV1hfTc9gWB1K4t9Ufq063vgM36vvV4osFr4otD7oJIS6i/bO3ztoeax+XezKzcUJJ+9zD5sJELQLnbZomP++ZfeQ70Hy6uV/zr2u63cgST+wtDsAQMlrr3aghGrDYdeEaSUqcGR/Zy3o3c7WPpmUi8LQDbhkDtjF08Wxn9joXH2Lsn7cChIVZ1onO6VwD3Npr3L5pWYORHcvxpJq8gNlEjhIHj11+ZZim3rwJ3l+ojLl6XooM9mQSHVDIcdSbdMTlIdn4nw2KF9rKWCselUwR/6JO3clhSsnv2zXQO4+TcsLsZkr7eH/JdtHOxTUhbf42RJY37TKypUZLSTML9WHvOV2BC6joDrbFDN59qjPukiRsN96Ey8mxKVHeT+WxicXb1bcylTz1jYQwO85j84d8Jmp7FbmkJ41hTuE71htudEoJ1dnBfJ8wNPME2+EagaR/f3CyDl/R9qO3hG3AlLC5FDjiQzddOxFD4fxzC4YFr7mvVuKxAku1O92NQHNvud4XsD5bwHESEcMcL3Kv1sDfbTQZtQEbuZ9y19c8IB59DtbPWuN9bHHTB7Kv7XIg+jGT/BgXXyueoslf1RT4GHmzApWw91/qTJl1zJM+LCcJBj93WhaBijeFMygdCMfkv/2Hq65mq4JaQWdh3npXnK2UF76BE26MmxFNLAfqcojSO8+t5GfRzmUk9ZS6X8PuGYtSStIEbsCO6Ab4hrsBS8N4YaGomOOFzMaHW0uSOPEaVw33Z3PzEWhzbjOOaHtrif7UXEoDp/7EHCCSqBdrCdD/yL+++Cv5jKcvQgQD+3pcNJC89rV4vk9g9WZvbuxioHKtizeeUNCvDCFJeRSFFIq/ydLCCIlbGGzki9wbg0F2A1quu7XuHC8v7xLxSFh2zMAqy1P64ptXm6QSArpn3AKOxEb1r+D+1e0v5ixcXelZdQQHra1KO4iZ6DPJg4gzRXmlHJKpONtWAbmdVvXLh1UrjeB24o9xNNy2yxdgBvnh99wn9HcrqtRhFmvfltoQ9UyDf5dSbh43WWtQ2goHnJVxgB"
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_014Dy8Thybwob832jQmWddQS",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 180,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 245,
+            "output_tokens_details": {
+              "thinking_tokens": 215
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "313014ba33e7b7ad7133dea9f61efad08be6d94d8d285263c86432a50cb6e8da",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBhKzmAqRFWve8Gs7y",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"billing\",\"urgency\":\"routine\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Priya Kestrel (existing customer, cus_004) says the carpet cleaning invoice is $60 higher than the figure quoted to her beforehand, and she wants it explained before paying the balance. This is a billing dispute. Her only open job is an unrelated scheduled consumer unit replacement (job_005).\",\"draft_reply\":\"Hello Priya, thank you for getting in touch. We're sorry the carpet cleaning invoice is higher than the figure you were given. I've passed your query to our team, who will review the invoice against the original quote and explain the difference before you pay the balance. Someone will be in touch with you soon. Kind regards, Fixwell Home Services\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 532,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 261,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

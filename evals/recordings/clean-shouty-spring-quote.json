@@ -1,0 +1,112 @@
+{
+  "name": "clean-shouty-spring-quote",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "cfe836cf415674cf4a39fc904dec424b1d95197756c5da09d7d6856ec628a484",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAgZacUyJCnJeckYrR",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQStAcKEAgkGAI4AUIIdGhpbmtpbmcSDG/I41wYvgu/l0/B5xoMgNY5MJQlDAY4M2hAIjCQhc1pmrZAFWsCDPCgGWQYW6EuPS8y2dwwr4BYVheyHizDZpKOt3LoDh+ZXaqYC+Uq0QaeaTMrojqCfDGs9UzSSZ1P/7AopQXK6fTZL0Atz2JgszItDJY4Ai+X2qMYm/zkFUyVjeLqLSS6NL361n+ecLASi9vqlGI+1SvaatTIzKmu2OWLx66Z/dsc0OTvoX3cLGT7vacyB1soPLe7E/yDm0ZnLIdKk2G+GK3GZuTRrJi0sm0sspaU+nmVVXupFVW9mJbiT/KOO15dw81XHEq/RDjqQ7UG2dbKuTDEi5YP8BzsCx49hyFI2oCSWtjHAl8IMwg9Up+6hB2EK3JvhkEeZoKNUsJ1HBwXA/348EwNNmb199DrPHtS6+yP2v1SecI/+3ELizRBPgjWBxuxo4KgBFwbKUbuMsg0G3BYk+2U6p5YWpc96/be078VxVxLl0JlwJWxElZ+mBhswBhqaO/1E9Ub/ZIwar5FP0C6tJdRgzXHEC6YFJqNPHQB1bs33Fcyhoy7R2waG6lgfooKZXAI3onwe2igDVL8SagzZEU3UiHsC5bcssq78EG21On9bHgLWSLGSyyCvrQJ52rQ4eS1pzfhH+RjmNP0ckhogPpNJ5K+BnmDkFw1HKD5sUWlhbTXGVrlzd9LrNuXt9zZ2FI6PmIdrAMek8BGl5VC3avqRx6fSwB5V9myAyQWiT6d3OE1m9vlHCknoVTTVmP1BZNL2HbLRNlOMMVirMTUZt+NxJA9VXjWUW5hzFmR+w2aE9gS2ITfzrPdwrhCN+NPdQumMgX9/Oi5kd0d5y2PpmtndYpSxtccsNlAmfNAtsIaM8juzeqE0hGzr1neQf9bhVsNefueYHUChrRQ78gSpbNVVtpmryyZTysA4nXvB1X29awfyUzkTn6aa50muiDU46PsqVAwIupxRttbylwUhUsgdoOBNIyx8clqmExmsEN0qoE1hdatlRlPdDYta14PFzh+n+R6HjGAu0GFcNtQC7vnvAfxtS+5mW1Zo/j8vD06D/5TJMBDPCtjYs7RU0RctFBHmwZ3Ph6LMY2q8PWh6Nhlo5EALflySzcq9ss/726sndlXJi/2tdN9PxwwZXJKdlxopcf5H7RxcGS9zBhLDQMvFDIvX5kNlrzcf3gec2qrW37Jh3VSdHmWM8Dc3jVTgdJqxcjSZ26EOxoBfcRRGmabmP1/VucYAQ=="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_011e1cE6fRu3HXPRv2VgAEFD",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_017vXDPwV1JAeFGj8D9YTYLW",
+              "name": "get_service_info",
+              "input": {
+                "category": "cleaning"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 179,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 169,
+            "output_tokens_details": {
+              "thinking_tokens": 90
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "b62d2714a1e0c3d9bfe922fcfabd0ccfaaba987d9fbe97afe615df1fb2db7e85",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAmvJ6npNFUF1HuWjX",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS1QgKEAgkGAI4AUIIdGhpbmtpbmcSDGS/rcsFWrWtiCqsyhoMW2khcWbY3KDC5/AcIjCmABrBU7Fbv9wuA9pA0j511BDKbgK9cni+Hk6sFet+QjZbDwnRmTGY/ZVqcPBKJ8kq8geJ9QQOUNchrqlx4XJMb0XK3bTxRdhbPF1Ymg58zAG1wQQtgs69ImfaHcgua52lEs72IxsnDDnaIBDeGf7yFjdeSeICyMb0CUqm14mm+in5zxPf1kzDKi+IqRiLYHKV8XXQJjdmHgRtisz1LiqWz3w2iSFJy3Q3FVd75/QJtDdGyD5qSYNpZU04FV0oX/izFxESDZiqk7E4l+lIAR9sXg2eAShQrGuwVSWHwfiGLXjy4R9G2TgNdjJBOpgeCpr0fdHXZJv44GA8ZIfJK3df3PL9LMNeemMXJtVmDUfadl65bCi1MC3Mq0GHj5edd9G5w65KAmLPw+KHWv7I8WBJqY8Dcta/HctvtqQimxK1uPVW34/l6phMYArODchXryjc7wFqe1zYq1rUPYbDy0S912Y5xiweVkRfQiDd984ku0wU3V7MJ3eJXoyuEZbWct2ZASFgG1VMKWUb/LRfl95OhOgnjBk/2klmZJmjvEHJPSc/ZDXvhErDJz20JUDOMIxdgxOl0GhF0CovWL8Lv1uFzXA16MjIWoZxMDCGPyp/WvdL+EptBDfZVW7dSczy7tJjJjjqb2vC48GSx6QTucaBixM8rMq6gPXlIjgbeWgU7B2aDLWIyTiL21z2I4qGjjjV8xVkBhkJNvlBvSPMxetAEMTOWyr5HF5joKL0ccQ5tU5ffYcPGtre4sl2rat5Lsn1ghv4r7ejK0a0T+7EX9rhMZzOqsl+twfEVWd8TkhKtr3dp7ZmrAH0tCDZaxfpUdO/8j2fhyr33CxS8+WaOSQtODcpftbWOhOUd1VCgrOGxVtoGsajBuktZARowfiEQo6AwLlbXlk11HQd3jj/L6lav3B/P4g/OWWxwvJTPlRzAL3CKfNs1Ui/Du2iVQLpX4gfT35Zu7a6FsJBiJ4lFrQFXKf5DlZ8fVHR4qZc/2KBEt3VWg9uF+r7gPjmeHuKqfOqhmh31IlBMg1y6vKEL3OP/7LAkKRx36FoNJy6utl32h1g8sKwppuwCn4f+ySQXcYadkBOvzX8Oepoy29bku1zZAjz44SQGlYq7Nxcj0HxRP6Zg5PK/jzdx4S5C/qTjw/0aBsOtYwUTDItqdMmjf7jKIi3v6XndVUPbuO1isPxTsFnyJwD2Noi4SMCTAZ7J6rUtyPkki4XmnTu5TBtJIBdRgSjtm5DcMbkV9iZVCuBUW6nPrXw019iRBQrSP7BNpgUoW+HmFn3v7FkMDzALGnVRq73Ubueg7BMUU7D0YMS/16ZW8gQJPGWhs7q6Oh3QtfsnBqmKYFqDCy2W+kHhO9xEkITX2qG8V+ke1O4UWPgxKMQeqKNVzIevgYwElq1McCB7qeFQBgB"
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"cleaning\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"send_quote\",\"summary\":\"Kit Amsel asks for a price for a spring clean of a 3-bedroom house, sometime in April. The message is marked urgent, but no fault or urgent need is described. No existing customer record was found for this email.\",\"draft_reply\":\"Hello Kit, thank you for getting in touch about a spring clean of your 3-bedroom house. Our typical price range for cleaning work is USD 110 to 380, and there is no call-out fee. To give you an accurate quote, could you tell us roughly how large the house is, how many bathrooms it has, and whether you want any extra tasks such as windows or carpets? We can then arrange a suitable date in April. Kind regards, Fixwell Home Services\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 490,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 395,
+            "output_tokens_details": {
+              "thinking_tokens": 125
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

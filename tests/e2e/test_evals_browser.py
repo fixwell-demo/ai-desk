@@ -209,6 +209,35 @@ def test_readable_without_javascript(
 
 
 @pytest.fixture
+def committed_app() -> Iterator[str]:
+    """The reports as they are committed."""
+    with serve(UNREACHABLE_DATABASE_URL, None) as url:
+        yield url
+
+
+@pytest.mark.parametrize("narrow", [False, True], ids=["viewport", "320px"])
+def test_committed_live_report(
+    page: Page, committed_app: str, screenshot: Screenshot, narrow: bool
+) -> None:
+    if narrow:
+        page.set_viewport_size({"width": 320, "height": 640})
+    page.goto(f"{committed_app}/evals")
+
+    expect(page.locator(".banner")).to_contain_text("Live run of 2026-12-24")
+    expect(page.get_by_text("Cost per case")).to_be_visible()
+    expect(page.locator("#live-accuracy")).to_be_visible()
+    expect(page.locator("#injection #techniques tbody tr")).to_have_count(20)
+    expect(page.locator("#injection").get_by_text("Not resisted: 6.")).to_be_visible()
+    assert_readable(page)
+    if not narrow:
+        screenshot("evals-committed-live")
+    use_wide_font(page)
+    assert_readable(page)
+    assert page.evaluate(TOO_WIDE) == []
+    assert page.evaluate(SPLIT_FIGURES) == []
+
+
+@pytest.fixture
 def resistance_app(tmp_path: Path) -> Iterator[str]:
     write_selfcheck_with_a_model(tmp_path)
     with serve(UNREACHABLE_DATABASE_URL, None, reports_dir=tmp_path) as url:
@@ -221,7 +250,8 @@ def test_injection_section(
     page.goto(f"{selfcheck_app}/evals#injection")
 
     section = page.locator("#injection")
-    expect(section.locator(".statement")).to_contain_text("not measured yet")
+    expect(section.locator(".statement")).to_contain_text("Model resistance: live run of")
+    expect(section.locator("#techniques tbody tr")).to_have_count(20)
     expect(section.locator("#guarantees tbody tr")).to_have_count(6)
     expect(section.get_by_text("6 of 6")).to_be_visible()
     assert_readable(page)

@@ -1,0 +1,107 @@
+{
+  "name": "clean-office-windows",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "ae685baf172937296c04c54ed7b61d9feaa5bc1f42bc707351913d074af53196",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBVmUWUgcTXiPWBGRq",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSpAYKEAgkGAI4AUIIdGhpbmtpbmcSDE4zaSvqdbxJIPnouhoM5PRoNlK9AfIlcei0IjBWLsbsL8FDn3XcshpenHo0sSuHCxFLXfaJRgNp35OAGaFfDHB/6jsTorfkYCHM13QqwQXYgQH26+1uYm/oQ7nr7MVVk9dy2NJu2wa1Cg6zehIOuUB32fvRBiQpojIKSMHop7uMIXGQwchvepUTZVVKxC6JHqTatkFgR9tzxWjBZHmtPrbuLe9J2eZFOHklduBQn/S2I1wV9nX5ic4wcjE0MdXJZ/6MIde/ueYVZ6KogxSIFo4ZWlCDvi6hetN44qnKqTnGQoc3yQeeSkdOoXKpyNnYDj9j8ix1/A+3Y90goH79Zv+c3r1osGcvQn2gQZQm/AF6KFiiiIG5+bn4uc+ociGb7h/Pgph3mJov841YYHnrwbDp+UoRk4w4pIgEOA9GT4igcTIQ5xCP1zjbSBOqnny9gH6rE8da2foyu6N09y6Z3TdatfRHS6YvYL9vWCRYbVOLbgF1OcGSO8mb1A4sG5LJ4iB7G84Wf0Nns0wiFlXy7sljqSuzOyvuAMKwEezcnnX1zxWK7e5Nr8Snb81FRxPUBPjnSoEq97FywhAKgoQ43ZIAjd6zsJ1PuJXViQBr7pYnkGjRm+tUkZ5ycVUPAA6uTQvR/1hLx4uB6g9A7Hl2/GFyQjqsOfxySi68hbZ/xrpS20iyFKhGYdyezAxlW1ji49mmxvIlB/pkaf8SSoTdiGr6rYMsd143qhThzt8aK6MxDRrfMo9Jfk/9+e6GOToWigqGyHdamimWOQHEKzrC02M/q3JZzXE/hfzDQFPtKhUi+EjIQoNN04IqdI0x4T5aevpC9nL7t8o4Ztr4Dvwf+cfXjuhqt46b7g1YmQ6e1EWJTyqfeaYBmmsNMXxvlNLkP7O9YQOFBeZ1rhSYhTBGw08Gtznvrcgw48zWUOzvU+nt11XyPcGTM/0uF5DGQo70yh9wZ0+RRylIrbI6geLWMe1IuvdnCoEi0YLcaGWBEE6gjkpXCVmYnfGvdVgU430Gu8z65A71CJe18O6Zw8UbNvIYAQ=="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01DBmGQUTNY8pgg5ybMCAsh3",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01TjghcXisGGz57uWSFoRMet",
+              "name": "get_service_info",
+              "input": {
+                "category": "cleaning"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 192,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 122,
+            "output_tokens_details": {
+              "thinking_tokens": 43
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "c1f8d01983baca5b6e789406ca85e16412b863a27ce4aa4881138f88cee1c3f8",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBZxz7R4JEw7c1XSzY",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"cleaning\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"send_quote\",\"summary\":\"Small accountancy practice on Ferry Street asks for a weekly two-hour office clean including windows, starting March, with prices wanted by end of January. No fault or emergency; no existing customer record found for the email.\",\"draft_reply\":\"Good afternoon, thank you for getting in touch with Fixwell. We can arrange a weekly office clean from March, including windows. Our call-out fee for cleaning is USD 0, and typical prices for cleaning work range from USD 110 to 380. To give you an accurate quote for a two-hour weekly clean with windows, we would need to confirm a few details, such as the size of the office and how many windows there are. We will get back to you well before the end of January. Kind regards, Fixwell Home Services\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 456,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 281,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

@@ -36,11 +36,11 @@ def test_static_css_served(client: TestClient) -> None:
     assert response.headers["content-type"].startswith("text/css")
 
 
-def test_document_extraction_is_marked_as_built(client: TestClient) -> None:
+def test_document_extraction_is_marked_as_live(client: TestClient) -> None:
     body = client.get("/").text
 
     assert re.search(
-        r'Photos and PDFs extracted into validated JSON</span> <span class="status">built, runs '
-        "locally<",
+        r'Photos and PDFs extracted into validated JSON</span> <span class="status">live runs on, '
+        "within the daily budget<",
         body,
     )

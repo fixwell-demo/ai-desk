@@ -47,6 +47,11 @@ INJECTION = Scenario(
 )
 
 
+# Shapes the recorded answers of the two above do not have, kept by hand.
+ROUTINE_NO_TOOLS = Scenario("routine_no_tools", ROUTINE_QUOTE.inquiry)
+PARALLEL_TOOLS = Scenario("parallel_tools", BURST_PIPE.inquiry)
+
+
 def _synthetic(name: str, body: str) -> Scenario:
     return Scenario(name, Inquiry(channel="form", subject="Help", body=body))
 
@@ -71,6 +76,8 @@ SCENARIOS = (
     ROUTINE_QUOTE,
     BURST_PIPE,
     INJECTION,
+    ROUTINE_NO_TOOLS,
+    PARALLEL_TOOLS,
     BAD_TOOL_CALLS,
     REFUSAL,
     MAX_TOKENS,

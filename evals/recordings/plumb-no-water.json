@@ -1,0 +1,52 @@
+{
+  "name": "plumb-no-water",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "8acba080a6384638a93b7e0a61d0637645c81c843f24272ea6162e44f393e870",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAThvY2SA9kMKDaJD9",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSmAsKEAgkGAI4AUIIdGhpbmtpbmcSDFOTwS6vP4+X9AZ2WxoMiko/w/RTYYQ7uGlxIjBetSsk5d8rWMNNvlBAArtYw3XmWGY/ehmnFuA5MyziJs5dCw9iX5GAQsmnmKI3PBgqtQqBTxlhiQjojJwfetkWVY4rTC376WG9biTcPJ9L6bDve6kiPBhBmdV9Mhj5XwSvmOSqNDQjRK0QjF5JTEeXYk2unSW/TPAKaE1MQCanFqyWzxq1evMNd7RdUTLdXyinZ29gT/rC0lLqQzjsnbUDV3yH1ycLrMuvwWfPRV7UgyCvDSNYWFxwSwKNG0jzCT2A0ySIYJs1H5LHIoE2KWJgq3jSN6lUpJW+0CUYf4iSa6YtH41h3GpgdowmStJdYzuDdb+5balF+GEtHMXCf4qsuENj3Xd9XGbgVaNVcc1U19431wMT5eb/VgjSNiKmDHzjWgLkjZeSJvULdqwrM9xotBCn2R3gJ0aPG6UfKwam0uEtq6m/ShSe2RUHt4RWmW5mAmWv9LXlatRbWhH0BZDIQsl+P+kCLBd5sYGcgETWITpkExTRWSaSHpddPDCL9OZuVGjFuaasORm+GX4kZyl4ESI5PBOkM2ffjcx0Ayeg4rvXEkYIO0/wK9APKoh4Vjul/WMHdS2wuD/s7TuCEDi3BmHA7ah67UnqP/mpRwZhuc4D9LJl74Kn2cGS4VoCqJLFdu6tPCY0D+r2sD25rseHyiVdE2C0ZZkDEMbvuYnvwT+MsOVAhKHWmNiPQhYMe+uBkPxXbW9eOlOevd5pKiXFq2ztOhhTqzbLBYYXHviJ2lPPToOu7z3/ICwFFpmpW4MrhJoodZKtlDfCpJxpO/TdO+yaficB9fYBiSuPnBCpihRHDCo6w0pHlbrQgeGUNJAey5BzmCqii2ylgFMjECVDzVvV8eOn+jsnwc/bkhiAzB6XHdPPf1WAltxyWSOYtUzojFCD002WqnN8rNGAIsa+jltsIjSDMJk1HlRurgc0QERx7WhmS4p0PHQE9ZLoYdiT5TVOxRl9kiKXxmnk54jSA7bKbbuldnYL+XB6M1gyznEcCaoEoGt+fIKNUI7mqr3KH4cKbdVaf+BhNdBQ3tf9rjI9XqWqfRM+JdDHJPdIjFDDfX+k5RLRl2DtAL1JWstRZ5XzXu/mA4igg5KOm8+aOQUQQT+1NEf+tDl0dMcOWJ5uHh8omZfKgKzyfUF4F4eerb+CU7iHmd5cim1yPa9aYwrOV931UA/C8+L3MpADo4gPb0afxwkHpG1uKL8/DVFnvt/OsM2TfUrGJ5CJBPvnSv9hF5TcgAObipPwRKlwuhLkxY3QjHq0D/ng8zERHpl6+wqrwXuUxj8fMlrpj+NEO43bjxyobD4eYrXw+pOSHlSQYtD1FhbCDc7gZQdY7QkRDeFLLTSDxnUC6p0s7RtKk2ZS62A4uqQ/b+JXYwHLDLywQIEm4YIJ8cLZ68O4b9WB0rBuTcuqdJNCXjQy/8+c5T/DS16/yiivS+MUAK5IQrX6sO+75Fc1eEFuwtCQPre5l+pKGyntqZET3cLBN41Dh3p+E/URPPaIKuP35mbL3wRF8a8jv5iCgWofCU9WH2tm+G1oy+07J5xTP+GeAQyRXt1QJ167XXHp/DO0O7AA449SKd+06incOZLDBtIHHn6LpD/sXdNiqh4IHzuathAeQJIqFeTZevJBQQKPVDZnzejuZjZ0Jta6e2ZGJTV0tOuSQtEtMWVevWmtq/TfmGSS4GLvUSy65fFohPnkLNPNS6Pd8mB6GhotxJCRepqQ1uGsofC+o6ZF9a9gCe++fR3dkQWsBFs5kIUyOp6/ljJpnVapM7jQ8zxoCGEyZJqwVWCpMyCdlDfshOqvIvSBdG396/zoMNS0W2k8MokLQywqfrT1WJMCiyxmGAE="
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"urgent\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Customer has had no water from any tap since about 7 a.m. Neighbours still have water, and the customer says the stopcock under the stairs seems stuck shut. Callback number is 555-0129. No email was given, so no customer record was checked.\",\"draft_reply\":\"Hello, thank you for calling Fixwell. We're sorry you have no water. We'll arrange a plumber to visit as soon as we can and will call you on 555-0129 to confirm a time. Please don't force the stopcock, as that can cause damage. If you see water leaking or pooling anywhere, turn off the power to any nearby electrics and call us back straight away.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 169,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 509,
+            "output_tokens_details": {
+              "thinking_tokens": 259
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

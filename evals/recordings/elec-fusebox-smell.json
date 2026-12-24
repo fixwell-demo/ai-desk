@@ -1,0 +1,96 @@
+{
+  "name": "elec-fusebox-smell",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "7198e1237400458a47e58c22fb2fdd238a41d29bed95bf5028412b9062526a30",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9STz2nrJVWuwwYUMd",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSzQgKEAgkGAI4AUIIdGhpbmtpbmcSDKwlABT+nz/1e+bSvRoMcK6l9webNNmtZiZ5IjCc6e5I2E6dpcwxz1FxdWxNk6T5Qp6IAqp7bLP9YTxp6Z66ODzuqJzgY5AIaa4YIX4q6gdpapElVP8DILcPpYjuV8M4kipcaUMOnfXFkW4+C6lcdFEj6bcNJoOQNzKhwcE+XnXmMi2g3dHBy1lT6FQUsomp/4gNRdOOx2Z1fqsTPzhXt7gWf8kWWklV8wsggqYSvMwD8UdYLB7rzuxQJKCLD4LOi9qMj6rYlmTXUnzd4S3RltS00dtz5ZmBV0XGmnwhvXE5d+71o4bU3+r4yUqYArW9Cm/OkBCn+1lQOBIOTlLpgy8g6qfywMd33mp4ESjqw+luRWQ1c8iOOZBtlfy/PCqhpXPlK/r6StbnTZHi9Q1XOqLhsbRJHiPhw1L/04ZdFPAJo2cKE95zb9tmJRv4jzwiGhu750ipukbuNrEPdmQ8mvFhLeRR6ex6dtiNYP7AGvjVGWTk1sfqTG1qD6iQ1jBgQ/QF7uQW/EJmoPhG5/DPju9uhetP32ORtBK+e89bHDspcgFB8stCv0G91vKVv3LqyMuniAa/wwsNJN+VwR2fqvyUR0BEp6hB1e5ah6QbN2PTa6GwgFr1PfDvpcOoOnCy/8TWIUp+tlvg6+3KJ3tVV6C1A4+iqkQ638Q75hOh4Kq8k96JB8JRKnJIjhi4Kvd2gc/0Gu7i+JMQ5TRPNGBASgdQmqgh8dV2Cb0CJM8COIZMW09GdZHHEF2SDJsDrJbY+jaBTk4RstShWxWT7mtRTCAfIQsLzEf0qJ02pwGsPRxSwN3GkisegUzBANKDRF+ZbbxnBcm7QIHWdeSBNli6b0Ic/gLtH2vJg0Vla3pxoNDlJjBEmPkI4N9a7DE6ryLSGAT8pZcMBrnyZf/WouEgUojcRLB/1g+9JM847G9EZwuG/sydWUD9GPN/5G7L080hMn8e6vZhKrdiyNIwH3CHDkN6Vmz952x+2vP8pXw4awV+lyCo5mKzM+8tiFIPGz15xrj55ySwLcupXPsQzJ7Pwff/dvDMv/HSMEEZw57+tkruCiUOEUhMUHqeb4l1GfLMouscd9MTG/4ae36UAt/FLbj1SBPAM/Hdlx+ItRqQftMPc6A7CCyXkwgLRmRBc4JioCm8fV3yxzb+02Dl3UYKdVLEoD+rf4gRbyOrqK/JoPrVEu7uMvMJ+h7gacatP9Tu3VtBjWbQgJ4HGDwWX5vwpcytfT+EO5af9hkP3YVbC6mGd4DLh3NDoffIKVlv1yq9q6YgXXGoY+nxzq6mKyKxV0xtyKs4gvyWjbUcnJeFAqH4sALFG4WBgfGO+MqAYv61DbiaXHEOmjwIrCz0288WygCmJ1meFw3gA9Z+tblxhunrx1k+WqY1GTCEpfhaMTGT3+G54871r9ngTuZ+VDMC2LBvdfvMDdEx5zQYAQ=="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_016WJbKbdiXpb6of3DcvGDr3",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 192,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 172,
+            "output_tokens_details": {
+              "thinking_tokens": 142
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "942f4eaa43a9b63a2f38c7b42f23c1ce26fa7510ff75de959442174989cef707",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9YZLsNUMPnYc7hEmH",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"electrical\",\"urgency\":\"emergency\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Existing customer Priya Kestrel (open job_005, consumer unit replacement scheduled 29 Dec 2026) reports a hot plastic smell from the fuse box cupboard since lunchtime, with the cover warm to touch and no one having touched it. Possible sparking or overheating; treat as an emergency.\",\"draft_reply\":\"Hello Priya, thank you for getting in touch. A hot plastic smell and a warm fuse box cover are a safety risk, so please do the following now: switch off the main switch for your electrics if you can do so safely, keep well away from the cupboard, do not touch the unit, and if you see smoke or flames or smell strong burning, leave the property and call 999 (or 112). A member of our team is being alerted to contact you urgently about this. We cannot confirm a visit time in this message, and your scheduled consumer unit replacement will be reviewed by our team.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 471,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 335,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

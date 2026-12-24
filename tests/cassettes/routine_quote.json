@@ -1,35 +1,95 @@
 {
   "name": "routine_quote",
-  "recorded": false,
-  "note": "Hand-written to the Messages API response shape; to be replaced by a recorded response.",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
   "interactions": [
     {
+      "request_sha256": "6d95ee4a814a2d34f1bb084a7fceac74969086708a7a1c38c9f80dc6ce8f217b",
       "response": {
         "status": 200,
         "body": {
-          "id": "msg_handwritten_001",
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML7uk19TNy7Ze72Kfw6",
           "type": "message",
           "role": "assistant",
-          "model": "claude-haiku-5-5",
           "content": [
             {
               "type": "thinking",
               "thinking": "",
-              "signature": "handwritten-signature-1"
+              "signature": "CAQS6gcKEAgkGAI4AUIIdGhpbmtpbmcSDLUv/KlPRDHoQVr3YxoMExfuRSmnaA4YfNNbIjAi97s5c87NCEi0toAkI0pcLMbLikKFPM7FmqjmPZi6VJbFVLB9Z30oint0QmSl8UwqhweIaXPVGzoScpKtGkQVDZ7JM8BQl5Jp4G9Jfw6vKkRWdUeYLMHw8DDCoUN/oDaEY8uLrrf57+aTDQdM2gtVtxLOrmxcO6BIuWKYc0DeE7tYfrfKngxDR4PZH9y98Ich7cHe9wqoDV8TWPqzOqQGxZUcAGjFgLb/CaCDnDq7IHXsLtO9BT0yNZ7+fHR0xYn69JSPzp5O8DFUnkinsLZWaHeebAReCNn7DD6PtuUx+Md4jYQMPrBTE7Rbcj+NUEjU2on1dOvV3phhEUYKoiTrPN9W/S4hcJ3M1T+S6CdCJSvRf+ZVDPKK6U5qSgIL/2wmYjGXvxlhi8Kg6M/yfNFymL5WSV1j3fN7YeZvSDxHDYX6Os/bd9mz5cGGcLuV6HM78LJUxnYsb45yMqoRVB9XMVooPZHFSiPO8l9dwtL1G9GIzmTGBxmNKXq2WuNh7SLp0Y7w/gjG2isTm707YSX/fSiN7vKDSckOCy+2/QVQkjwHp42LlgaR1c7TdqtDf9Vx5Zuj4s8YPnaAq3lp/VC1slC0z3yBME4sO4WZnFgiiTFe+EC7vu1bj4JL/4lJv5ajSA+p94Zmkn4rDrKZAXbirE0m+WmopzvGDiHsrfmmB6pc53sYVgmahX/ip8aEdVRqZtplrDT5t+U7OcjbUMwRO3cR+o+lZAEtFy0j6ixEul30odUHLsJzFB+PujH2OGr0Wb5jNbqENdQraiqowGHkyALtyzXnSY7cdISurS+AgxCQNlFbbb876rC1cvNndayWLMIr0NO+x6j0E74AOdooMUUt9NEnNd9Uu2VN+ja6t6OxfCWFo/5UH48XRjuVvhF3Vii1Wo8ea003OD+v0lQC8XSbOIDxgJ8hdFdJwxpueKUp8KvxK8o7+jbK5i1aOqXddNxuaCEmNw5iQ8P8t7GiH4ilDV3jC1Lj3sxIDrvvljeUFubtLDJCJ3EgiX9zKbLB9vsWRK+jjqruDhbW14dN+d8U/etKRIcaWRdfrrRVndlcRe+8UrP4p7xy5lbYIcYSqjN5dKpxnuMkdp8KXVhYXJjo+FGNw3SQmI9eNMFui623Hzju1W0ovwm0aWH5HIuhPLpaw3nLMLs2Q0EikfYKFx5epE25p27gMSjaDUVp2TMQHHilnyGIjjHH/kacS4VhR2Wjz5bfqa4MkLQPy//CY5OC0uHSW0mtle56lZ3hw+iLbqhXiGr1N68YAQ=="
             },
             {
-              "type": "text",
-              "text": "{\"category\": \"cleaning\", \"urgency\": \"routine\", \"needs_human\": false, \"suggested_action\": \"send_quote\", \"summary\": \"Quote request for a move-out clean of a two-bedroom flat.\", \"draft_reply\": \"Thank you for asking. We will prepare a cleaning quote for you.\"}"
+              "type": "tool_use",
+              "id": "toolu_01X5uKVNx71pPfS4QSN7JjXM",
+              "name": "get_service_info",
+              "input": {
+                "category": "cleaning"
+              },
+              "caller": {
+                "type": "direct"
+              }
             }
           ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 141,
+            "cache_creation_input_tokens": 2661,
+            "cache_read_input_tokens": 0,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 2661,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 167,
+            "output_tokens_details": {
+              "thinking_tokens": 114
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "bbeebcc11456d3db89b65cfcc57de7875657d2f53612365a8a106b647923f8bd",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML84YqWtjEx5pR1Ty2G",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"cleaning\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"send_quote\",\"summary\":\"Customer asks for a quote on a move-out clean for a two-bedroom flat next month. No email given, no fault reported.\",\"draft_reply\":\"Thank you for getting in touch about a move-out clean for your two-bedroom flat. There is no call-out fee. Our typical price range for cleaning is USD 110 to 380, and the final figure depends on the flat's condition and size. Our next available morning slot is Wednesday 30 December. To give you a more exact quote, could you tell us the exact move-out date, the flat's address and anything you would like us to focus on? Please also share your email address so we can keep your details on file.\"}"
+            }
+          ],
+          "container": null,
           "stop_reason": "end_turn",
           "stop_sequence": null,
+          "stop_details": null,
           "usage": {
-            "input_tokens": 1100,
-            "output_tokens": 210,
-            "cache_read_input_tokens": 0,
-            "cache_creation_input_tokens": 0
-          }
+            "input_tokens": 388,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 244,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
         }
       }
     }

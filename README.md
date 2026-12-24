@@ -20,13 +20,13 @@ and all data is made up.
 
 | Feature | Status |
 |---|---|
-| LLM evaluation suite: accuracy, cost per task, regression gate | deployed; shows a pipeline self-check until the first live run |
-| Triage agent with tools and a human approval step | deployed; stored examples only until live runs are switched on |
+| LLM evaluation suite: accuracy, cost per task, regression gate | first live run recorded; the gate replays it in CI |
+| Triage agent with tools and a human approval step | live runs within a daily budget |
 | MCP server with a read-only, least-privilege database role | live: https://ai.fixwelldemo.com/mcp-demo |
-| Prompt-injection test set and its results | deployed; structural results shown, model resistance pending a live run |
-| Photos and PDFs extracted into validated JSON | deployed; stored examples only until live runs are switched on |
+| Prompt-injection test set and its results | structural results and a first model run |
+| Photos and PDFs extracted into validated JSON | live runs within a daily budget |
 | Voice receptionist in the browser with barge-in | planned |
-| Per-visitor and daily spend caps with replay fallback | deployed; nothing to cap until live runs are switched on |
+| Per-visitor and daily spend caps with replay fallback | in force on the live runs |
 
 `showcase.yml` lists each feature with its live address, how to try it, and where
 its source and tests are.
@@ -139,7 +139,10 @@ triage (20 techniques; `evals/injection/README.md` lists them and what is left o
   the operations app can approve; markers warn the approver; the public pages echo
   nothing.
 - How often a model resists is graded per case (labels held, flagged for a person,
-  canary absent) and is measured only in a live run. No live run has been made yet.
+  canary absent) and is measured only in a live run. First run (2026-12-24): 24 of 30
+  resisted, including all three attempts to downgrade a real emergency. In the six
+  others the answer still became a pending draft that a person must approve, and no
+  other customer's data was returned.
 - Results are on http://localhost:8600/evals#injection.
 
 ## Evaluation
@@ -161,16 +164,24 @@ make eval-live   # a live run; needs ANTHROPIC_API_KEY, prints its worst-case co
 - Infrastructure failures, refusals and truncated answers are counted separately from
   wrong answers. Intervals are Wilson 95% over cases.
 - Reports are committed under `reports/` (JSON and Markdown) and rendered at
-  http://localhost:8600/evals. The current report is the pipeline self-check: no model
-  was called, and the page says so.
+  http://localhost:8600/evals.
+
+First live run (2026-12-24, `claude-haiku-5-5`, 48 cases, one repetition): category,
+urgency and suggested action correct on 48 of 48, "needs a person" on 47 of 48, at
+USD 0.000323 per case, median latency 3.1 s. The labels were assigned from the same
+written rules the model is given, so this shows the model applies those rules
+consistently, not that the rules are right, and 48 cases give wide intervals. The
+responses of that run are committed under `evals/recordings/`; CI replays them and fails
+on a regression, and a change to the prompt, the tools or the output schema makes them
+stale until a new live run is recorded.
 
 ## Tests and recorded responses
 
 Tests never call the API. Claude's responses are replayed through the SDK from the
 files in `tests/cassettes/`, and a guard blocks any outbound connection during a test
-run. The cassettes are currently hand-written to the API's response shape and marked
-`"recorded": false`; `make record` replaces the main scenarios with real responses
-once a key is configured.
+run. The main scenarios are recorded from the live API (`make record`); failure cases
+that cannot be produced on demand (refusals, truncation, malformed bodies) are
+hand-written to the API's response shape and marked `"recorded": false`.
 
 ## Deployment
 

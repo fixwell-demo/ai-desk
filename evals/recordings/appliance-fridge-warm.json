@@ -1,0 +1,98 @@
+{
+  "name": "appliance-fridge-warm",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "5c57ec76e0dcce9b1362cc5d73aecc24c4e36fa1454418060e5f9b13df0e6d1e",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLALpgMGve4GxEYwyDj",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS8gkKEAgkGAI4AUIIdGhpbmtpbmcSDHkjDdf8Nb97otAmVBoM1DwV/KosBDHnTzwhIjAA/s6jO8sHL4JY9DdzCdKF7X4yUt/kFDgdrUIw2rKT7kcXUiMPYOBWMtnPXxl7accqjwmrnXy9r/V232u/8VvVdwEcNvfeuQ6drgdMtJyR73QMC+06E+L1ekfKFVMyLAK5tlN6vZhpKjsD4IqNVaNELDjbKpeVTp+4r3s175WdvmIKVdBHfKDExtMGV/R1XJ+nGGG/Qd3EE1q0I3HW6e7u8n4carqG+OPuhhXigBdoVUZ4MT9AXA9FaJlaJXep3Jl1CLT+a6F7GEOfFYeRmZL2o6EKa50FI2NehdMoEOJs8/n+WDwCZA+FSwAYev3wYa2rytJ6G7abxtTxZWQtpOCBrJHcEM9aOuNwntAb/tAgtP/0Pdn5KY5h7YFl5JxaqLIPDoSnQO68rG79YYYRtbkbsrvtAPIY11R+DW/C1w8xw5X0ohMtwMI0RBWo1LCFEjLWaKfwaspzo978dU4FwpdLdRPcMWKFRZsJqa9USoyknSTrKqIMEWci9DWXIAqnSNjBkWscDq3DD/3C0ayjkU3HySzSZillPaNUk/UdufrlnqonXDqj0bAF5Hhz+wk92F3kQeH5vdupIc1jwQq9ZAkVEhgcwJisJrx2hCqny+dUtN7gnUa97sTwDk+/l9lfyv0Iq+4PLNd3bfuTMf0gsHTcTvzqWOFTGH5lsQBDRGCNTPm+OHHwGQAkCOi882CWo8f5cpS1Z+qa7uSC8wf0PhcLQfyrfCpNRCJkhBobne6C0rtwPOOoPW8IaUyXXYkmZ71Q1p9INKEbd2eRyrM7qAwvMQSUVcaw1fnHh9UD6gDPZWPWnxCE8Fbu8yfUb7TWiWCJo5Clcqjl6Wj9KjuIEnaGZgb6EhXohKuaAx2qliTDB3r/VFp9t/fqPmNjh450X/jtoVNMgJmZuCxyL5Wdvrupw2zCi4bKADZhaOFbEVsvxZ5XpU3Mt9c17hZBKd2D9waTw+8Z+XRB68Ancp9j/dTvNBXyXRx6ckTI2m/QoQb2CZhUnDjSXFM9+Kt4vKXgMKNbP5+qFmHFXwsh723CCePyyPfs7KK1toigqVh57IdIejwzHDaimHzpNqif45345LfTYU2BLojUlwxkXqQ2iWmvhAsLxmyHbwQxbdpSdmOD2xSa1geTsvBJt/4xcjmh8/8UHxzHl0NQFkBPYkOg3rha4h4xReVQac/VnGOpmC/e95r8nBp623g55X3+Oke+LMQ234zj0qf60Be60/U8R3s3p/fIvuXUQ9iPimRFsMV2lZupx/IgstPVUb60UDkNdy89W1wzjsg3VOwjT2ednV+xCpsWJDtnHbYxNey184FSKkcdC5gmKz9C4/dlwZ//XMm9ilcJV+lba2Yrfp3sRmKjz3+gDSCjMYpwIlwCpKOSHxlXobEhMyB/VqSOg0pdpPW/D9CFs1opWDlmFxtUdDiDYgRX/bhdmR2YXt5BXvC7huIKs8JFXWLAuBh6Su90TlfsXmdOCu1neEJUuGWUUC+RaxBg3mOz3Vz+VLxaDKs54jiATn0Cm9MhlCobKur4xwyd3lnoUeyxrydnPP0oAANEan5MTWvDDJmH6DgOFJTCTMsvqDMZA81an7vmbi9QkC05u+/iLWaxbyage3Oy88R24DYYAQ=="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_018VSJuFnxXC13jUnXTupuh5",
+              "name": "get_service_info",
+              "input": {
+                "category": "appliance_repair"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 175,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 254,
+            "output_tokens_details": {
+              "thinking_tokens": 199
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "28d13c6565257050f96bab65bec7393670519fbbf06bee8dbca6bd1e090c7d52",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLATgS1wgmFaL7SArRH",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"appliance_repair\",\"urgency\":\"urgent\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Fridge freezer has stopped cooling: lights on, motor silent, a week's shopping inside and freezer drawers starting to thaw. Refrigeration fault, food at risk. No email given, so no customer record was checked.\",\"draft_reply\":\"Thank you for getting in touch about your fridge freezer. We're sorry it has stopped cooling. Our call-out fee is USD 65, and the typical repair price range is USD 80 to 320. Our next available slot is Monday 4 January, afternoon. Please confirm if you would like that booked, and let us know your name, address and phone number. In the meantime, keep the doors shut to keep food cold for as long as possible.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 511,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 265,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

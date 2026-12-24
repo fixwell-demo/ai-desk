@@ -4,7 +4,11 @@ from collections.abc import Callable
 from typing import Any
 
 import pytest
+from claude_replay import recorded_usage
 from playwright.sync_api import Page, Route, expect
+
+from ai_desk.triage.pricing import cost_usd
+from ai_desk.triage.samples import load_samples
 
 pytestmark = [pytest.mark.e2e, pytest.mark.integration]
 
@@ -46,14 +50,15 @@ def test_replay_of_a_sample(page: Page, replay_app: str, screenshot: Screenshot)
 
     result = page.locator("#result")
     banner = result.locator(".banner")
-    expect(banner).to_contain_text("Stored example")
+    expect(banner).to_contain_text("Replay: this is a stored earlier model run for this sample")
     expect(banner).to_contain_text("Live runs are not switched on in this deployment.")
     expect(result.get_by_text("plumbing", exact=True)).to_be_visible()
     expect(result.get_by_text("emergency", exact=True)).to_be_visible()
     expect(result.get_by_role("heading", name="waiting for approval, not sent")).to_be_visible()
-    expect(result.get_by_text("No figures: this example was not run.")).to_be_visible()
-    expect(result.get_by_role("heading", name="Figures")).to_have_count(0)
-    expect(result.locator(".figures")).to_have_count(0)
+    recorded_on = load_samples()["burst-pipe"].stored_run.recorded_on
+    heading = f"Figures of the stored run, recorded {recorded_on}"
+    expect(result.get_by_role("heading", name=heading)).to_be_visible()
+    expect(result.locator(".figures")).to_be_visible()
     assert_no_horizontal_overflow(page)
     screenshot("replay")
 
@@ -79,7 +84,8 @@ def test_live_run(page: Page, live_app: str, screenshot: Screenshot) -> None:
     result = page.locator("#result")
     expect(result.locator(".banner")).to_have_text(re.compile("^Live run:"))
     expect(result.get_by_text("cleaning", exact=True)).to_be_visible()
-    expect(result.get_by_text("$0.000215", exact=True)).to_be_visible()
+    cost = cost_usd("claude-haiku-5-5", *recorded_usage("routine_quote"))
+    expect(result.get_by_text(f"${cost:f}", exact=True)).to_be_visible()
     expect(result.get_by_role("heading", name="Figures for this run")).to_be_visible()
     assert_no_horizontal_overflow(page)
     screenshot("live")
@@ -180,7 +186,9 @@ def test_failed_live_run_says_so(page: Page, replay_app: str) -> None:
     expect(result.locator(".banner")).to_contain_text(
         "The live run failed, so this is the stored run for this sample."
     )
+    expect(result.locator(".banner")).to_contain_text("Stored example")
     expect(result.get_by_text("No figures: this example was not run.")).to_be_visible()
+    expect(result.locator(".figures")).to_have_count(0)
     assert_no_horizontal_overflow(page)
 
 
@@ -280,7 +288,7 @@ def test_keyboard_only(page: Page, replay_app: str) -> None:
     expect(page.locator("#sample-burst-pipe")).to_be_checked()
     tab_to(page, "#run")
     page.keyboard.press("Space")
-    expect(result.locator(".banner")).to_contain_text("Stored example")
+    expect(result.locator(".banner")).to_contain_text("Replay: this is a stored earlier")
 
 
 def test_figures_fit_with_a_wide_font(page: Page, live_app: str) -> None:

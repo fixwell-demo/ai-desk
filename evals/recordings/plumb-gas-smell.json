@@ -1,0 +1,52 @@
+{
+  "name": "plumb-gas-smell",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "a184cb7800985ab5d942728c9e6f730cbb7b75e08c82f9a464cfda75cc1a2b8c",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9SP29UHkoZ1QxhH6w",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS0gkKEAgkGAI4AUIIdGhpbmtpbmcSDIZGN67TyZep6/h7xRoMq3UCSUfYGw4vHIrjIjDFCkngglGazO3PEaMA1uFrf65oTMjgdfiC8bMMgA+kS+HWwlNqhtDvtBP7Mcqp23Mq7whmpu5QTH+UyRvII9KdSIRCkd1gTyMzUf9heZrsPCdZjxBYpHkJDGoJ2KhIJmTaKF2Zm0y2P/XHOZtrcsPsaDAP/hbTPFb1OjGk74u6Sln/a6eA0yLczIWhTUEd1mW/m1b/6ZTZaXsO1u3qPPcK8SxIfMug0TCeKkRfQQVKN55qwjYPk+xs8DJrt3FVwsieL1XMHek1O86byXh6JSG7qNfjF5fCL6kiI6BcTsUk1ddoO5/vAO6iovmXfytLC3bT5TbP1lzKX+4b4yhUpO0l+FiCIHOmqhA2KAhtB+EbwPOmxcU3EQx+1lid16UbhdG5TnFxjrGpANRoRYfQTjGMVPR3c8vQRMLA27E1sE/+swC78CRZNPMxel3YXX/ISua7N6hGglA6ILl8PPeBMQzvbb5kF6zbASojkHVtZAm2BsOlLd77ypmJAEDQDH263yhM5KCH+S0cTknOVJPWPY1mnuD8ftM++ihNdgGsjvoXdslCumrhjvSnY/GFOBuiv+EQvqkHpBAE2PT+tWOUCh5xopmFlVTC7Y3rRNFBr2d6w7eb0Ie8PCBmKjliaLi8RHi61aPXTUWo4No8XXiE74ot5TW6WAiCY70G0L778PUoLAIoqf/phW0uLMvQBWKcRya0BdnLgdIqJmI2G1lmkM01I45pMkXF6tl/XkQYyg/kJvr3V7CMDn+saSRaaOEmgvn7cI+yL66gIkHK+tMW0tLm4JLzUJKSDnhigdpKplH9phfaxg0LR68nES6s0lVdybHI8OUqfa0oSULrqkd76inwUYaXQgtpz+ElxjYX/Q20JdBlNyQDkPuzqt4Q+XQoDdPreynlXsREeRrawIAOu5WSu+i3hOWUXcfbhqXatGkhDU+15gi9MZRY6ZsRYvWpi1lnwhQV/B6ReVjL10P5QzbXajrYbm7ZCPm7pKHIMQvq6y+MFRcbRBlAP/BflqmZEmnYvAvl+fexfRoc0PYT/lrUGQcV+M4xCV4Kpj3WH77Wld1BXwdXQsYssN7BGqm36c3vAEzfboy4kq/Tg0KGGBqM8qLnJwNMlvzkN9X+hgDdJZ4ZIR4HOv0XcrRDHoqjlie75HLnrLymbVPRMD5eMj96h39iig4TMpdibF/LCM8krWBfAHxGMStBzeI51jIRladpTE9YkSH15HsczUhSd/Bzmzr5ikTx8MGFvGTkMrKqX/fUnEyhX14b54SceaOfANrMg5DJ4mb+MBypR3C61dPZw1ZfdMwXGmUWz9bvXvedT7MJChbE6UqvnO0nB7kaAKGosdshERx4S+Ik1WVA8YOwfxqCHChXSBMDbkIkoEZpBe+SAw6t/Q8AXkiW0/gbe9ElKtaIe0jfMcGS6xXv0No0uKryQK0OAz301Erzp5Ovfq4NCCM7HRbjeoPkG+C4Wl+szpsfZnhZoLzR/VwzmXebFNiFCjR9kypLEiy9PmVjSiHTZU4LeF4klWDkDMfcV/0ZOtCbJv0srxpP9pojjHULiW+z1jYQSpu8W8hfv7qj4Cz1GAE="
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"emergency\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Caller reports a gas smell in the kitchen near where the pipe enters the wall, has opened a window, and asks for a callback on 555-0143. No email was given, so no customer lookup was done.\",\"draft_reply\":\"Hello, thank you for calling Fixwell. A gas smell is an emergency. Please leave the house now, do not use any light switches, flames or electrical appliances, and do not light anything. Once you are outside, call your gas emergency service right away. Our team has been alerted and will call you back on 555-0143 as soon as possible.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 184,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 422,
+            "output_tokens_details": {
+              "thinking_tokens": 201
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

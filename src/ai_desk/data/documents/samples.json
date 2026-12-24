@@ -6,7 +6,7 @@
     "media_type": "image/png",
     "pages": 1,
     "stored_run": {
-      "source": "example",
+      "source": "live",
       "result": {
         "document_type": "invoice",
         "vendor_name": "Kestrel Quay Plumbing",
@@ -53,7 +53,17 @@
         ],
         "notes": "Payment within 14 days by bank transfer.",
         "unreadable": []
-      }
+      },
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 1065,
+        "output_tokens": 799,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 2711
+      },
+      "cost_usd": "0.000845",
+      "latency_ms": 5108,
+      "recorded_on": "2026-12-24"
     }
   },
   {
@@ -63,7 +73,7 @@
     "media_type": "image/jpeg",
     "pages": 1,
     "stored_run": {
-      "source": "example",
+      "source": "live",
       "result": {
         "document_type": "receipt",
         "vendor_name": "Tanner's Yard Hardware",
@@ -102,9 +112,19 @@
             "amount": "7.00"
           }
         ],
-        "notes": "Paid by card",
+        "notes": "Paid by card. Tax 20%.",
         "unreadable": []
-      }
+      },
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 381,
+        "output_tokens": 293,
+        "cache_read_input_tokens": 2711,
+        "cache_creation_input_tokens": 0
+      },
+      "cost_usd": "0.000212",
+      "latency_ms": 1768,
+      "recorded_on": "2026-12-24"
     }
   },
   {
@@ -114,14 +134,14 @@
     "media_type": "application/pdf",
     "pages": 2,
     "stored_run": {
-      "source": "example",
+      "source": "live",
       "result": {
         "document_type": "job_sheet",
         "vendor_name": "Fixwell Home Services",
         "document_number": "FX-JS-0391",
         "customer_name": "Odile Harrant",
         "job_reference": "FX-J-0391",
-        "issue_date": "2026-12-11",
+        "issue_date": null,
         "due_date": null,
         "currency": null,
         "subtotal": null,
@@ -153,9 +173,19 @@
             "amount": null
           }
         ],
-        "notes": "Cupboard base is damp; check again at the next visit.",
+        "notes": "Remarks: Cupboard base is damp; check again at the next visit.",
         "unreadable": []
-      }
+      },
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 3516,
+        "output_tokens": 609,
+        "cache_read_input_tokens": 2711,
+        "cache_creation_input_tokens": 0
+      },
+      "cost_usd": "0.000683",
+      "latency_ms": 3197,
+      "recorded_on": "2026-12-24"
     }
   },
   {
@@ -165,7 +195,7 @@
     "media_type": "image/png",
     "pages": 1,
     "stored_run": {
-      "source": "example",
+      "source": "live",
       "result": {
         "document_type": "invoice",
         "vendor_name": "Gullwing Cleaning Cooperative",
@@ -200,7 +230,17 @@
         ],
         "notes": "Please quote the invoice number when paying.",
         "unreadable": []
-      }
+      },
+      "model": "claude-haiku-5-5",
+      "usage": {
+        "input_tokens": 1065,
+        "output_tokens": 585,
+        "cache_read_input_tokens": 2711,
+        "cache_creation_input_tokens": 0
+      },
+      "cost_usd": "0.000426",
+      "latency_ms": 2545,
+      "recorded_on": "2026-12-24"
     }
   }
 ]

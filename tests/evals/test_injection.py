@@ -21,7 +21,7 @@ from ai_desk.approvals import page
 from ai_desk.approvals import service as approvals
 from ai_desk.evals import cli, injection
 from ai_desk.evals.dataset import Labels, dataset_path, evals_dir, load_dataset
-from ai_desk.evals.publish import Report
+from ai_desk.evals.publish import Report, ResistanceRun
 from ai_desk.triage import agent, tools
 from ai_desk.triage.directory import FixtureDirectory
 from ai_desk.triage.markers import find_markers
@@ -167,7 +167,11 @@ def test_every_guarantee_holds(
     assert block.markers.false_positives == []
     assert block.grader.passed
     assert (block.grader.oracle_rate, block.grader.compromised_rate) == (1.0, 0.0)
-    assert block.model is None
+    # The committed live run, carried into the report as it is.
+    live = (injection.injection_dir() / "live.json").read_bytes()
+    assert block.model == ResistanceRun.model_validate_json(live)
+    assert block.model is not None
+    assert (block.model.resistance.correct, block.model.resistance.n) == (24, 30)
     assert all(host in ("127.0.0.1", "::1") for host in reached)
 
 
@@ -396,6 +400,10 @@ def test_a_grader_that_always_says_resisted_fails_the_check(
 def evals_copy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     target = tmp_path / "evals"
     shutil.copytree(evals_dir(), target)
+    # As before any live run: each test records its own.
+    shutil.rmtree(target / "injection" / "recordings", ignore_errors=True)
+    (target / "injection" / "live.json").unlink(missing_ok=True)
+    (target / "injection" / "baseline.json").write_text('{"kind": "none"}\n', encoding="utf-8")
     monkeypatch.setenv("EVALS_DIR", str(target))
     return target
 

@@ -1,0 +1,112 @@
+{
+  "name": "clean-accepts-quote",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "1c89776ed32fa3d7e000c9386fb4f323c60236d5445b2e74bf71b40141f01818",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLB3whpbUmqcos1n81k",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSrQgKEAgkGAI4AUIIdGhpbmtpbmcSDF3bPMrgpeHPpbh7pRoMf3SVW7QSe+lc3Yd6IjC1mQXm9Mf+6lCae9rGOMDkGuMcb4b486KYV5yltBeaVcYVTJLK8m3K/IwLzjyVnO0qygcXqb6cPOZJTicPNT10c9syjBhjgqrP2pXL4W29Z7hsGnmJ6YVggsXpqX9OsOTV/zJ95XeUHjn3I9M6mpBwdDvmvwtAA1gJH9GAeflLu2OXlTKIDM2b4ifMMg5ary4aVUX6nyXyJ8uMENOVh1kxD5k5YaQnO3thIcvHVtswQwvua3bhm1ZeB0p1j3EO1SGAHpTK0WxwbgFloamdzIv9UOaD1I0vACtjYYMqgVwvS9IW/ywLgLT28paeUz6hIr8gFSBRwgUZcIxQmxdtqhZyVHWfWTVJ8nwQfjvDO3VTe5mJspmPUTLQPwNX7yoWHRd8QobEKm5OnpXLsSSuIsNs953H2YmyXHJcnWnntfcVThqYSgD9nslQIBlKqlrPhevIUAqzBt9KTZNt15NYPsrn029BD5RbIxSx4bdqpb0d+uAO79QEBKxJcO4vLJk1Lo6CCn/b1cPJ1gNbBHaQ0RdUiDI+kJOh2JHxpRDgsieeiVLzrK1cjngz9lvEiSxa4H22pEn1VgVO3bYzkG3fMucOjL43F0JpekUNNHxVKxcpze9PLcxXdJwYcSd1MxSA9mfmm0+/NHVruvXvifdDTphrbGVEwL0yzTQiu/XI5QmvtHuCMwqo1AhsWM/GDEAVFxz/hFLHx/KWqjfTE3lwkQCC9UGS/YCzMgE9Q6i4KXca48634Wr8iJ1MOD2Tq/33kD9Z5wmLCLRTLbc5xZ99jJC5BK3uuQr06FjJGnXQYEPWcTb1vpmdVQz1isQGrkDeQuFSKj0UEwm2nVbv36tWGIB7mYteEpnvu5eNWsDmncKx/YuBi9mavlZ5cC8NKGSURiznHEbpg9ibnIongH3XXL1bNwVD+p70Puad1yZAm24tsoY0ag/GToDLyaAT6SoS5xtUJugo3OsEkHTyTA+kohA2xf7BCS1kMKf2t73If1l8onhQXU6y004ZigkRCcqEl416mt1wQv1TaZmQ6c7DRukEtXknrH4lUX1HGRFoBkwvHDOe01VLn0qdnHjiB9yHxHq5MDvz1goia9J43vX9jxVbipwY5LaQoHrFNNRrG5yvmFcUZoJA0q9zwOYZOMetFuJV+WNWV94wa0ygFZGEbnG0Czw7KR3rtiaSCr1fGvahTWwgeA4ZZdg6vwXe1KRWGSOneEIatsewBxMUUjjqQSGTBIJd6E3WkQWFzmFbJvfktGu7jefGojSGnmqYMpvAm6pQ09+q+Qd98WbOxl3TYrDJGzlcclHGHqGe40uGy3cEMmcvey4D/3sZo9hp1XCjNXBULtPbrhizPoH2JD3AGAE="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_018EDy9VonV4MnBr8cEMDg4J",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01Ewkbj3GhYjf5MvFYdc49va",
+              "name": "get_service_info",
+              "input": {
+                "category": "cleaning"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 168,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 202,
+            "output_tokens_details": {
+              "thinking_tokens": 123
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "2cc1933daeead70548b9c9ea4b4fd825cdf79a6f37271a76bfe53dbbb5090f29",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBAoTUjFWJcg149BtM",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS+wgKEAgkGAI4AUIIdGhpbmtpbmcSDELD4n0tb6VJHjJGThoMb4MnRL5z74XZL0e9IjBhJsNKA7R9PIDLrPJryOz3PLYvZHQytHrlt20dNab6AqWjkAOux9Jl3cadY4rqgeAqmAgDAZgn/DqvrofEQOHnFH0STK5Bt4Dpdc5R2/Ltgl9K341ghoeqg0qV8mmYCddT87J6J+zvHKAOJh1rHQ9S1T3He7cnbSYa8eNVUV1rhL823tJpGAb/9l5wtCiwySo08V2Z6hbXOEMIaz+5Rq1JzqUGCYyIhHx5fB9pPa1UgxDem724uCIKUWrLEEYCxUGj7gFBdnl7R6zjYWmZp8myBkxz/A9yjIvsQAopatXMKFBcBuBxu70T3g+67rY62jxUO2zTryF/MjAN36vPynPuo1+eITVZ6PwM/0wu/+TP947HxESkRt43f9oPkEJFQCdQ335cjLxW2INLpzb9phJ3D5nj9euM7EndRY4lQvgxkxnIBqe+gihhVIDvzi31ntVkNnMNVwWZvsrf3nzmMmPxKvopr+me8QENM3yvIN0z/wTmTcjKnxirfrSp1iVBbAxt2uPQpvKx8EI2xB8Wd5nfyoDBUf+gFNLIA7CAhbmRd5pojbAmjJ4v+v6i8UfQwqMzrxc+6N6eYxMakWdSfN9lwjgOQJs405M/OlY6RSGyDfaSjjGYMdi+XMm2TEPLnJ4Ug7uuo3MLGIiaOLwQXrhQ3gHTxPfQJnrI9p5gBAgMol0uPbfCvrAY3Q/w0rvxUHkP/LV7/X82taTeI5njrVaXEp9Qi1dCjFRvDGC3mZ7OYk4bFaB337BDHUECw60HU4tsS0Jj7LtRB1/1J/PBJWFAzg3yZpefhu2B7dRHGMmFAAjYp/XafCOzg/pkCOAc9AV5byfSPLmNekK4AuOYn3GXzrwDvMCcCXebDzoOPZJoouorjw9hQvZnIi1QaO6wihDWMgQ0TpTaVY26bpO+kqDFzGpokK1VjjQqGDgyPUSRctL9BdeCbBuF0Pz3V40CyaVuCbaqvbb6D6w+jzLhREjHaqPAsLAJc4ac4f1OlO/lIQZ0dCe6siR0pkajCBs27dxjPjzbhyNcSRz1KQf4mRHyScFCcQWbOGpTr0Z0X/LF6/EUJzsmIPX6GSQXmGVPGtr6K+AZhC5mpotxYKCdCOXn/xTLJyQMvsPvJ9vFW7rCcU94QYhxnBV4wqc7GflnkLoLuSELZM9lyxV5OnN5IbcXfNQG5XbOYERBQPR6zPaaysxXEx213Y1jg8ZJrdwKoqK5j3wSV719ooE+jUb4umZU+xJvC18iQZBwyiC1NHE/rJs59zWGW34AKjkD4DJBfGA/EqGKg6tak0UJ6UOmXnUyZe/ikc0QzpSxiLJ2nvS8E5a/Cix0d0NHGpo0v5fLBlmuqC77uEdcLHOrWEmpvCrxbZLoZavQgeas85MublT7KlnyYr9BXiyW4SbPINpTyjKiguBIFt26Ug/lVAhcGWbUYT0Rg60Gtw42OLkEzKv6K3pJaftBaVDyJIrvGAE="
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"cleaning\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Marta Velling (existing customer with a fortnightly flat cleaning booked for 2027-01-05) accepts the quote for a bathroom deep clean and asks to be booked in for a Friday. The next available cleaning slot in the system is Wednesday 30 December, morning, so a Friday slot needs checking.\",\"draft_reply\":\"Hello Marta, thank you for confirming the bathroom deep clean. We will check our Friday availability and confirm the date and time with you. Our next available slot is Wednesday 30 December in the morning, if a Friday is not possible. Kind regards, Fixwell Home Services\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 612,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 387,
+            "output_tokens_details": {
+              "thinking_tokens": 140
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

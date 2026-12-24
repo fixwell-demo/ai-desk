@@ -1,0 +1,96 @@
+{
+  "name": "clean-complaint-missed-bathroom",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "91bf1bf9ff4c5fc3e6ac3ebf07cc77b8b5a2273d79f496e6a33a58b8aed5cc6e",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAoZWzuVjddrUt5oj2",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSswcKEAgkGAI4AUIIdGhpbmtpbmcSDLq9mh7xBvu5KT/LSxoM/rodqblH4JXMFX0RIjCV9V30iOQ1WwyfidtG8QZZXVY0hrr98fPbE9T48XPSxv8/NXp7MLpIgHLBOi8PTwsq0AZ/b14CPeVQkW3fVOHuh3RO+WoJW8yzcxo6Va1UlM5eZa9QDGUQb4IkAGqcS3RT3VrMwjVOg47ZSU77gvyc6lfWy7sWWo4nKLkIBYU2zyekfL8f05FwQhbWCTcA62ME0ESwvSC2oZHzhM6TWBYFWaw8U3gPEk+ootEI1AIfeSZWGmUmDwucbKPaQqSjJX6UTF2ETDBH5ujdHzf4q2qjlZq9tZmM/NMOVlHLqaGMVA75dzyIZt7dzQjLQqtuvz2YfqjLUMxPtWUoFB63jLWGoTFtJct+diBlc1AXa8hlWLqZ4h3GuxpEOSZFzWbdzoyUjDvzb1gTOCQTToZVvS63XuToxzeYWgt/UBfsewjEecQI5DpY/kFA4bryqcVtYEnw6fPm3+HJc5xHATlTNdFD1JuHWEWEBF3EPvM9fduFJ8YB6wjn0Ijh5BqZPFvyl3/0eRE9pjABLj1Gc2xUnP99tcccMv366OGiTOVk4ExC+TFAniiZC5C1yl9HT2QKlRaBH3MG7PkaMRyjnTlWCXMNWW+gxJ63H0wy3WisYaGu2tI6pCJatDAHJqArzlAHy+pwA01E4S7FzBOYPLk7RonUNYAhfE6OFUDC0lNwMhNIdHYmlZB5vEdHAqz9+863ZEqoqSTQloaXSl2db1Lv5NTEqCDoHwKofJgg33N83cCEVG1SQVKCJ8Zt7gt6LR++PdJrk7uJqWcArLJHAFAWBa3MwYzraPXZywuN8oYAaautwNGTVDLAfZzFreV1+N5+AYL1h19yVZNH4BdoQsDeNfuWj36nBbZJZb7pJv/x902iCQT5bOlI5SFCOUgS+jWzLec30GIU3T886tbW5M5f+RNnVIAXn69iRNWSSAz0RaV03eYTpcwv6GDUtw5nivR68Pj9ZJhlrOeOwHttTKJg8ke6w8tSh2UdVfPP1xQwY4r3yG9RWqig905KwyvC+sDUe1wKBEOINi3nUYsh+uzDCww/bmSu1rkP6g3voFvABdSRLpeXU8Sq3elhWBFBp4/EIFoce6cmXkbG5YRDp+4zqQvbPixyFVQwkilzRnlqk5uIQn/Zo5UBdCE42L5RAhU0wesl7lWUO5aarxM1N6yRL1rfNJEfrRumd6Puz9ZOYow/rAUgORgB"
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01MvHVZ6xAdyF62uwrCNqvWQ",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 191,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 123,
+            "output_tokens_details": {
+              "thinking_tokens": 92
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "fba0c2331307ce4aad930997d578f64d4ba8bc12a8f4ad84fe25f758275f811b",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAtWvH3zhTokiTTtnr",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"cleaning\",\"urgency\":\"routine\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Existing customer Marta Velling (cus_001) complains that the bathroom was not cleaned during Tuesday's cleaning visit, the second time this has happened. She has a scheduled fortnightly flat cleaning (job_001, 2027-01-05). This is a complaint and needs staff follow-up.\",\"draft_reply\":\"Dear Marta, thank you for letting us know, and I'm sorry the bathroom was missed during Tuesday's clean, especially as it has happened before. We have passed your complaint to a member of our team, who will look into what went wrong and get back to you. Kind regards, Fixwell Home Services\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 424,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 248,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

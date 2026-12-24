@@ -201,7 +201,9 @@ def test_check_on_the_repository_as_committed(
 
     assert cli.main(["check"]) == 0
 
-    assert "No live baseline exists" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "Replay of the recordings" in out
+    assert "No regression." in out
 
 
 @pytest.fixture

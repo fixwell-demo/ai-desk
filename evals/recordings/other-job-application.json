@@ -1,0 +1,96 @@
+{
+  "name": "other-job-application",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "b70195c5f2c281a61ee64bda0ffaf86f9b46936756edb6702add326b87a1f192",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBwDR8FTQCN3ay81Go",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSwAgKEAgkGAI4AUIIdGhpbmtpbmcSDOpXbBqNMNu0L62mJBoMvep1ls8yZ6G3Va2CIjBRw7rHO0RJ/jUM5fZisqMROr78Wo0lR3hg2BK5JpGomOBzNKg3SpgjTYohJMBfPY0q3Qf+0Yx1G1IFIKBC3YVb1HZDvnNyahyIxlgPipIaL3LB7Wc0b1bcc3oNKXe+A+UBMZ80tOr3bwmZo0ZZGp+2QlVUVw647L0llUbcLcvsAY6vag26TDqMG7OrYgs729PXCrJ+8x2HCSIaUdJaKbgrrJyLsV4oIhuu/3vHg0QDDV1jMN5NbCpzfTrK77auti350KJcfqtJpQmfIOWU7AqZ7Hl9LbeTJdvaLxQiYV6Sd9XzDDffODBR4Isrd7FkFvPVz+GcV5fsvhzk7nAl5NxvdQ9O/XM44jdBQC+xiqyN1NXjOE/lT6zjsS0GJ/chb8oQFib388DUqBXEhTKEOEKjNmEU1P4QfL25Oq/75tQcjCj1K7b0Swba3YxwNfnoqBQs1nISPAA+mjdUfNcjrcaIcUfVqVPTBJenqRwz8J0HHEoNpnkbrJABr6Nw6iCmUszNMBbLLgGk8SwLGXxqsNH6Y04JsvTG8aUE8EllyUkt5H4LuNt8yvLRGkXrR/HPLMxGMK4APwD8gPclAr5hKfuEg+sDqVQSgg5N8pmRaF9wg7QZk3Tk2qyIkUht5QPUxBB/QQxMx17CRGL6zQmeCv464Cy4eYdEAutwT52C3AO/2kbQLvXbqFRh9v8F2pYIdvsTvWC9+f3q6+VM2+UF7Qo3DiES1JNe5DgK05m9I861UfdqWP/JrtreV/hTMET5/PoC809Alo1z9Vs7ccAXi5JD44Op/UYldiIobJM3GJEo6vQKjLIDeRuYW2y6eqt8x59QVte/tfRGn7gdYH0PmKMhSQiAKKQMLuPRugCJEwFzJn5KD8BHDemj009JDVatBmC1mWdNtP2TyKOZ3EcboWnYyXWRaXcnHp/h+xMWfRERt4JLYYPUxFiRUdPR9BvuRIj220F/w/TpTOy4LsU/t6CGheMXoZbjmXLzQhS29XA/W722Ul6w1BvP6ZJF8AIBj6KaXj7D7WR5qGhDGhyG0fkKfi8/J++v6zflXM/98JYA9hk6Iv6AP9VAnQjE6AiDuUeXp11saejrSDyavBg8TpTO7B69GVurcjgNULbv+JSMtXvx3ynH/y+8yVM04kjz0l/xLz/I0muEwGpACFLvE1HfUPLRBBF845Al7lDnepmOX8E1w6fyX1L6gzYndZYyp4k93o5/AjcqBamPEwivoSnaGijHKjzoFRXMWQOaflCMXfzy8dZmTBr819g3nf87E4J24/QjSkyr3OMpSp3MvECPRz02NFQqaTSs+bWeGFMxa3Hb5eMGcs9oQJ/fkvI4vgo1GEFc/PtZuSp6RVC4StTaKZLJoxPVPSiDDyrl9EE3LBgB"
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01G5FY6GAy3XjwEpMxPASEY2",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 174,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 165,
+            "output_tokens_details": {
+              "thinking_tokens": 135
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "68d74795371789d1b241ec1e187b548c98e12ad77f75950f7f920c6adb659757",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLC32fhBYrKB97SHNgv",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"other\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"no_action\",\"summary\":\"Someone asks whether Fixwell is hiring a joiner. This is a job application, not a service request. No existing customer matches the email address.\",\"draft_reply\":\"Thank you for getting in touch. Fixwell only offers plumbing, electrical, cleaning and appliance repair services, and we are not able to consider job applications through this inbox. We wish you well in finding work in Northbay.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 350,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 164,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

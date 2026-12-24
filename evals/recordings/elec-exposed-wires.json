@@ -1,0 +1,52 @@
+{
+  "name": "elec-exposed-wires",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "ddf3eee5ab09db8d35373cd1025987f8a107a8bc52d4833e6615a04f29eb22e3",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9STETgtKUJofQVZ9P",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS0ggKEAgkGAI4AUIIdGhpbmtpbmcSDKk1fJJc0Dc7JJVALhoMW3IAc8jFGoK1GqkWIjDIo18bPcgHnxb+IQ4RB4GkgNwtW3hcNbkMWMW0cjEPvnPNEmlX5vPkCyQZvrB3cnMq7weHk/F+iq3Wl5sJXwLM2aCF3q6/IrL+Qg2x6MY7gEk2URkwyZVsW6cXAqSsgj0LxG7Wfc8WYImQHH9RtqjRXTP+F322ERJWrQ696hAkeThKAKlP8EC+fvCxTJQgPlE5LkfMWYgGcVmdIHvVvZuPjPBXno5XtIX3qKwfRA2Z/QY+lirydFFq0XLOPUfFDsJ49JGZeuFeM4avrhx64ROTbRCqzP/0QZfyMUOVAeFGeiToo1EzO4sxBo33k4HhoQdQsRrM9crzVqo+chaYZONkPr744oqGuigBKuH1ijI6MC7jc5eBtYGM613yRA1IoxPYyYrVH7VZ8iCgfrQ7fPmTejPf944dHJ+OHD1bUOfU1DgLAdaixbmejCz8OviTxeSEOdjiZZaD1lAVdWu2XT5l1o6nCAJSq53iepnefKDKdk7BfNCFx0jR2fONG081zpfkyHGdvX7rk4FoL2cN5JLvRmuA0X3GUyLmUdupbvI5lHGnbqI9I3LscC+4z9D0I50UDNsxdw0hKgrJIBJ0yEZ/Y7s7ObxKjMR8Js61N0xXsioZoblieaTiCnMgnA3ZHzFYAQq7aIey1D8u9+HjgPVxmI+Fh4vpj9feHBNs83uiX3vcb66yvO3p7z9Zl5Y+eQZQqSvwJedAvcWsjoVBP3WK4Ary8lZL5p7mb6nqmGgDI+2+hQS5iTq1E8RCexXfk7XnCnvDXuMt+4SS8pMRHjj9FFIzUDlz25l7km8nKESwebb6PUnbW9qfJpjFNlcS4MC1YrCs/A1bxr4wnrH3hUmqBAZAiAPBEjwIKtF00SQCa09kjMPfJZyTpM5wEEQW3iJGCBnjNVygVcs4VBsDhAEn2tmHJ2MfvnQcM0cMAJCyG4qulFh5fkJpRswOb3Wi6Xz7q0cYbKHWl2zlfrVFStDQtmEjx+HDMRzisEhvA5H3z3xLFYKLBIfSkA2FEmpRiBCKo5Brggl+QAARvs1XSmEQmMVzHshS8JZfjiShsB86Z6yaYI6aKsT3/JVf13h1OoHqF5Rm5IwBDZHM06KP7Mveuh2ZBgHVpn5UUYPa6jph2h9u9TH+n42Qqwvs/YKRviH2oWXbiQseOxceeV3IsRHYlmVAt07K9ZXl8gok+YVBm7F2rCNiy5jlTlJ64oGOdCvOp2nX2VQqtEKa7Y9sR6MfoBZ31YLZ6DdlSTHYWofsogGVSDDgwQUE6+ZQwhfptA2Xub6bjS5oQV66Et11zMgjAvDj+HcUURDjlIUkq6ItoQwTghkympPvkrS8c52Ndwjar3FBJRcALEn4B2ZTX6XAnXMt3W/IzoPgELTnwLSVldtD3beOgOc5HKEbPO+BTeu3YBgB"
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"electrical\",\"urgency\":\"emergency\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"A socket was pulled out of the wall by a toddler, leaving bare wires hanging at floor level. The customer thinks it is still live, since another lamp on the same circuit is on. This is a live electrical danger to a child and needs immediate staff attention.\",\"draft_reply\":\"Thank you for contacting Fixwell. This is an electrical safety risk, so please act now: keep your toddler and anyone else away from the exposed wires, and do not touch them or try to reconnect the socket. If you can do so safely, switch off the circuit at your fuse box or consumer unit, or switch off the main supply. If you cannot, leave the area and keep others away. A member of our team is being alerted to contact you urgently about an emergency visit. If anyone has had an electric shock or is hurt, call 999 or 112 immediately.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 171,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 461,
+            "output_tokens_details": {
+              "thinking_tokens": 154
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

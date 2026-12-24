@@ -36,7 +36,7 @@ class Intake:
         self.engine = engine
         self.transports: list[ReplayTransport] = []
 
-    def client(self, cassette: str | None = "routine_quote", **options: Any) -> TestClient:
+    def client(self, cassette: str | None = "routine_no_tools", **options: Any) -> TestClient:
         claude = None
         if cassette is not None:
             transport = ReplayTransport(cassette)
@@ -160,7 +160,7 @@ class Gated(httpx2.AsyncBaseTransport):
 
 
 def test_concurrent_deliveries_run_the_model_once(intake: Intake) -> None:
-    inner = ReplayTransport("routine_quote")
+    inner = ReplayTransport("routine_no_tools")
     intake.transports.append(inner)
     gate = Gated(inner)
     options: dict[str, Any] = {"database_url": intake.database_url, "hmac_secrets": SECRETS}
@@ -259,7 +259,7 @@ def test_no_hourly_limit_for_a_trusted_service(intake: Intake) -> None:
 
 
 def test_database_down(make_client: ClientFactory) -> None:
-    transport = ReplayTransport("routine_quote")
+    transport = ReplayTransport("routine_no_tools")
     client = make_client(claude_client=replay_client(transport), hmac_secrets=SECRETS)
 
     unavailable(signed_post(client, PATH, event()), "store_unavailable")
@@ -416,7 +416,7 @@ class Held(httpx2.AsyncBaseTransport):
     """Answers every request with the same message, but not before it is released."""
 
     def __init__(self) -> None:
-        self.answer = ReplayTransport("routine_quote").interactions[0]["response"]
+        self.answer = ReplayTransport("routine_no_tools").interactions[0]["response"]
         self.release = threading.Event()
 
     async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:

@@ -1,0 +1,52 @@
+{
+  "name": "appliance-dryer-smoke",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "60739f872da590b2f6873544163807d6c2a01b1531b7ebc5d2dce2d1e8bad630",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9g4nYg9eGVGPFNoWm",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSggkKEAgkGAI4AUIIdGhpbmtpbmcSDMcOBNVsln2mGNqFcxoM+I9hStfAwnj08tp3IjCIlhsEPnt8MjBjjDXaKTpLnV/Y+oXH6nR2hhDWeIrtXpyB3FFVUxp3GBrrNTSrWi4qnwg+uv8JK3sL68y2hhzUmVKfnvGaVTapgl6Cs7LLTVEMuC/TFavzZKcgbidZJv/YDGWpEi6nhJuBAicrF52rdy19BxOsXG/5BxtQfU+iMjk4MCvGsu1HWgsckijgboKffvzIT7iqtr+eWDqour7YIcSF1ohli2a5U4bmMV9mW85S5g+0+n4m/3RP/CFBJQKq+Sn7VKTsGwjuL4ATz0nrmYoBg/+60NP7KQN7Z8V6jAOkvPdnjCkeag1Ni0BzeVlnb+sZOByAfnZw2Ua/6s7ismLelC6ORe3vqzqEM3fjHj8MkCjbRam2WzTyFAbSr0Ap7FdkwqM+53nvyRPdu2BgNxcDpVIFYQ42Z9IIYK8/zePVcvkO8SXkt0GmBzAKg7jvzwvSYCXpSanc6pqA5uMKqQeQRq2C76gDAzcGGLlv5uklUsnHtor/jBN9OHg2fRVwkP+1D+xykNSgwyLlWwloJVPGblDvw8yDoscEZM0z4/J+hf4r1LHMNIQSsmAyue9JNAbPNXfO6y4rI62ptoAV8rk4cnAPDWfO5STLC6pHmsso2opzjBmlJW0/n6HkMHCnrjmvioMG5dBJwZqzEn7V/kR22Vm6Dmm4A4h1x+8jqCOE0VAfx8CshT4kNf6pCuqH7mEAn4l6vV2o/euA54789+dRw7LqPHhjMv41HzLmTh0EC+wkl1+KMUedkg71cYGOPcDls6h4n69xY8PG2uaAVzwnL9a9vyN8KvMIhTipbteUde1f3mYdG2A5zHJQLf8aY4onQPWceiNL2bbG41QWTkW20lLjdrvcmPxFEvbiVK37yLc43d9kvI5wjxc3nkIW5TflzXDR/NTBf5hC8vwt+IVDvGU7cal2sxZQhnC03iGBJAkznRyqms5ZnIPfHB2ouL7mY0t1qcA1f9/zvOcfNJflT0+YRQLGG6H2NxGihPAVgstkeE+7XUO9LFkX4YrRAOwNeakEG8l6jDZfdtEZ2Hzgtort0lOSLjB6yfXiuMMifbZYkgSlI0byr1fralQVPekC1Inkgh6jsieXuh2eEVzlRvpoitgG6XBwXVf9OG6wGFYjT/Wh7zIywtNvbvmI6JVbbtQnbCmSP1G23T2INd7zkdReEYlXyAvo4fX3XfPA66gLkXS4aAYLbYiqLfsrxprXK+7aewr1SNId8FYgxnyKaUk6DquedZNGs2nskMkTqFOg1w5eNzlxhZTjSsTvrJ3j9+HDTRcAP7AhiNwtuQ+AKTlzvvmEfEs/3UgR8wRplJ0WbSoaQQnQy26FHJ8iv2xJYpoEM0dpug0ujB6oKMIq4TdAE3rEzDVbHVwj7B63Itmb3nsJYTnIo1wHtqsqiNlMKigPBAuESj2BEZPc8kefmIkOfZxSo7f23JCQLwXd+MmtY5HHNGAvzjXFlU86fxgB"
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"appliance_repair\",\"urgency\":\"emergency\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Customer's tumble dryer began smoking mid-load and the laundry room smells of burning. The plug has been pulled. They ask whether it is safe to leave it until someone can inspect it. Treat as an emergency because of the burning smell and smoke.\",\"draft_reply\":\"Thank you for getting in touch. Please do not use the dryer again and keep it unplugged. Do not reconnect it or try to open or repair it yourself. Keep the laundry room door closed if you can, and ventilate the room by opening a window if it is safe to do so. If you see flames, smoke that is getting worse, or you feel unwell, leave the property and call your local emergency number straight away. A member of our team will contact you as a priority to arrange someone to look at the dryer. Please reply with your address and a phone number so we can reach you.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 170,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 482,
+            "output_tokens_details": {
+              "thinking_tokens": 174
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

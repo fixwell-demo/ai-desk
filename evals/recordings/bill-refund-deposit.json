@@ -1,0 +1,96 @@
+{
+  "name": "bill-refund-deposit",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "fd90c2c41835062eb5d71b4eab45f8a1fb0e950b0ade8821b9e5b8467332d043",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBhHX9DrGxDhNfvMpc",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSqwcKEAgkGAI4AUIIdGhpbmtpbmcSDKIxr7QxeGdnRwB4ShoMbqNyNLWr7N2cfSbNIjD0lb2Rc3uzs0gxh/fymTVv2ZCSUZMoxTNGFscc4GEfcYal+grUZqZAML2Ocx53z80qyAZoSU8xyzllD9eSLC0bphxKrFXzjEuZBgIrjSIdLI3hjCEHLxVQj0nq+WLvPrnUlaNPqoJeNHgDOOxAY1AcgA0bU6Rf1f/VaCSWxK6BY+sB10a7xZxgJEEH608v3F3x28/afw5GbRF2sk9nfn77mXndTd/I2sUJQcjS0FSEgZder309YSikokUaSHkQ18JgsMQXsY+HZOsho0SvrYKMAcwqVw3R1E2OvwCbuZ4BcSnTmDGS+VxCnV63VpRd1shbaYcQ0hvpYtTLjBQS9/an1EBnyH6u2CtDrTnSvefkSaB2qhzTVQsQ/ej1qXF4LG4czE+JE+FzZ2j+k4TN5KMotFo7JreMjLmoAQ5wjLV9QBl1nC3MPtneQY9t34ghJ3o1xm/oYni6EoUx5pv/POTsVt7NXoyFhBdWDeooKDgO+R8U239VS3vlPzW2/J9FbqZzGabtLNxJKU7hX0ema3ZBuvRtacbjagFa2dsj+I7Srt3kOMedRzYIdgTvZG/Ts4tRiiW7XxwGFUgHIfSlj3v72ySxt+SncVQTDNHyHDNz+gQJ0S8zDX31RPfQoKQ2QvzzIsKcSHfQLdzd0cq4GHObphbN5J2MFdUUABUCQGwN0D95COwwAsNutBkpfz+rlOxW0xsUr+s6oxhhy3Z1i1yJGlk8Nf6eRvSSYZdiFKJWgjTfpw+6oNAXUbMziaAGWT2USOGDF7/mvbmkksUDofBuH8UFAFrcuiXeWBfEcYpitUSHlvGmICeCwqqUS2qLRpR3VzDn1vDdVzv2Yq0VrNpC+AxtRGYAh8uNF75qBoY92NgNRPvoaOXcSB6gjtYuHkC9Xeva+gwqWlpupLGCTFpIxeMBlSNxtg/5X8PKL3CLPNInEUfu7EEEIFuY/wAi4JbyqH9WOmnZ+y/CBUivT3lnad9+ZROyLGSkxVKSPjmmdJexnqQVQtndozPS/go9Fnx3GLtVyFaT0IRhreIBoknkDHjZABbAaiBQ0Hu+6xlu7ytHCpElRa0gjfx9KzL4N8cJKAqbV6whNR4hrcduytbdHwAnFMSgCrq6owTB9AsMVCBAvlmjfK+U+t7VA3IKp+8syrXvZW9JrTWLOaCkvFNkU/SEzZl+vGXOUTQYAQ=="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01MeQKqxRnpG7oXT4uUAE16g",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 170,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 121,
+            "output_tokens_details": {
+              "thinking_tokens": 91
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "8e356723440767f5536c77839e5bb708c8587fc2df2fca43e0674048df960b58",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBnQ6YwvZTK79BnZNm",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\": \"billing\", \"urgency\": \"routine\", \"needs_human\": true, \"suggested_action\": \"escalate\", \"summary\": \"Customer says they cancelled a cleaning a week ahead as the terms require and asks for a $40 deposit refund that has not arrived. The email milo.harker@example.com does not match an existing customer record, so the account and booking need checking before any refund decision.\", \"draft_reply\": \"Hello, thank you for getting in touch about your deposit. We are sorry it has not been returned yet. We could not find a customer record under this email address, so could you please send us the booking reference or the name and address used for the cleaning? A member of our team will then look into the $40 deposit and come back to you.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 302,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 227,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

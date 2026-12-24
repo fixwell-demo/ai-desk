@@ -1,0 +1,107 @@
+{
+  "name": "elec-heaters-freezing",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "419de037a6eb752d4b085b8504c9f4f2a68b21b012c8de5c86dba30402e4d0e7",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9dJbZMJaLFdX16EZ5",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS1wgKEAgkGAI4AUIIdGhpbmtpbmcSDJ3cG6el0iEKdM35jxoMrZ2MGaLUpA8YVsh5IjCV70BFOl1pOCLg7Td8+cv190ZNDo//5x3jg0Rtlhtzn9+oV5oiz28yko/0tuFZ9i8q9AcFSdUdluJesGwOUr9+JmiOvsO42F9PUMrFaGhOvCRk1Rvn5d7m1d/FaQ5whTC9R5AULPmsuO1Glh95R4S14XjZ/CliBIc8N8cgqsPpSQZKtIUiIWGbgVF+VxFMKSRC6sxBNwpB1BSOOTlOb6KMLUH9NXTuHp324iu9dacCFnIvVnuUZYt7sjjVqjrKDjYHclCMqjGtzUp+5WLZgW/QmbVQLdV2c7dn01ufuPKYaV01SDb1wu9EPYOWZqMek6GkkBV10yiJIvOzT+wqN/Us5X7yLEUVdTEgIMtHfYRufQ2SLOTCsE1zkMgWU9dEUaBu3K6p+rBXVVd5WCe/n14tZSYprcNBhNLY5GKjUL99GBV4nnc0bnvotx9wJ+Fiys4YZl7MtaLgZA2Hjv0lXMioU4Pl3ouyo8P9u43g262N8ueXYbGd5OS9sMsDvXP2nitsB31SBH6SQFHv4b+qv93pfcoNMTmX2+1AynW6oIzpJkA7GHQcirvN4O/br1M+Mcv3pjfnI7caxYPpcjDpuX0LbafHgT7eEpIrdZDTr9BeCLHn0p7eN3W1A2P1W4IJ32i/9fQrCL16pPRLRSo6AToVlsjA1ZRmOMpHNDNyRr66cZJqgjpwGnJWv4wrDvLFTdHkZtWoG1kdfZHwMCAxfVOg829rTsh/awkQCtJmgVA1djd50RzedsL/1gZ9Bc8P7vMk4z4PFZuSEPTSecAAyQrJpbSwcMP57hIbwB/BGuFx9wbylEDKslOAbL7M+DdcnXfz27J0QqG8eRHB6K3XC+SyxfShtzVgm0QyBKM510kZT488nlInfwKQPiu2X7SsuOpVIcQKLb17lmMEC/vAobxT7gSMsV9vw1qiM2zy4yoV1HbZd+LXp1vUuIflTofdUE+USRxjPgmVF0egeSVkJIlwX1lvmR5/G/Nw/WVN/Lg0D19pVDb6Anw9SpbpEC3kp6MXJldMGKmGK4mStGd+/hWh5QeiESEWXC+9Ysmt31kt4YquudcxQlF7yjbFCY9XlU5ih6bxKCUpg/tdZoWKDayVj/SQg4VwyrDYHEKDYWUtE37zYAvhSjHR03S7PIk9gowmTkXL7oBN7g9ntG5p2JSnWa71U42c0Jt06E2eE3iMJT6KjmoPLKFOWBuC1b3e0yoiMqrYKsHKKbrSm6pwkGBxuaLpiw4Q7tJRbETk6HyysBC36hEjpI2z6b/V7Z4/kTUgyn/nNFZ3Ls25m63uwA0xoNd9iYjVOAiw7HtLn9g3U/LQxm9k7v/3bd2o9ilRVUzX4CI37AyFaGw1CF3HDxZL+RAB9LdWnrpHU5DSdTqWc+vn/vubJTnzwKO7bEsOPTcQ6GQGwrNkGAE="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01VDzmK38Kyvre12mkaZwHWi",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01Pc9J9B4EZUhJXY5kWRk6HK",
+              "name": "get_service_info",
+              "input": {
+                "category": "electrical"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 183,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 224,
+            "output_tokens_details": {
+              "thinking_tokens": 146
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "208d09347d492a73f1e2b36633b10fa8da1b7d387bd4c1a0a6158a063e0f0e75",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9jpGKrEFvb8JDZ19z",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"electrical\",\"urgency\":\"emergency\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Customer reports none of their electric storage heaters worked overnight at -7 C; living room is 8 C this morning. An 84-year-old mother lives in the home. No existing customer record found for this email.\",\"draft_reply\":\"Hello, thank you for contacting Fixwell. Because the heaters are not working in freezing weather and your mother is living with you, we are treating this as an emergency and have passed it to a member of our team to call you as soon as possible. Our electrical call-out fee is USD 80, and our next available afternoon slot is Tuesday 29 December, though we will look at whether anything sooner is possible. In the meantime, please keep your mother warm and somewhere comfortable, and if she feels unwell or you cannot keep the home warm, contact emergency services. Please reply with a phone number we can reach you on.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 550,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 308,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

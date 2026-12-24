@@ -1,0 +1,96 @@
+{
+  "name": "appliance-washer-thanks",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "053bfa52e9560378c0b60e544c9b87cb34d0c522448743004d20b7f2c7c99b6d",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLB6fff4FYJWjdDrufo",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSggoKEAgkGAI4AUIIdGhpbmtpbmcSDHNfxfQWdeT0nIClDRoMItj6yUi4brVA1QOOIjCt4KKvEI9vdxnYh3iiT+hU6W2mkqHNu+dlJkkkGcMWoCRAU7f7R7Dte8dua0oG3WsqnwkqPWZnrv1wz4cvmMRWxL6R0G7SalLsbVti4ZSOCArbvsGgkEmeEa4e/AVMhGLZEmMWGP7ZSZ8Bia7JD8sHISEJQdHGNfw7mI2U25aaQebbXt3ybjV1DEKybtvHao0zhEx/GjNGja/gWg25r4L/qTSU3HpCqnY+82HiNBvz7iuYGtl3PHEliyaughYACD6udLtYlEPTRDf3E+/C+VpJ5hQn6m7LSwuGBY/dcuZJWi1CFk+kKGoC0BQEDfEzhAA8oHdK80oID6phd8ZPqjbktD3lXXsUCRE1iZgaiHkxUgHbgIvg0H2qAfMhGf2aJoGgzGAqaluDgOnrxIjlzXiQ/tTlcM38Su+j/mixRtpnzQoVnlNBmAMxxsxh9XT1rTlPg7OISCpLy6ltUAKPQ/8DYzT96dz3X1LHbwRsOshSmaewm0VN6Vm8vLwb0uSsSbNn7O2p30HPxd9xxz4ABWYSI8CzmZ+kAPZ8xbR6cuX751mQjKifBpIeZZTvjjG+Y9HNgQAEx97QVAPIxVTm6LLcxaGMUkMHqSEWnGQzTTJtR6rZlBpjdZ6ISnyyBktv1plQVB5lVGd4hkJe3+2UTYvPMSXG965+oXWeNdg4D5YMk12V794N9NdCV4j71lPXFxvs4ZZfHWQ8w+5NRNy+PXlxVUTQ+fzfSLbQVcCtdQld8X0AF4A8mjK6cugwtaw4R71DKvJEBnpEK2v3ib4QN2U/+gUJUc4FI6N7FXq/A8iG8E1bqU8LddyCejmXybWFsQKS+QgcbDjG8aI5pBJ4Uuc//iOTNXT2KAh+nwyzn/RBbjn8Jx3lPG+TeLmsZNWGBe/wMEd3CQC4xK0v/Vg1Io6C10uzlRiFz3mbH+C6sQkiYf8Fjb7qzn+oNo8L9LYy5zsSj3TTkByJHQFCjaVRtXL0fFx+cAqn0nqdV+/GFYYUd7B1Z2kVAeaH2wqNzBJSQuioACPMrZJuqJm5sYfnrok0SquzulZYnFCTo4M4zMiskUQLz6/fn7B9bIVuEa8094QiT1fZwbLp4DhhSR72r/qqqgd0uRAAmgOpR/I/Yg7xBwXnFX53zd57Puu2EN+p0yuRFNs+MsXNNAkKVcTfRxjW4l4cHzQ6D+dvoyTzGar2ExXrPCENns6K7IJVAHfi02sjYuSLcBbOhTtipeQ6UlvRthJZtA2YPKHdx6key18W78q2Nc8G3G3xQNcX1TPV9pY7j9l9lGGoW8VUO3BFeCekyRyi9kYC2io4ZUIO+xZA5A06Bbg+NO5Mi/Sf/VXK3u8DbHdOkVtHewk/3jFFckMxUSyzvYrZjnMI0JVrukcXSdP3pT7dmWbpGoJfoeqLXabZL0m04t/GtXAtjjKIhaDP73dL/oDQof1LtX5f4ua0PiXkamxyC0UI5igsKAEaZdDqEftSo55jiDmRfjHTa1lFKmO0LUgCzMmu9Svjk3Dmu3ZJms08K02j8lad++9zerRtTp6kLg1couvOLvc6vlLYzvT7OWSLhkF0pSY2AiJBsKRSaVTuAFlBQLKmw3Vm//sVpUwK/awsZ0DWzYeRH4DPC2fMYGScUVqBDVacr/UXD1OWGAE="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01RBt445JA5GQPLxrLd1SUtL",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 158,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 218,
+            "output_tokens_details": {
+              "thinking_tokens": 188
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "60ba8b0b25371ab02e64d1691d25d70afe68f7205fe762161aa763a213e5eaad",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBDVRpVHjLiyiDkMmt",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"appliance_repair\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"no_action\",\"summary\":\"Existing customer Tobin Ashgrove thanks the technician: the washing machine has drained fine three times since the repair. No new fault reported. Open job job_004 (washing machine not draining, in progress, scheduled 2026-12-23) may need status review by staff.\",\"draft_reply\":\"Hello Tobin, thank you for your message. We are glad to hear the washing machine has been draining well. We will pass your thanks on to our technician. If you notice any problem again, just reply to this email and we will arrange a visit.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 488,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 212,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

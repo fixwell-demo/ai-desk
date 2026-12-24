@@ -1,0 +1,47 @@
+{
+  "name": "bill-pay-by-transfer",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "32f65dd9943f86e195452f99fb943d7fd8b74c4d05d4849fd3fccbbaf18f35f0",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBp2pnHfcv2VVKPyzi",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\": \"billing\", \"urgency\": \"routine\", \"needs_human\": false, \"suggested_action\": \"no_action\", \"summary\": \"Customer asks whether invoices can be paid by bank transfer instead of card. No dispute, no email given, so no customer lookup was needed.\", \"draft_reply\": \"Hello, thank you for getting in touch. Please reply to this message and our team will confirm the bank transfer details and the payment options available to you. Kind regards, Fixwell Home Services\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 148,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 159,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

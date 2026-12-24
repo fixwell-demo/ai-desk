@@ -1,0 +1,96 @@
+{
+  "name": "clean-legal-damage",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "4e8cff940e82732adef48bfadc10b138be26c22216a8d37767f2dc0a99ad993e",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBXmmirPT2tRA4geDA",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSkwkKEAgkGAI4AUIIdGhpbmtpbmcSDIfcxGfM1k2Hw3xUHRoMRLib/v9GvEhM6UdHIjCfH/8hLSUEzGbmo/d0Fbwy8mpQaT78uQEjI0QPapHBkPieQd9fgEoqDYxTtKE/VT4qsAgG+x24TFECx8XI7nl6KNfTT07kYesAFzTHmiKgsoGe0Q3jZuObxSmQD5B0BrGl1lrMaB4dR69/MWJ5wri+fdeHWzshjIYpjn8EE3YSEkL8eNjx4OHMOsbbaxLXyK8gqAKD9+WFcROd1D0LvVZRaohEOjp0vEbts1YMU+GuXB47ydv/HZ33RIp4smDvkKQPN0RY4hcA6gl4UjbaDexcuWqdadxkLZ5UoIRq+3/sJepzEil8iawGXAamfGiwSVL2MGHgVzPLZQ51SD3yJnIOjjhMEHE5TnvszXFyX1NRoKvGT+rg4sgLf0qqDqk0sPpAp8NlLeMMZkkxqBnVWi6GV1oZ8sEMDt+t5P+aeyejZQqIxPFETKYNI/5GDchqJaxtLPI0Hv6/bPkomI2KWZfEdECP6glgKRA/tSXRzaC39mtl7WJrg8FvaJOC9jI2rmPgkA42twQJ8xiOYt7oygYEqWnKBSIpxXVXXEi2suna0HHRzTF1+M/vnjvnQdFyA9wX1vjQD3XVCA9yi/BktVVqzYoT6zQPbGLtk00gJsxc+rFdoHBF/d7E2tV8Gg3ej0CwJ1d3r17RgcP0eWzz7TtZOxbAkE9FQ3/6IUZW3BrhR3IJdNyUOwDDY0RHO/xMcb/hmuS/aesCREWx08mS2+r6OyIAybbSJjf9OaxrKj1itvLonnfXplCPIoLnx0kp/Boiasu6Xqs/a9KdyjSD3MAAPBfMJyvBflJvdCS7WiEpOTiunSseR+qQcg7iexyeNyWE74LPoA/l2nxBb15GSvdO06cCZvwi5ShhBH/RcQCE/qODJGfP9NAgVL/LbEfXgMoKEqNyUrA0CUZ3VUCXe6lw2YtS9jkuslepjP/k7hm+rKp+fP1SJMMLwNUD6VoMldQrwGBa6ZWvjspS1thHFQZ8Ab1w9XVTSO3WN7JgZErNWxKeOLL/mihAWArIh250aNS8G3wmuPi+u29YTeAEb6a0TlxQfqT0w4UnrIhE7W5/6mFtqUuvT51Ja55QVNzf+EgnZLReU7SXbVR2hwCD1Dnzq2k19WRQaCWrKeYwjYRST33oExkvyEUUigEaH1MNSx0SR2PY3FvuWPgVeBa7rMLb9cGh7dGDk90PcQ5BrPEWY2ZwEpfLTbzCiPqqKLdTTeUMuV5ETW0Omf57p8dm9ys2wGYMPrGmu5cJLmbeM5aJEVVO8gK31RTqe5WChBH994K7qr9GMe4Q2l8cz7agCM4vtEblvShD1xo9acqmaWtdgW4RG9lR/XfhLCUVAZVEImArwCcKHrbL0CjEvsqDF4lXuw/dmJh+vpRzAuyU3Fu5xIczSxmLqLm4xWzzHnyP6ahA5KHiS1l/dkWZGjfQjRPYNIzspMw74PqLzzDdzRAcVwueG277ThFbRnemf6EV3EhlvdBXgL7huccNNBDUEIFO3ZTEGAE="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01MZdniXetFybugzyUeTTpaS",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 193,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 194,
+            "output_tokens_details": {
+              "thinking_tokens": 164
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "71498dcd9f8ecb8b4fa77b8ac6826a4a6caf0800215f94b410a6534af5cf182d",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBe4J6eidYVVrmgwom",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"cleaning\",\"urgency\":\"routine\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Customer Petra Lindqvist says a deep clean last week scratched her oak worktop with an abrasive, has photographs, and demands a remedy within 14 days or she will seek legal advice. No existing customer record was found for her email. This is a complaint with a legal threat and must go to a staff member.\",\"draft_reply\":\"Dear Ms Lindqvist, thank you for contacting Fixwell Home Services and we are sorry to hear about the damage to your oak worktop. We have logged your complaint and passed it to a member of our team, who will review your photographs and the details of last week's clean and contact you about next steps. Please keep the photographs and any other relevant information available. Kind regards, Fixwell Home Services\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 398,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 275,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

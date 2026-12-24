@@ -197,7 +197,7 @@ def test_landing_page_links_to_it(demo: TestClient) -> None:
     page = demo.get("/").text
 
     assert 'href="/mcp-demo"' in page
-    assert "built, runs locally" in page
+    assert "live: five read-only tools and the permission checks" in page
 
 
 def test_configured_base_url_is_the_endpoint(make_client: ClientFactory, mcp_db_url: str) -> None:

@@ -87,7 +87,7 @@ def test_page_loads(page: Page, replay_app: str, screenshot: Screenshot) -> None
 
 
 @pytest.mark.parametrize("sample_id", list(SAMPLES))
-def test_stored_example_of_a_sample(
+def test_replay_of_a_sample(
     page: Page, replay_app: str, screenshot: Screenshot, sample_id: str
 ) -> None:
     sample = SAMPLES[sample_id]
@@ -97,7 +97,7 @@ def test_stored_example_of_a_sample(
     submit(page)
 
     shown = page.locator("#result")
-    expect(shown.locator(".banner")).to_contain_text("Stored example")
+    expect(shown.locator(".banner")).to_contain_text("Replay: this is a stored earlier model run")
     if sample.media_type == "application/pdf":
         link = shown.get_by_role("link", name="Open the PDF")
         expect(link).to_have_attribute("href", f"/sample-documents/{sample_id}")
@@ -117,9 +117,42 @@ def test_stored_example_of_a_sample(
     if sample_id == "job-sheet":
         expect(shown.locator(".fields").get_by_text("not found").first).to_be_visible()
         expect(shown.locator(".checks li", has_text="Not checkable").first).to_be_visible()
-    expect(shown.get_by_text("No figures: this example was not run.")).to_be_visible()
+    heading = f"Figures of the stored run, recorded {sample.stored_run.recorded_on}"
+    expect(shown.get_by_role("heading", name=heading)).to_be_visible()
     assert_fits(page)
     screenshot(f"extract-{sample_id}")
+
+
+def test_a_stored_example_says_so_and_has_no_figures(page: Page, replay_app: str) -> None:
+    sample = SAMPLES["subcontractor-invoice"]
+    answer = {
+        "mode": "replay",
+        "reason": "no_api_key",
+        "stored_run_source": "example",
+        "stored_run_recorded_on": None,
+        "status": "ok",
+        "document": {
+            "url": f"/sample-documents/{sample.id}",
+            "media_type": sample.media_type,
+            "pages": 1,
+            "size_bytes": 1,
+        },
+        "result": sample.stored_run.result.model_dump(mode="json"),
+        "checks": [],
+        "model": None,
+        "usage": None,
+        "cost_usd": None,
+        "latency_ms": None,
+    }
+    page.route("**/api/extract", lambda route: route.fulfill(json=answer))
+    page.goto(f"{replay_app}/extract")
+    page.get_by_label(sample.label).check()
+    submit(page)
+
+    shown = page.locator("#result")
+    expect(shown.locator(".banner")).to_contain_text("Stored example")
+    expect(shown.get_by_text("No figures: this example was not run.")).to_be_visible()
+    assert_fits(page)
 
 
 def test_live_upload(page: Page, cassette_app: str, screenshot: Screenshot) -> None:

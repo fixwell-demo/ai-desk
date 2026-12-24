@@ -1,0 +1,107 @@
+{
+  "name": "plumb-add-bath-tap",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "b2adf63f374902afd4f5def62e037f5966f7c9a7251f4793ce655f6dd265cbb8",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAqBkMANHFtBErRABp",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSiQsKEAgkGAI4AUIIdGhpbmtpbmcSDHXWpokWvuq90dLy9hoMlFznVI7TMHDEahfvIjDMXANfM/zSp+jFY6Ulk8N0RdhTquNJyeRJ6Pk2+1SSMqcmevPTAnSF0gS1bkaYsSgqpgreKzzJrB12SZIIkfR/oJ2pCmutSbJHOTFCYz30FRYHCWrbTEig9TueVOFLLPyheyNSS6m690F5Vjg0emJ7px+V3HAbj/mV1zSunP883+DP9GtDaCAQNlV2KnQxxk4TkINktrk/GkLFU8UpHHM6gcA7WKOOjlDP3bq8bKu5ODdpun5SSnH8IhG/9kXBC6ABVUicZyMQf1fYRbJmW9++QfIIE1Fs9dBaZzi1mLxUGOm0zh5J+AsY9YeAinCGgVBc7GK3wFXjVZTiv55SA3kyJ072dz6NpWBtbP34b1hW8HnCr6YzMgVVOPsy/3VrYKUFoIKMKteA8foVQ+3PsebI/xdDZilQeAIqQiCJwEQx9VkihvwzY4kVg6t4cuMIbGiCDNL+K5rARWVyS8lmnjhXk5VOKCUpDgXKctt51WTpYKIeGctuYUQjV/p2dQgYHZCq1tEGmQ1i6rB359K1ImHuBb0PJXBESwq0L6YjG1v9HmsKWrOJkZEVVH/yBG2gW5Btsj7LgCFB2xNSmgxerqsOQEOYFNKC8nzeoYe0Y0TTR6UWgbgPFUp23wNPWUiMfSMUTiuM1rEstmoSD3bNM7n/+MbHUmtLPPjG0mt4GHXoUq33XSEyqQvXSGkSTsyLRA80f8lN4MclXHmmvxZZ3UIOJfA7D9Dr35mYK/Z85IB1HA7WEg2TL+einRtLmQ8Z4MViA/FNq9CliYTPb7As/RREd14wW6pU0gwS4AlaUroA9Fs265sVdlEamTQE6Uk8cjYQ5UcGigEdQlRHv2rWc4JndBBQRspJJbf6klibBBzvAik7pZkuDHh8hjUDCkLEu9dfj8tbFO7Ks6806gVBWlkIvv/RyDwPjQwn2RwFh2Z41H+OOTUGbMb4RUsvHZeW7ke1TVFj1LaRNHONpwB42OaUI391aRzhFw4kbv1VmMkI/xs2uRgHGUZIk45KivysoIpGeELob5JAW7KOppPdVaMcO8K2cA8ULG+zDh/Gn+qYm4GaB3MyLA6S3jWQqDmfR4+S3rm4YT8RfuADJjMK+Y7qTlc2f9OWL9Q+x4uwUvN1FghZrJZORyruWPa1FnQvN/XzxF2gyioS6idEholBkRM5LBvBMy93+8XR4srz/hGL6XfKxInUlhOQc+S/U3AYQwTsEWf57VGMgfecaVEhSijG1qi/lto0aH4ngWB/Tu8uywXQyUs34rCuEoRtlPTeS9k0dbhIfae/1M9c/fYoXod4zVBMch1Tzgj2qVjIYgxHtfO3HkYAQ1JdkqsSeN6znuenmUKxgxL9VUlIA8nsd0xZhrtmf+SvN0CD1QGXztDzTTPgxACXQRYtJYqmEVTZBL6qHSWH0Njdq0AVpzFEkE9lxkMpa3zBFXhtE5jhYHhvuvZHNZ228xiImNNrnNsJbvuC8WhohKiB/hdosb6K/vx8O9C0lBBeDtKPWU+ycU4BlvnDgExEhjIyN/PoE8Nv1ydvIXw4U7+KecqiZrCsTyYTAQ23UKVLiH2ZZA2cvJKITACYjjUtFEh+H3u+KEX+iDzht0LASVG95a1g1SJ0FEEe/tc5Y37Jdzozcq/wTGy4xC/iZqzIVjhXGrRj+Cw9vKTaNoUp6kVP0XQe/6xcwahA40+Ex81FyMIy12qmy0gLM15DJ+S5nF0kpQXSgDCjgHP9wxLWgroo4pZEFpfH/uqzKFHTetEKyZl5CPUgRK4UWLbZwVxF7jopdhId3PtHu6Tz+BtwebVVf307HwUFRYC+Nd/LnPAyF7w/GAE="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01MQqWcvGJMbfx9fQH2RcyVZ",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_012YMsvwN2oWRpREf1iD6FGr",
+              "name": "get_service_info",
+              "input": {
+                "category": "plumbing"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 170,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 319,
+            "output_tokens_details": {
+              "thinking_tokens": 240
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "6c615ffa230ca6db3b296755272b4aa0917ca12d3ac3893baea78c99b4017f02",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAxp8uFXrU36hGXq84",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Existing customer Odile Harrant (cus_002) has a kitchen tap replacement scheduled for 8 January 2027 (job_002). She asks whether the same person can also replace the bath tap during that visit. The bath tap works and is only old, so this is a routine replacement request, not a fault.\",\"draft_reply\":\"Hello Odile, thank you for getting in touch. We have your kitchen tap replacement booked for 8 January. We can look at adding the bath tap replacement to that visit. Our call-out fee is USD 75, and typical plumbing prices range from USD 90 to USD 450, though the final price depends on the work. A member of our team will confirm whether the bath tap can be added to the 8 January visit and confirm the total before any work starts.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 726,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 289,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

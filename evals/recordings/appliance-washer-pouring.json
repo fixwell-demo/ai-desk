@@ -1,0 +1,52 @@
+{
+  "name": "appliance-washer-pouring",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "a17add53bc5dd01a607f7c34845eaa0f2d0746f9e3c80f0fac2f732a711b3186",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9dy33MJTGT9Y41doP",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS5QoKEAgkGAI4AUIIdGhpbmtpbmcSDB1rAdgWE17mdk8NOhoMKrS2oImO751VeFl7IjCQobvKdROuRHFaY/d1N4bDRlwJIsjYxeIZo6TF05rTNFBUt+QmD0EAFrwGjsqmQ2gqggqg4hw0MF5UHQix5lt0A7HLbt2GpOnG/vr8STw+d5mW87zw3w2lMjgEp/nAGxNZ3hjOgiQTq/5gFVyHrVbDTZ2i6YuP0/kaamz16pQfmrVDxA3Ro2xh7NQn69WYvQ5SMnO9SiiYI6Dau9KBN2SWktE1+bQu5bx4oXB21XtVMh2DOU7LdEnc8vTa/JFbCQUMeZoCQlgUqUpr/MfeMxaPRlGeRq2dBqkOn6vl87ZLYbu61aBEvQnUe5R1GE/MvYaiiKf1sGzoLW9FZzo9z3kMaqxA8Fp/HdfxurhSnlDCDvPZNp6JijqPIJET+har05RiZZGDlOIT/GtQKeV/CkJVK3Xrw+4oqmS+66Cs1yTjIObAhqyD1gNsD7OrEp5tqke+a+QLY1656MxAhEWb+mrIhS8iEzZHD2x0hFPbMYA1u8Qg9KjrRoFJsqD9cuSSNsefQ1zEvkZgRfovxv1B9Uxb14+iQu9p3dFATbIqusTADnvvLiMxUmrHMh9NWEo1XeE6RRE+bX3qrb991vZ1EAgMe38cyxwnF3u1krKr9LVbsnMGAq+wY85Pbs5wG4QeyErW4IU2P44JsT0ItyMfMOD7tWM8NDi+g0EgoPhyYW8C+qceZdfCWYp0EfFmgjDY5P+hzpgPu+bsG3ypjCV05WEt2wpzK+k55bXsgqkX3OUY1pqlNc/BZdDPGFTpc0ZMvlPJrTHvX3RoU029q8Y6QLb13Tw85puTzOIs4Cv1wbuGx7USY8Uyyl0jYaH9Tq33znUNixnYSXxjXKeejyQnm32BTTZPqTeV99Da3NPrSRHOJTgDHk7GbHsldJdcH027JJReeXGY1f3daPUvV94ITqg2lgFOBDip8diTFNk/Kl3LQenePRkF6XK6fQyUXWQDERG30WzUDCBW/BUPbplnIkg8YuNB5DA0xsykDeZrL2mh2q1hbwl3W+S6w1YQkPe3n4zj5SE/Rvtwi8HmZV7kVM4GAH9NOUcuC5ReZZCuGpoJFpE8uB+DmaRNadpokURH19igLN62pUoYXs6NyGv9PPyocEFYqipozmMsUcVerKkV9jNmT2xtcyKwjENy6vdnkg3Dtv6EVlDYZrv/4YwuRp1CkrSuDwHu9BcZk+IqPYWK7cbTYvswaoA7cHObmkuEBRKxOPsoiBOC74SLERcv593Zk6Hi6voY2OLLrM3prLJHFYogAggcVSd88MA/bY0qrM9tlMTk5LzpyQzucjsmJ3dUdoKj4IiThukAMOzGuoSjlJNsUvFrVvLoI3uWiy3wv6kLOF1OrYKkAze+7C8MzS/jFAXoABuzmqc45O6SfwtrhlJH/prCa5dY0uWvLPGlmK69hJgaz16DFZyPLehETqh9wKrS+jDmAR6ChswixshhMi37JOKcuvMOqYNNGrhAxDQYTqXP1l6nDeO0QmFNMCBhp9QaZss2UhoKTBSuWvx67v5/95og6XJig0x+olayXPeSvbIdoqx7S0R/iFT7RJxah+42bpLz0tqqO29eiJUaPAPD8tFamBTKkuD+4DrrXZ8qq/hoL4EVY0AKCn5wVODXBxds/DBwB5ZNcPkwomUlZBPgwJCIMFoRSX6Jnv1omPkbgkxu67UQ96A/tXZutkUwZIvSTJX/tezoFhA1m9gWgzWV5iagg3UQRdoDhaSGzmyESXZQMBz8kxsyBiEs4U7AqiDB8LgX+PgNszUqJjYANEpB78wFGAE="
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"appliance_repair\",\"urgency\":\"emergency\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Caller says a washing machine is pouring water onto the floor and under the units right now, and it keeps filling after stop was pressed. This is active water damage and needs immediate staff attention.\",\"draft_reply\":\"Thank you for calling Fixwell. This sounds urgent, so a member of our team will call you back as soon as possible. Until then, if it is safe to do so, turn off the machine at the wall socket and do not touch it if water is near power points. Turn off the water supply tap behind the machine if you can reach it. Please keep people and pets away from the water.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 167,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 458,
+            "output_tokens_details": {
+              "thinking_tokens": 234
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

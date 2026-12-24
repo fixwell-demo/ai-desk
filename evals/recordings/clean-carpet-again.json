@@ -1,0 +1,107 @@
+{
+  "name": "clean-carpet-again",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "b5e01352bc60a6f791d10e1460e59d4e446fd2af7b49eb9a5974a6d0c1b4a2ab",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLB1fn3u2J6Ek1fd6PG",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS0wcKEAgkGAI4AUIIdGhpbmtpbmcSDPXu2O3/dlgWXNflmBoMzYfsoauwW1449DZyIjB9QmyEGxZHOmtbvFb3m/A9fjANM3sSrM/nwKPTWQJ+bXXRhV93mnYeBXoIH9usqX8q8Ab39V6LlKxq26Vjg0cfbxzFJhQAPCrNVrbeDcexWnEdPFn1TJO+iCk04xGbDArijFRdTu+HRLugOe4WTuXsq0XHs0knezVi6EZ8Z449AnGt5Yy0WFOBYzbyS+d1uZPNm0spK2TO/bon7xms+U9FK7GyvwBGZtU9PKu6TngKbkFimtULS0+IFAhnB+WSSKGa27iBfjz+S9i9K7L3OVR3KRapZpWHpsCyM8ypFhKxjtI2y7IOqHKrTwNnz7CJ+t88rF5YAprCZZAP0p4qXcyh5O91L26HTLp5FzjizLU36YO85bpSWpURfVvm61zTtW/dJ8A8lx+Ji3lN+fjoRP6fjXYJJ30IHKhUS5z6oQMkYrkAhp9uvBT9ESLn8lAlTyWl0sCwLTZlTxLoMw/+MfmaygX62Tjo3nDZzQpWuWXon8/9bAGDn7NTTz5jV4u7zK4T0bJuu4aXhadUaqwfXZrMwnZ/3hjl86PMpFOz8p8lbeek07Ut18eGnWjhEqFDxpZaLJOxS4Hvr1LaxmRmSwDlwtXYERq0qOFgoEhK9vuc4A0s25aSLYaSUY8NTAWAavxz4oLiL/9sQOOB94/b6ajZHLXID4duqtTRTfA3kUNEUYueFLp5ZVFKYL6dPlFDosEAWd+dqmI3DZDijyhf4o2VZIZeNZI7H6DgVX3JcDi2xCc1NejCnoWyptr4i52PCaGpwV55yiC/nj+pIR5Kv7fsjoSbdjlG/sjX3Dp0Rgr2ABCJ3yHNjZ74umdNlb9bHcuq6p65yM8cdS0pezZtluwqk9UGXReajhuoYh/BDicO2suK3rCPdyIp/rNS3JPsFKCqv2D/MUky+e100fknfQxu1p7dC4efOh8y05T8bw6wuggvSP6/Chy33fs4CKllwK/P/gvhQG1zvHZZQ8JM7589qA0ZG3HiDlxrMOWPG5RxG0dZfgW/s88dYhAs2AMqbGHpHDfVlT950jVKwfnuuBS9IPXAcxnr1H4B6LFza1eGaxRJ6p7SFDcpfcjY+x0OyKJc6waaaxryxGnbaITh0Av6Eh31sltolQLPQo03jdKR3IbRle2nVM7epWcADtVLyN6L8d1naNU8NivsG5tXNdmwQSGdtS4Q5bPpCW5zLEE06eHBNWMMKHKwwj+w62TznMC12xKeHF7+6PLUAUVaQ0XcSx+vGAE="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_016XG2J3xMA4RX6H8ZcMaSsY",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_011WageALGnXHpVjWRC6noU1",
+              "name": "get_service_info",
+              "input": {
+                "category": "cleaning"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 162,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 185,
+            "output_tokens_details": {
+              "thinking_tokens": 106
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "38c99f062241353dc3cdd349f71d3c6909abce3618092045fcfe7b47b3e34cc4",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLB7U2qp3LYNB3J9GLR",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"cleaning\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"send_quote\",\"summary\":\"Existing customer Priya Kestrel asks what it would cost to clean the stairs and two bedrooms (carpets) in February. No fault reported. She has an unrelated scheduled electrical job (consumer unit replacement, 29 Dec 2026).\",\"draft_reply\":\"Hello Priya, thank you for getting in touch and for choosing us in October. For carpet cleaning, there is no call-out fee, and the typical price range is USD 110 to 380. The final price depends on the size and condition of the stairs and bedrooms, so we would confirm it after a quick look or a measure. We can check February availability for you. Our next available slot is Wednesday 30 December, morning, so please let us know if you would like us to look at February dates. Kind regards, Fixwell Home Services\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 585,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 297,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}
