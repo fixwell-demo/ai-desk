@@ -21,12 +21,12 @@ and all data is made up.
 | Feature | Status |
 |---|---|
 | LLM evaluation suite: accuracy, cost per task, regression gate | planned |
-| Triage agent with tools and a human approval step | planned |
+| Triage agent with tools and a human approval step | triage built, runs locally; approval queue planned |
 | MCP server with a read-only, least-privilege database role | planned |
 | Prompt-injection test set and its results | planned |
 | Photos and PDFs extracted into validated JSON | planned |
 | Voice receptionist in the browser with barge-in | planned |
-| Per-visitor and daily spend caps with replay fallback | planned |
+| Per-visitor and daily spend caps with replay fallback | built, runs locally |
 
 `showcase.yml` lists each feature with its live address, how to try it, and where
 its source and tests are.
@@ -38,8 +38,23 @@ You need Docker and [uv](https://docs.astral.sh/uv/).
 ```sh
 make setup   # install dependencies and create .env from .env.example
 make up      # start Postgres and the app at http://localhost:8600
-make check   # lint, type check, tests and dependency audit
+make check   # lint, type check, tests (including browser tests) and dependency audit
 ```
+
+Open http://localhost:8600/triage to try the triage desk.
+
+Without `ANTHROPIC_API_KEY` in `.env` nothing is sent to the model: the page replays
+stored examples and says so. With a key, live runs are limited by a daily budget
+(`DAILY_BUDGET_USD`), a per-visitor hourly limit and a concurrency cap; when a limit is
+reached the page falls back to stored runs and names the reason.
+
+## Tests and recorded responses
+
+Tests never call the API. Claude's responses are replayed through the SDK from the
+files in `tests/cassettes/`, and a guard blocks any outbound connection during a test
+run. The cassettes are currently hand-written to the API's response shape and marked
+`"recorded": false`; `make record` replaces the main scenarios with real responses
+once a key is configured.
 
 ## Configuration
 
