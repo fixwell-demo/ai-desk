@@ -42,7 +42,7 @@ jobs:
           version: "0.14.0"
           python-version: "3.12"
           enable-cache: true
-      - run: uv sync --frozen
+      - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pyright
@@ -59,4 +59,15 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: docker build .
+      - run: docker build -t ai-desk:ci .
+      - name: Start the image and wait for its health check
+        run: |
+          docker run -d --name ai-desk -e APP_ENV=test \
+            -e DATABASE_URL=postgresql+psycopg://ci:ci@127.0.0.1:1/ci ai-desk:ci
+          for attempt in $(seq 1 30); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' ai-desk)
+            [ "$status" = healthy ] && exit 0
+            sleep 2
+          done
+          docker logs ai-desk
+          exit 1
