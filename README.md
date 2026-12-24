@@ -20,13 +20,13 @@ and all data is made up.
 
 | Feature | Status |
 |---|---|
-| LLM evaluation suite: accuracy, cost per task, regression gate | pipeline built; first live run pending |
-| Triage agent with tools and a human approval step | built, runs locally |
-| MCP server with a read-only, least-privilege database role | built, runs locally |
-| Prompt-injection test set and its results | structural tests built; model resistance pending a live run |
-| Photos and PDFs extracted into validated JSON | built, runs locally |
+| LLM evaluation suite: accuracy, cost per task, regression gate | deployed; shows a pipeline self-check until the first live run |
+| Triage agent with tools and a human approval step | deployed; stored examples only until live runs are switched on |
+| MCP server with a read-only, least-privilege database role | live: https://ai.fixwelldemo.com/mcp-demo |
+| Prompt-injection test set and its results | deployed; structural results shown, model resistance pending a live run |
+| Photos and PDFs extracted into validated JSON | deployed; stored examples only until live runs are switched on |
 | Voice receptionist in the browser with barge-in | planned |
-| Per-visitor and daily spend caps with replay fallback | built, runs locally |
+| Per-visitor and daily spend caps with replay fallback | deployed; nothing to cap until live runs are switched on |
 
 `showcase.yml` lists each feature with its live address, how to try it, and where
 its source and tests are.
