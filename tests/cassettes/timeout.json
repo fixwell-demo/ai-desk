@@ -1,0 +1,10 @@
+{
+  "name": "timeout",
+  "recorded": false,
+  "note": "Hand-written to the Messages API response shape; to be replaced by a recorded response.",
+  "interactions": [
+    {
+      "timeout": true
+    }
+  ]
+}

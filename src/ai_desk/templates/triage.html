@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Inquiry triage - Fixwell AI desk{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block scripts %}<script src="/static/triage.js" defer></script>{% endblock %}
+
+{% block content %}
+<p><a class="tap" href="/">Back to Fixwell AI desk</a></p>
+<h1>Inquiry triage</h1>
+<p class="intro">An inquiry is classified: category, urgency, whether a person must handle it and the suggested next step. Customer and service data are looked up with read-only tools, and a reply is drafted. The draft is never sent: it waits for a person to approve it.</p>
+<noscript><p class="banner banner-error">This demo needs JavaScript to run a triage.</p></noscript>
+
+<div class="layout">
+  <form id="triage-form" class="card">
+    <fieldset>
+      <legend>Sample inquiry</legend>
+      <label class="choice" for="sample-own"><input type="radio" name="sample" id="sample-own" value=""> Write my own</label>
+      {% for sample in samples %}
+      <label class="choice" for="sample-{{ sample.id }}"><input type="radio" name="sample" id="sample-{{ sample.id }}" value="{{ sample.id }}"{% if loop.first %} checked{% endif %}> {{ sample.label }}</label>
+      {% endfor %}
+    </fieldset>
+
+    {% for sample in samples %}
+    <dl class="preview" data-sample="{{ sample.id }}"{% if not loop.first %} hidden{% endif %}>
+      <dt>Channel</dt><dd>{{ sample.inquiry.channel }}</dd>
+      <dt>Subject</dt><dd>{{ sample.inquiry.subject }}</dd>
+      <dt>Email</dt><dd>{{ sample.inquiry.customer_email or "none" }}</dd>
+      <dt>Message</dt><dd class="text">{{ sample.inquiry.body }}</dd>
+    </dl>
+    {% endfor %}
+
+    <fieldset id="own-fields" hidden disabled>
+      <legend>Your inquiry</legend>
+      <label for="channel">Channel</label>
+      <select id="channel">
+        <option value="form">Website form</option>
+        <option value="email">Email</option>
+        <option value="voice">Voice</option>
+      </select>
+      <label for="subject">Subject</label>
+      <input type="text" id="subject" maxlength="200">
+      <label for="email">Email (optional)</label>
+      <input type="email" id="email" aria-describedby="email-hint" autocomplete="off">
+      <p class="hint" id="email-hint">Customer lookups only know the fictional @example.com customers.</p>
+      <label for="body">Message</label>
+      <textarea id="body" rows="6" maxlength="2000" required aria-describedby="body-count"></textarea>
+      <p class="hint" id="body-count">0 / 2000 characters</p>
+    </fieldset>
+
+    <!-- Disabled until the script takes over, so the form is never submitted as a plain GET. -->
+    <button type="submit" id="run" disabled>Run triage</button>
+  </form>
+
+  <section id="result" aria-live="polite" aria-label="Result"></section>
+</div>
+{% endblock %}

@@ -2,7 +2,7 @@
 project: ai-desk
 entries:
   - skill: llm-evaluation-suite
-    title: LLM evaluation suite: accuracy, cost per task, regression gate
+    title: "LLM evaluation suite: accuracy, cost per task, regression gate"
     status: planned
     url:
     try:
@@ -13,9 +13,9 @@ entries:
     title: Triage agent with tools and a human approval step
     status: planned
     url:
-    try:
-    source:
-    tests:
+    try: Pick a sample inquiry or write your own and see the category, urgency, lookups and the drafted reply that waits for approval.
+    source: src/ai_desk/triage/
+    tests: tests/triage/
     runs:
   - skill: mcp-server
     title: MCP server with a read-only, least-privilege database role
@@ -53,7 +53,7 @@ entries:
     title: Per-visitor and daily spend caps with replay fallback
     status: planned
     url:
-    try:
-    source:
-    tests:
+    try: Run the triage until your hourly limit is reached and see the page switch to a stored run and say why.
+    source: src/ai_desk/triage/service.py
+    tests: tests/api/test_triage_api.py
     runs:

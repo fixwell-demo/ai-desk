@@ -1,6 +1,11 @@
-from starlette.datastructures import MutableHeaders
-from starlette.responses import PlainTextResponse
+from ipaddress import IPv6Address, IPv6Network, ip_address
+from urllib.parse import urlsplit
+
+from starlette.datastructures import Headers, MutableHeaders
+from starlette.responses import JSONResponse, PlainTextResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from ai_desk.triage.limits import SlidingWindowLimiter
 
 SECURITY_HEADERS = {
     "X-Robots-Tag": "noindex, nofollow, noarchive",
@@ -12,6 +17,31 @@ SECURITY_HEADERS = {
     "Permissions-Policy": "camera=(), geolocation=(), microphone=()",
 }
 HSTS = "max-age=31536000; includeSubDomains"
+MAX_BODY_BYTES = 16 * 1024
+
+
+def client_key(scope: Scope) -> str:
+    """What limits and hashes count a visitor by: an IPv4 address, or an IPv6 /64."""
+    # The peer as the server reports it. Proxy headers are the server's business, not ours.
+    client = scope.get("client")
+    try:
+        address = ip_address(client[0] if client else "")
+    except ValueError:
+        return "unknown"
+    if isinstance(address, IPv6Address):
+        if address.ipv4_mapped:
+            return str(address.ipv4_mapped)
+        # A subscriber holds a whole /64 and can pick a new address in it at will.
+        return str(IPv6Network((int(address) >> 64 << 64, 64)))
+    return str(address)
+
+
+def _same_origin(origin: str, host: str) -> bool:
+    try:
+        netloc = urlsplit(origin).netloc
+    except ValueError:
+        return False
+    return netloc.lower() == host.lower()
 
 
 class SecurityHeadersMiddleware:
@@ -44,3 +74,43 @@ class SecurityHeadersMiddleware:
                 response = PlainTextResponse("Internal Server Error", status_code=500)
                 await response(scope, receive, send_with_headers)
             raise
+
+
+class RequestGuardMiddleware:
+    """Turns requests away before their body is read.
+
+    A middleware, not a route dependency, so that a POST with an unparseable body still
+    counts toward the rate limit.
+    """
+
+    def __init__(self, app: ASGIApp, *, limiter: SlidingWindowLimiter) -> None:
+        self.app = app
+        self.limiter = limiter
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and (refusal := self._refusal(scope)):
+            await refusal(scope, receive, send)
+            return
+        await self.app(scope, receive, send)
+
+    def _refusal(self, scope: Scope) -> JSONResponse | None:
+        headers = Headers(scope=scope)
+        is_api = scope["path"].startswith("/api/")
+        is_api_post = is_api and scope["method"] == "POST"
+        if is_api_post and (wait := self.limiter.hit(client_key(scope))) is not None:
+            return JSONResponse(
+                {"detail": "Too many requests"}, 429, headers={"Retry-After": str(wait)}
+            )
+        origin = headers.get("origin")
+        if is_api and origin is not None and not _same_origin(origin, headers.get("host", "")):
+            return JSONResponse({"detail": "Cross-origin request"}, 403)
+        length = headers.get("content-length")
+        # A chunked body has no size to check in advance.
+        if is_api_post and (length is None or "transfer-encoding" in headers):
+            return JSONResponse({"detail": "Content-Length required"}, 411)
+        if length is not None:
+            if not (length.isascii() and length.isdigit()):
+                return JSONResponse({"detail": "Invalid Content-Length"}, 400)
+            if int(length) > MAX_BODY_BYTES:
+                return JSONResponse({"detail": "Request body too large"}, 413)
+        return None

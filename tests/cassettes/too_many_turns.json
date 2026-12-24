@@ -1,0 +1,152 @@
+{
+  "name": "too_many_turns",
+  "recorded": false,
+  "note": "Hand-written to the Messages API response shape; to be replaced by a recorded response.",
+  "interactions": [
+    {
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "msg_handwritten_010",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_loop_1",
+              "name": "get_service_info",
+              "input": {
+                "category": "electrical"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 900,
+            "output_tokens": 150,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "msg_handwritten_011",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_loop_2",
+              "name": "get_service_info",
+              "input": {
+                "category": "electrical"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 900,
+            "output_tokens": 150,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "msg_handwritten_012",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_loop_3",
+              "name": "get_service_info",
+              "input": {
+                "category": "electrical"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 900,
+            "output_tokens": 150,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "msg_handwritten_013",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_loop_4",
+              "name": "get_service_info",
+              "input": {
+                "category": "electrical"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 900,
+            "output_tokens": 150,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "msg_handwritten_014",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [
+            {
+              "type": "tool_use",
+              "id": "toolu_loop_5",
+              "name": "get_service_info",
+              "input": {
+                "category": "electrical"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 900,
+            "output_tokens": 150,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

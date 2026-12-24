@@ -1,31 +1,80 @@
+import secrets
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+from anthropic import AsyncAnthropic
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from ai_desk.claude import create_client
 from ai_desk.config import Settings, get_settings
 from ai_desk.db import check_database, create_engine, create_sessionmaker
-from ai_desk.security import SecurityHeadersMiddleware
+from ai_desk.security import RequestGuardMiddleware, SecurityHeadersMiddleware
+from ai_desk.triage.directory import FixtureDirectory
+from ai_desk.triage.limits import LiveSlots, SlidingWindowLimiter
+from ai_desk.triage.routes import router as triage_router
+from ai_desk.triage.samples import load_samples
+from ai_desk.triage.service import MAX_CONCURRENT_LIVE
 
 PACKAGE_DIR = Path(__file__).parent
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def _encodable(value: object) -> object:
+    if isinstance(value, str):
+        return value.encode("utf-8", "replace").decode("utf-8")
+    return value
+
+
+async def _invalid_request(request: Request, error: Exception) -> JSONResponse:
+    assert isinstance(error, RequestValidationError)  # noqa: S101 - registered for it alone
+    # FastAPI's default repeats the input, and text that is not valid Unicode cannot be encoded:
+    # the answer would be a 500.
+    detail = [
+        {
+            "type": item["type"],
+            "loc": [_encodable(part) for part in item["loc"]],
+            "msg": _encodable(item["msg"]),
+        }
+        for item in error.errors()
+    ]
+    return JSONResponse({"detail": detail}, status_code=422)
+
+
+def create_app(
+    settings: Settings | None = None, *, claude_client: AsyncAnthropic | None = None
+) -> FastAPI:
+    """A client passed in stays the caller's to close."""
     settings = settings or get_settings()
+    limiter = SlidingWindowLimiter(settings.requests_per_minute)
     production = settings.environment == "production"
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+        app.state.settings = settings
+        app.state.directory = FixtureDirectory()
+        app.state.samples = load_samples()
+        app.state.limiter = limiter
+        app.state.live_slots = LiveSlots(MAX_CONCURRENT_LIVE)
+        # Without a configured secret the hashes only need to agree within this process.
+        app.state.ip_hash_secret = (
+            settings.ip_hash_secret.get_secret_value().encode()
+            if settings.ip_hash_secret
+            else secrets.token_bytes(32)
+        )
+        own_client = create_client(settings) if claude_client is None else None
+        app.state.claude_client = claude_client or own_client
         engine = create_engine(settings)
         app.state.engine = engine
         app.state.sessionmaker = create_sessionmaker(engine)
         try:
             yield
         finally:
+            if own_client is not None:
+                await own_client.close()
             await engine.dispose()
 
     app = FastAPI(
@@ -35,10 +84,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None if production else "/redoc",
         openapi_url=None if production else "/openapi.json",
     )
+    # The last one added is the outermost: the security headers cover the guard's refusals.
+    app.add_middleware(RequestGuardMiddleware, limiter=limiter)
     app.add_middleware(SecurityHeadersMiddleware, hsts=production)
     app.mount("/static", StaticFiles(directory=PACKAGE_DIR / "static"), name="static")
     # Jinja2Templates autoescapes .html templates.
     templates = Jinja2Templates(directory=PACKAGE_DIR / "templates")
+    app.include_router(triage_router)
+    app.add_exception_handler(RequestValidationError, _invalid_request)
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
@@ -53,5 +106,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/", response_class=HTMLResponse)
     async def index(request: Request) -> HTMLResponse:
         return templates.TemplateResponse(request, "index.html")
+
+    @app.get("/triage", response_class=HTMLResponse)
+    async def triage_page(request: Request) -> HTMLResponse:
+        samples = list(request.app.state.samples.values())
+        return templates.TemplateResponse(request, "triage.html", {"samples": samples})
 
     return app

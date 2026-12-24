@@ -1,5 +1,80 @@
-from sqlalchemy.orm import DeclarativeBase
+from datetime import datetime
+from decimal import Decimal
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    Index,
+    Integer,
+    MetaData,
+    Numeric,
+    Text,
+    Uuid,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+# Predictable names let later migrations alter or drop constraints by name.
+NAMING_CONVENTION = {
+    "ix": "ix_%(column_0_label)s",
+    "uq": "uq_%(table_name)s_%(column_0_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
 
 
 class Base(DeclarativeBase):
-    pass
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+class TriageRun(Base):
+    """One live triage of a customer inquiry: run log, spend counter and rate limit.
+
+    A row is written as `pending`, holding the most the run could cost, before Claude is
+    called, and then updated. One that stays pending keeps that cost.
+    """
+
+    __tablename__ = "triage_runs"
+    __table_args__ = (
+        CheckConstraint("status IN ('pending', 'ok', 'refused', 'error')", name="status_valid"),
+        CheckConstraint("(status = 'ok') = (result IS NOT NULL)", name="result_iff_ok"),
+        CheckConstraint("input_tokens >= 0", name="input_tokens_non_negative"),
+        CheckConstraint("output_tokens >= 0", name="output_tokens_non_negative"),
+        CheckConstraint(
+            "cache_read_input_tokens >= 0", name="cache_read_input_tokens_non_negative"
+        ),
+        CheckConstraint(
+            "cache_creation_input_tokens >= 0", name="cache_creation_input_tokens_non_negative"
+        ),
+        CheckConstraint("cost_usd >= 0", name="cost_usd_non_negative"),
+        CheckConstraint("latency_ms >= 0", name="latency_ms_non_negative"),
+        Index("ix_triage_runs_ip_hash_created_at", "ip_hash", "created_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, server_default=func.gen_random_uuid())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+    sample_id: Mapped[str | None] = mapped_column(Text)
+    # none_as_null: otherwise Python None is stored as JSON `null`, which is not SQL NULL.
+    inquiry: Mapped[dict[str, Any]] = mapped_column(JSONB(none_as_null=True))
+    status: Mapped[str] = mapped_column(Text)
+    error_code: Mapped[str | None] = mapped_column(Text)
+    result: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    tool_calls: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB(none_as_null=True), server_default=text("'[]'::jsonb")
+    )
+    model: Mapped[str] = mapped_column(Text)
+    input_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    output_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    cache_read_input_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    cache_creation_input_tokens: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6), server_default=text("0"))
+    latency_ms: Mapped[int] = mapped_column(Integer)
+    # Hex digest only; a raw address is never stored.
+    ip_hash: Mapped[str] = mapped_column(Text)

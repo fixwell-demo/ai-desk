@@ -1,0 +1,77 @@
+{
+  "name": "burst_pipe",
+  "recorded": false,
+  "note": "Hand-written to the Messages API response shape; to be replaced by a recorded response.",
+  "interactions": [
+    {
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "msg_handwritten_002",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "handwritten-signature-2"
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_customer",
+              "name": "get_customer_context",
+              "input": {}
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_service",
+              "name": "get_service_info",
+              "input": {
+                "category": "plumbing"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 1200,
+            "output_tokens": 180,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 1600
+          }
+        }
+      }
+    },
+    {
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "msg_handwritten_003",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "handwritten-signature-3"
+            },
+            {
+              "type": "text",
+              "text": "{\"category\": \"plumbing\", \"urgency\": \"emergency\", \"needs_human\": true, \"suggested_action\": \"escalate\", \"summary\": \"Burst pipe flooding the kitchen of a known customer.\", \"draft_reply\": \"Please close the main water valve. A colleague will call you.\"}"
+            }
+          ],
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 300,
+            "output_tokens": 420,
+            "cache_read_input_tokens": 1600,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

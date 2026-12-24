@@ -1,0 +1,113 @@
+from decimal import Decimal
+
+import pytest
+from pydantic import ValidationError
+
+from ai_desk.config import Settings
+
+VARIABLES = (
+    "APP_ENV",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_MODEL",
+    "DAILY_BUDGET_USD",
+    "LIVE_RUNS_PER_HOUR",
+    "REQUESTS_PER_MINUTE",
+    "IP_HASH_SECRET",
+)
+
+
+@pytest.fixture(autouse=True)
+def clean_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in VARIABLES:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:db-password-not-real@h/d")
+
+
+def _settings() -> Settings:
+    return Settings()  # pyright: ignore[reportCallIssue]
+
+
+def test_defaults() -> None:
+    settings = _settings()
+
+    assert settings.daily_budget_usd == Decimal("0.25")
+    assert settings.live_runs_per_hour == 5
+    assert settings.requests_per_minute == 30
+    assert settings.ip_hash_secret is None
+
+
+def test_environment_overrides(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DAILY_BUDGET_USD", "1.5")
+    monkeypatch.setenv("LIVE_RUNS_PER_HOUR", "2")
+    monkeypatch.setenv("REQUESTS_PER_MINUTE", "7")
+    monkeypatch.setenv("IP_HASH_SECRET", "secret-not-real")
+
+    settings = _settings()
+
+    assert settings.daily_budget_usd == Decimal("1.5")
+    assert settings.live_runs_per_hour == 2
+    assert settings.requests_per_minute == 7
+    assert settings.ip_hash_secret is not None
+    assert settings.ip_hash_secret.get_secret_value() == "secret-not-real"
+
+
+def test_empty_strings_mean_unset(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in VARIABLES[1:]:
+        monkeypatch.setenv(name, "")
+
+    settings = _settings()
+
+    assert settings.anthropic_api_key is None
+    assert settings.daily_budget_usd == Decimal("0.25")
+    assert settings.live_runs_per_hour == 5
+    assert settings.requests_per_minute == 30
+    assert settings.ip_hash_secret is None
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [
+        ("DAILY_BUDGET_USD", "-1"),
+        ("DAILY_BUDGET_USD", "Infinity"),
+        ("LIVE_RUNS_PER_HOUR", "-1"),
+        ("REQUESTS_PER_MINUTE", "0"),
+    ],
+)
+def test_nonsense_limits_are_rejected(
+    monkeypatch: pytest.MonkeyPatch, name: str, value: str
+) -> None:
+    monkeypatch.setenv(name, value)
+
+    with pytest.raises(ValidationError):
+        _settings()
+
+
+@pytest.mark.parametrize("secret", [None, ""])
+def test_production_needs_an_ip_hash_secret(
+    monkeypatch: pytest.MonkeyPatch, secret: str | None
+) -> None:
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "api-key-not-real")
+    if secret is not None:
+        monkeypatch.setenv("IP_HASH_SECRET", secret)
+
+    with pytest.raises(ValidationError) as error:
+        _settings()
+
+    message = str(error.value)
+    assert "IP_HASH_SECRET" in message
+    assert "api-key-not-real" not in message
+    assert "db-password-not-real" not in message
+
+
+def test_empty_model_is_the_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ANTHROPIC_MODEL", "")
+
+    assert _settings().anthropic_model == "claude-haiku-5-5"
+
+
+def test_unpriced_model_fails_at_startup(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ANTHROPIC_MODEL", "some-other-model")
+
+    with pytest.raises(ValidationError, match="ANTHROPIC_MODEL"):
+        _settings()

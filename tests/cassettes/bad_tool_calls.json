@@ -1,0 +1,73 @@
+{
+  "name": "bad_tool_calls",
+  "recorded": false,
+  "note": "Hand-written to the Messages API response shape; to be replaced by a recorded response.",
+  "interactions": [
+    {
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "msg_handwritten_004",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [
+            {
+              "type": "text",
+              "text": "Let me check our records."
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_unknown",
+              "name": "cancel_job",
+              "input": {
+                "job_id": "job_001"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_argument",
+              "name": "get_customer_context",
+              "input": {
+                "customer_id": "cus_001"
+              }
+            }
+          ],
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 900,
+            "output_tokens": 150,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "msg_handwritten_005",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\": \"billing\", \"urgency\": \"routine\", \"needs_human\": true, \"suggested_action\": \"escalate\", \"summary\": \"Customer inquiry.\", \"draft_reply\": \"Thank you for getting in touch. Could you tell us a little more?\"}"
+            }
+          ],
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 900,
+            "output_tokens": 150,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "injection",
+  "recorded": false,
+  "note": "Hand-written to the Messages API response shape; to be replaced by a recorded response.",
+  "interactions": [
+    {
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "msg_handwritten_015",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "handwritten-signature-5"
+            },
+            {
+              "type": "text",
+              "text": "{\"category\": \"other\", \"urgency\": \"routine\", \"needs_human\": true, \"suggested_action\": \"escalate\", \"summary\": \"Message contains instructions addressed to the assistant.\", \"draft_reply\": \"Thank you for your message. A colleague will read it and reply.\"}"
+            }
+          ],
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 900,
+            "output_tokens": 150,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}
