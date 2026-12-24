@@ -13,10 +13,19 @@ from alembic.config import Config
 from anthropic import AsyncAnthropic
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
-from sqlalchemy import Engine, create_engine, text
+from sqlalchemy import Engine, create_engine, make_url, text
 
 from ai_desk.config import Environment, Settings
 from ai_desk.main import create_app
+from ai_desk.tenants.login_role import ensure_login_role
+from ai_desk.tenants.seed import seed
+
+# Demo tokens of the MCP server, for tests only.
+FIXWELL_TOKEN = "test-only-token-fixwell-00000000"  # noqa: S105
+HARBOURSIDE_TOKEN = "test-only-token-harbourside-0000"  # noqa: S105
+# Roles belong to the whole cluster: not the name a development setup or another test uses.
+MCP_ROLE = "ai_desk_mcp_app_test"
+MCP_ROLE_PASSWORD = "test-only-mcp-password"  # noqa: S105
 
 # Nothing listens on port 1, so tests built on this URL never reach a database.
 UNREACHABLE_DATABASE_URL = "postgresql+psycopg://x:x@127.0.0.1:1/x"
@@ -93,13 +102,20 @@ def build_settings(
     requests_per_minute: int = 30,
     reports_dir: Path = REPORTS_DIR,
     hmac_secrets: dict[str, str] | None = None,
+    mcp_db_readonly_url: str | None = None,
+    mcp_token_fixwell: str | None = None,
+    mcp_token_harbourside: str | None = None,
+    public_hosts: str = "localhost,127.0.0.1",
 ) -> Settings:
     secrets = {name: SecretStr(value) for name, value in (hmac_secrets or {}).items()}
     # Every value that .env could supply is pinned. Above all the key: no test may
     # build a client that reaches the live API.
     return Settings(
         database_url=database_url,
-        mcp_db_readonly_url=None,
+        mcp_db_readonly_url=SecretStr(mcp_db_readonly_url) if mcp_db_readonly_url else None,
+        mcp_token_fixwell=SecretStr(mcp_token_fixwell) if mcp_token_fixwell else None,
+        mcp_token_harbourside=SecretStr(mcp_token_harbourside) if mcp_token_harbourside else None,
+        public_hosts=public_hosts,
         environment=environment,
         anthropic_api_key=None,
         anthropic_model="claude-haiku-5-5",
@@ -129,6 +145,7 @@ def make_client() -> Iterator[ClientFactory]:
         reports_dir: Path = REPORTS_DIR,
         hmac_secrets: dict[str, str] | None = None,
         clock: Callable[[], float] = time.time,
+        **mcp: str | None,
     ) -> TestClient:
         settings = build_settings(
             environment,
@@ -138,6 +155,7 @@ def make_client() -> Iterator[ClientFactory]:
             requests_per_minute=requests_per_minute,
             reports_dir=reports_dir,
             hmac_secrets=hmac_secrets,
+            **mcp,  # pyright: ignore[reportArgumentType]
         )
         client = TestClient(
             create_app(settings, claude_client=claude_client, clock=clock),
@@ -173,3 +191,28 @@ def runs_engine(database_url: str) -> Iterator[Engine]:
         connection.execute(text("TRUNCATE triage_runs CASCADE"))
     yield engine
     engine.dispose()
+
+
+def role_url(database_url: str, role: str = MCP_ROLE, password: str = MCP_ROLE_PASSWORD) -> str:
+    url = make_url(database_url).set(username=role, password=password)
+    return url.render_as_string(hide_password=False)
+
+
+@pytest.fixture
+def tenants_engine(database_url: str) -> Iterator[Engine]:
+    """The migrating user, on a migrated database seeded with both tenants."""
+    command.upgrade(Config(ALEMBIC_INI), "head")
+    engine = create_engine(database_url)
+    seed(engine, reset=True)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def mcp_db_url(tenants_engine: Engine, database_url: str) -> Iterator[str]:
+    """The URL of the read-only login, as the MCP server gets it."""
+    url = role_url(database_url)
+    ensure_login_role(tenants_engine, url)
+    yield url
+    with tenants_engine.begin() as connection:
+        connection.execute(text(f"DROP ROLE {MCP_ROLE}"))

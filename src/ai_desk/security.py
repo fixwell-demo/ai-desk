@@ -21,6 +21,10 @@ MAX_BODY_BYTES = 16 * 1024
 # Signed services send whole texts, which JSON escaping can make twelve bytes a character.
 MAX_SIGNED_BODY_BYTES = 64 * 1024
 SIGNED_PREFIX = "/api/v1/"
+MCP_PATH = "/mcp"
+MAX_MCP_BODY_BYTES = 64 * 1024
+# One MCP session is several requests, so it is counted apart from the other POSTs.
+MCP_REQUESTS_PER_MINUTE = 120
 
 
 def client_key(scope: Scope) -> str:
@@ -45,6 +49,12 @@ def _same_origin(origin: str, host: str) -> bool:
     except ValueError:
         return False
     return netloc.lower() == host.lower()
+
+
+def _body_cap(path: str, is_mcp: bool) -> int:
+    if is_mcp:
+        return MAX_MCP_BODY_BYTES
+    return MAX_SIGNED_BODY_BYTES if path.startswith(SIGNED_PREFIX) else MAX_BODY_BYTES
 
 
 class SecurityHeadersMiddleware:
@@ -86,9 +96,12 @@ class RequestGuardMiddleware:
     counts toward the rate limit.
     """
 
-    def __init__(self, app: ASGIApp, *, limiter: SlidingWindowLimiter) -> None:
+    def __init__(
+        self, app: ASGIApp, *, limiter: SlidingWindowLimiter, mcp_limiter: SlidingWindowLimiter
+    ) -> None:
         self.app = app
         self.limiter = limiter
+        self.mcp_limiter = mcp_limiter
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] == "http" and (refusal := self._refusal(scope)):
@@ -99,13 +112,20 @@ class RequestGuardMiddleware:
     def _refusal(self, scope: Scope) -> JSONResponse | None:
         headers = Headers(scope=scope)
         is_api = scope["path"].startswith("/api/")
+        is_mcp = scope["path"] == MCP_PATH or scope["path"].startswith(f"{MCP_PATH}/")
         is_api_post = is_api and scope["method"] == "POST"
-        if is_api_post and (wait := self.limiter.hit(client_key(scope))) is not None:
+        limiter = self.mcp_limiter if is_mcp else self.limiter if is_api_post else None
+        if limiter is not None and (wait := limiter.hit(client_key(scope))) is not None:
             return JSONResponse(
                 {"detail": "Too many requests"}, 429, headers={"Retry-After": str(wait)}
             )
         origin = headers.get("origin")
-        if is_api and origin is not None and not _same_origin(origin, headers.get("host", "")):
+        # MCP clients other than browsers send no Origin, so one here is a web page's doing.
+        if (
+            (is_api or is_mcp)
+            and origin is not None
+            and not _same_origin(origin, headers.get("host", ""))
+        ):
             return JSONResponse({"detail": "Cross-origin request"}, 403)
         length = headers.get("content-length")
         # A chunked body has no size to check in advance.
@@ -114,7 +134,6 @@ class RequestGuardMiddleware:
         if length is not None:
             if not (length.isascii() and length.isdigit()):
                 return JSONResponse({"detail": "Invalid Content-Length"}, 400)
-            signed = scope["path"].startswith(SIGNED_PREFIX)
-            if int(length) > (MAX_SIGNED_BODY_BYTES if signed else MAX_BODY_BYTES):
+            if int(length) > _body_cap(scope["path"], is_mcp):
                 return JSONResponse({"detail": "Request body too large"}, 413)
         return None

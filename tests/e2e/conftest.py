@@ -10,6 +10,7 @@ import uvicorn
 from anthropic import AsyncAnthropic
 from claude_replay import ReplayTransport, replay_client
 from conftest import REPORTS_DIR, build_settings
+from fastapi import FastAPI
 from playwright.sync_api import Page, ViewportSize
 from pytest_playwright.pytest_playwright import CreateContextCallback
 from sqlalchemy import Engine
@@ -34,11 +35,14 @@ def serve(
     claude_client: AsyncAnthropic | None,
     *,
     reports_dir: Path = REPORTS_DIR,
+    app: FastAPI | None = None,
 ) -> Iterator[str]:
-    settings = build_settings(
-        database_url=database_url, requests_per_minute=1000, reports_dir=reports_dir
-    )
-    app = create_app(settings, claude_client=claude_client)
+    """`app`: one that the caller has built, to look into its state or give it other settings."""
+    if app is None:
+        settings = build_settings(
+            database_url=database_url, requests_per_minute=1000, reports_dir=reports_dir
+        )
+        app = create_app(settings, claude_client=claude_client)
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=0, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
