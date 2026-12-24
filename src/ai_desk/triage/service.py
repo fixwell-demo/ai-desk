@@ -1,0 +1,206 @@
+"""Decides between a live run and a stored one, and records what a live run cost."""
+
+import hashlib
+import hmac
+import logging
+import re
+from datetime import timedelta
+from typing import Literal
+from uuid import UUID
+
+from anthropic import AsyncAnthropic
+from fastapi import HTTPException
+from pydantic import BaseModel
+from sqlalchemy import func, select
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from ai_desk.config import Settings
+from ai_desk.models import TriageRun
+from ai_desk.triage.agent import Status, TriageOutcome, run_triage
+from ai_desk.triage.directory import Directory
+from ai_desk.triage.limits import LiveSlots
+from ai_desk.triage.masking import mask_inquiry, mask_text
+from ai_desk.triage.pricing import TokenUsage
+from ai_desk.triage.samples import RunSource, Sample, ToolCallSummary
+from ai_desk.triage.schemas import Inquiry, TriageResult
+from ai_desk.triage.tools import TOOLS
+
+logger = logging.getLogger(__name__)
+
+MAX_CONCURRENT_LIVE = 2
+
+Mode = Literal["live", "replay", "unavailable"]
+Reason = Literal["live", "no_api_key", "daily_budget_reached", "visitor_limit_reached", "busy"]
+
+# NUL and lone surrogates: Postgres cannot store them.
+_UNSTORABLE = re.compile("[\x00\ud800-\udfff]")
+
+
+class TriageResponse(BaseModel):
+    mode: Mode
+    reason: Reason
+    stored_run_source: RunSource | None = None
+    status: Status | None = None
+    error_code: str | None = None
+    result: TriageResult | None = None
+    customer_known: bool = False
+    tool_calls: list[ToolCallSummary] = []
+    model: str | None = None
+    usage: TokenUsage | None = None
+    cost_usd: str | None = None
+    latency_ms: int | None = None
+    run_id: UUID | None = None
+
+
+def has_unstorable_text(text: str) -> bool:
+    return _UNSTORABLE.search(text) is not None
+
+
+def hash_ip(secret: bytes, ip: str) -> str:
+    return hmac.new(secret, ip.encode(), hashlib.sha256).hexdigest()
+
+
+async def _reached_limit(
+    sessionmaker: async_sessionmaker[AsyncSession], settings: Settings, ip_hash: str
+) -> Reason | None:
+    # The database's clock throughout: it is the one that stamps created_at.
+    spent_today = select(func.coalesce(func.sum(TriageRun.cost_usd), 0)).where(
+        TriageRun.created_at >= func.date_trunc("day", func.now(), "UTC")
+    )
+    visitor_runs = select(func.count()).where(
+        TriageRun.ip_hash == ip_hash, TriageRun.created_at > func.now() - timedelta(hours=1)
+    )
+    async with sessionmaker() as session:
+        if (await session.execute(spent_today)).scalar_one() >= settings.daily_budget_usd:
+            return "daily_budget_reached"
+        if (await session.execute(visitor_runs)).scalar_one() >= settings.live_runs_per_hour:
+            return "visitor_limit_reached"
+    return None
+
+
+def _storable(text: str) -> str:
+    return mask_text(_UNSTORABLE.sub("", text))
+
+
+def _tool_calls(outcome: TriageOutcome) -> list[ToolCallSummary]:
+    known = {tool["name"] for tool in TOOLS}
+    # The name comes from the model: repeat only the ones that exist.
+    return [
+        ToolCallSummary(name=c.name if c.name in known else "unknown", is_error=c.is_error)
+        for c in outcome.tool_calls
+    ]
+
+
+async def _store(
+    sessionmaker: async_sessionmaker[AsyncSession],
+    outcome: TriageOutcome,
+    inquiry: Inquiry,
+    *,
+    sample_id: str | None,
+    ip_hash: str,
+) -> UUID:
+    result = outcome.result
+    if result is not None:
+        result = result.model_copy(
+            update={
+                "summary": _storable(result.summary),
+                "draft_reply": _storable(result.draft_reply),
+            }
+        )
+    run = TriageRun(
+        sample_id=sample_id,
+        inquiry=mask_inquiry(inquiry),
+        status=outcome.status,
+        error_code=outcome.error_code,
+        result=result.model_dump() if result else None,
+        tool_calls=[call.model_dump() for call in _tool_calls(outcome)],
+        model=outcome.model,
+        input_tokens=outcome.usage.input_tokens,
+        output_tokens=outcome.usage.output_tokens,
+        cache_read_input_tokens=outcome.usage.cache_read_input_tokens,
+        cache_creation_input_tokens=outcome.usage.cache_creation_input_tokens,
+        cost_usd=outcome.cost_usd,
+        latency_ms=outcome.latency_ms,
+        ip_hash=ip_hash,
+    )
+    async with sessionmaker() as session:
+        session.add(run)
+        await session.commit()
+    return run.id
+
+
+def _not_live(reason: Reason, sample: Sample | None) -> TriageResponse:
+    # A stored run answers only for its own sample: for any other text it would mislead.
+    if sample is None:
+        return TriageResponse(mode="unavailable", reason=reason)
+    stored = sample.stored_run
+    return TriageResponse(
+        mode="replay",
+        reason=reason,
+        stored_run_source=stored.source,
+        status="ok",
+        result=stored.result,
+        customer_known=stored.customer_known,
+        tool_calls=stored.tool_calls,
+        model=stored.model,
+        usage=stored.usage,
+        cost_usd=f"{stored.cost_usd:.6f}",
+        latency_ms=stored.latency_ms,
+    )
+
+
+async def triage(
+    inquiry: Inquiry,
+    *,
+    sample: Sample | None,
+    ip_hash: str,
+    settings: Settings,
+    client: AsyncAnthropic | None,
+    sessionmaker: async_sessionmaker[AsyncSession],
+    directory: Directory,
+    slots: LiveSlots,
+) -> TriageResponse:
+    if client is None:
+        return _not_live("no_api_key", sample)
+    try:
+        if reason := await _reached_limit(sessionmaker, settings, ip_hash):
+            return _not_live(reason, sample)
+        if not slots.try_acquire():
+            return _not_live("busy", sample)
+        try:
+            # Read again with the slot held: runs that finished meanwhile are now counted,
+            # so the caps can be passed only by the runs still in flight.
+            if reason := await _reached_limit(sessionmaker, settings, ip_hash):
+                return _not_live(reason, sample)
+            outcome = await run_triage(
+                client, inquiry, model=settings.anthropic_model, directory=directory
+            )
+            # A run that could not be counted is not returned as if it had been.
+            run_id = await _store(
+                sessionmaker,
+                outcome,
+                inquiry,
+                sample_id=sample.id if sample else None,
+                ip_hash=ip_hash,
+            )
+        finally:
+            slots.release()
+    except SQLAlchemyError as error:
+        # Only the type: database messages can quote the row and the connection.
+        logger.error("Triage database access failed: %s", type(error).__name__)
+        raise HTTPException(status_code=500, detail="Internal Server Error") from None
+    return TriageResponse(
+        mode="live",
+        reason="live",
+        status=outcome.status,
+        error_code=outcome.error_code,
+        result=outcome.result,
+        customer_known=outcome.customer_id is not None,
+        tool_calls=_tool_calls(outcome),
+        model=outcome.model,
+        usage=outcome.usage,
+        cost_usd=f"{outcome.cost_usd:.6f}",
+        latency_ms=outcome.latency_ms,
+        run_id=run_id,
+    )

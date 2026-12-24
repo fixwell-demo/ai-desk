@@ -26,4 +26,5 @@ USER app
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=3 \
     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
-CMD ["uvicorn", "ai_desk.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+# No access log: it would record every visitor's IP address.
+CMD ["uvicorn", "ai_desk.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

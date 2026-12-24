@@ -21,9 +21,14 @@ typecheck:
 db:
 	docker compose up -d --wait db
 
+# Tests empty tables and roll migrations back, so they get a database of their own:
+# TEST_DATABASE_URL, or ai_desk_test beside the development one.
 test: db
-	$(RUN) alembic upgrade head
-	$(RUN) pytest
+	@docker compose exec -T db psql -U ai_desk -d ai_desk -tAc \
+		"SELECT 1 FROM pg_database WHERE datname = 'ai_desk_test'" | grep -q 1 \
+		|| docker compose exec -T db createdb -U ai_desk ai_desk_test
+	$(RUN) sh -c 'export DATABASE_URL="$${TEST_DATABASE_URL:-$${DATABASE_URL%/*}/ai_desk_test}"; \
+		alembic upgrade head && pytest'
 
 # pip-audit does not read uv.lock, so audit a hashed export of it.
 audit:

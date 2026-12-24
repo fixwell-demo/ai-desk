@@ -25,6 +25,13 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://ai_desk:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/ai_desk
       APP_ENV: local
+      # Empty means no live calls: the app then replays stored runs.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
+      DAILY_BUDGET_USD: ${DAILY_BUDGET_USD:-}
+      LIVE_RUNS_PER_HOUR: ${LIVE_RUNS_PER_HOUR:-5}
+      REQUESTS_PER_MINUTE: ${REQUESTS_PER_MINUTE:-30}
+      IP_HASH_SECRET: ${IP_HASH_SECRET:-}
     depends_on:
       db:
         condition: service_healthy
