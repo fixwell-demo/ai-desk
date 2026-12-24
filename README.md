@@ -172,6 +172,26 @@ run. The cassettes are currently hand-written to the API's response shape and ma
 `"recorded": false`; `make record` replaces the main scenarios with real responses
 once a key is configured.
 
+## Deployment
+
+The service runs at https://ai.fixwelldemo.com on the lab's server. `deploy/compose.yml`
+is the production file and `deploy/README.md` explains it and lists the variables the
+server's `.env` needs.
+
+- On a push to `main`, CI builds the image, pushes it to
+  `ghcr.io/fixwell-demo/ai-desk` tagged with the commit, and hands `deploy/compose.yml`
+  to the server over SSH. The server checks the file against its policy before using it.
+- A one-shot `migrate` service prepares the database as its admin: migrations, the
+  bundled examples and two logins. The app then runs as a login that may read and write
+  rows and nothing else, and never receives the admin's password. The MCP server reads
+  through a third login that may only `SELECT` two views.
+- Containers run as non-root users on a read-only file system with all capabilities
+  dropped. Only the app is on the proxy's network.
+- Behind the proxy, a visitor is counted by the address Cloudflare reports
+  (`CLIENT_IP_HEADER`), stored only as a keyed hash.
+- Every night a `reset` service removes stored uploads and visitor-created queue items
+  and restores the examples.
+
 ## Configuration
 
 Settings come from environment variables. Copy `.env.example` to `.env` and fill it
