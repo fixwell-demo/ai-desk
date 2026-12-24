@@ -161,6 +161,6 @@ def runs_engine(database_url: str) -> Iterator[Engine]:
     command.upgrade(Config(ALEMBIC_INI), "head")
     engine = create_engine(database_url)
     with engine.begin() as connection:
-        connection.execute(text("TRUNCATE triage_runs"))
+        connection.execute(text("TRUNCATE triage_runs CASCADE"))
     yield engine
     engine.dispose()
