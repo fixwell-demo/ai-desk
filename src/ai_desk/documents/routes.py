@@ -65,7 +65,9 @@ async def _single_file(headers: Headers, body: bytes) -> bytes:
 def _extractor(request: Request) -> Extractor:
     state = request.app.state
     return Extractor(
-        ip_hash=hash_ip(state.ip_hash_secret, client_key(request.scope)),
+        ip_hash=hash_ip(
+            state.ip_hash_secret, client_key(request.scope, state.settings.client_ip_header)
+        ),
         settings=state.settings,
         client=state.claude_client,
         sessionmaker=state.sessionmaker,

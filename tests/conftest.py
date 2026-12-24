@@ -111,6 +111,8 @@ def build_settings(
     mcp_token_harbourside: str | None = None,
     public_hosts: str = "localhost,127.0.0.1",
     upload_dir: Path = UNUSED_UPLOAD_DIR,
+    client_ip_header: str | None = None,
+    public_base_url: str | None = None,
 ) -> Settings:
     secrets = {name: SecretStr(value) for name, value in (hmac_secrets or {}).items()}
     # Every value that .env could supply is pinned. Above all the key: no test may
@@ -121,6 +123,8 @@ def build_settings(
         mcp_token_fixwell=SecretStr(mcp_token_fixwell) if mcp_token_fixwell else None,
         mcp_token_harbourside=SecretStr(mcp_token_harbourside) if mcp_token_harbourside else None,
         public_hosts=public_hosts,
+        client_ip_header=client_ip_header,
+        public_base_url=public_base_url,
         environment=environment,
         anthropic_api_key=None,
         anthropic_model="claude-haiku-5-5",
@@ -152,6 +156,8 @@ def make_client(tmp_path: Path) -> Iterator[ClientFactory]:
         hmac_secrets: dict[str, str] | None = None,
         clock: Callable[[], float] = time.time,
         upload_dir: Path = tmp_path / "uploads",
+        client_ip_header: str | None = None,
+        public_base_url: str | None = None,
         **mcp: str | None,
     ) -> TestClient:
         settings = build_settings(
@@ -163,6 +169,8 @@ def make_client(tmp_path: Path) -> Iterator[ClientFactory]:
             reports_dir=reports_dir,
             hmac_secrets=hmac_secrets,
             upload_dir=upload_dir,
+            client_ip_header=client_ip_header,
+            public_base_url=public_base_url,
             **mcp,  # pyright: ignore[reportArgumentType]
         )
         client = TestClient(

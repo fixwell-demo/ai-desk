@@ -123,6 +123,7 @@ def create_app(
         RequestGuardMiddleware,
         limiter=limiter,
         mcp_limiter=SlidingWindowLimiter(MCP_REQUESTS_PER_MINUTE),
+        ip_header=settings.client_ip_header,
     )
     app.add_middleware(SecurityHeadersMiddleware, hsts=production)
     app.mount("/static", StaticFiles(directory=PACKAGE_DIR / "static"), name="static")

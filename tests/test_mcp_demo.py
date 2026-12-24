@@ -15,7 +15,7 @@ from test_mcp_server import FIXWELL, HARBOURSIDE, row_counts
 
 from ai_desk.mcp_server import demo as mcp_demo
 from ai_desk.security import MCP_REQUESTS_PER_MINUTE
-from ai_desk.triage.limits import LiveSlots
+from ai_desk.triage.limits import LiveSlots, SlidingWindowLimiter
 
 pytestmark = pytest.mark.integration
 
@@ -198,6 +198,50 @@ def test_landing_page_links_to_it(demo: TestClient) -> None:
 
     assert 'href="/mcp-demo"' in page
     assert "built, runs locally" in page
+
+
+def test_configured_base_url_is_the_endpoint(make_client: ClientFactory, mcp_db_url: str) -> None:
+    # Behind a proxy that ends TLS the request itself says http.
+    client = make_client(
+        mcp_db_readonly_url=mcp_db_url,
+        mcp_token_fixwell=FIXWELL_TOKEN,
+        public_base_url="https://ai.example.com",
+    )
+
+    page = client.get("/mcp-demo").text
+
+    assert "https://ai.example.com/mcp</code>" in page
+    assert "fixwell-desk https://ai.example.com/mcp --header" in page
+    assert "http://testserver" not in page
+
+
+def test_the_demo_call_is_counted_against_the_visitor_behind_the_proxy(
+    make_client: ClientFactory, mcp_db_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = make_client(
+        mcp_db_readonly_url=mcp_db_url,
+        mcp_token_fixwell=FIXWELL_TOKEN,
+        client_ip_header="cf-connecting-ip",
+    )
+    counted: list[str] = []
+    hit = SlidingWindowLimiter.hit
+
+    def noting(limiter: SlidingWindowLimiter, key: str) -> int | None:
+        counted.append(key)
+        return hit(limiter, key)
+
+    monkeypatch.setattr(SlidingWindowLimiter, "hit", noting)
+
+    response = client.post(
+        "/api/mcp-demo/call",
+        json={"tenant": "fixwell", "tool": "jobs_summary", "arguments": {}},
+        headers={"cf-connecting-ip": "198.51.100.23"},
+    )
+
+    assert response.status_code == 200, response.text
+    # The page's own POST, then the requests the client makes to /mcp.
+    assert len(counted) > 1
+    assert set(counted) == {"198.51.100.23"}
 
 
 def test_script_is_served(demo: TestClient) -> None:

@@ -161,13 +161,19 @@ async def call_tool(call: DemoCall, request: Request) -> dict[str, Any]:
     # without leaving the process. The visitor's address goes along, so that /mcp counts the
     # call against them.
     visitor = request.client.host if request.client else "unknown"
-    host = request.app.state.settings.public_host_list[0]
+    settings = request.app.state.settings
+    headers = {"Authorization": f"Bearer {token.decode()}"}
+    # Behind a proxy the address is in a header, which goes along for the same reason.
+    name = settings.client_ip_header
+    if name and (address := request.headers.get(name)) is not None:
+        headers[name] = address
+    host = settings.public_host_list[0]
     started = time.perf_counter()
     try:
         async with (
             httpx2.AsyncClient(
                 transport=httpx2.ASGITransport(app=request.app, client=(visitor, 0)),
-                headers={"Authorization": f"Bearer {token.decode()}"},
+                headers=headers,
                 event_hooks={"request": [keep_the_call], "response": [keep_a_refusal]},
                 timeout=CALL_TIMEOUT_SECONDS,
             ) as http,
@@ -213,8 +219,9 @@ def page_context(request: Request) -> dict[str, Any]:
     service: McpService | None = request.app.state.mcp
     if service is None:
         return {"companies": [], "endpoint": None}
-    # Scheme and host as the visitor's request had them. Autoescaped by the template.
-    endpoint = str(request.base_url).rstrip("/") + MCP_PATH
+    # Without a configured address, as the visitor's request had it. Autoescaped by the template.
+    base = request.app.state.settings.public_base_url or str(request.base_url).rstrip("/")
+    endpoint = base + MCP_PATH
     companies: list[dict[str, str]] = []
     for slug, (name, tenant) in COMPANIES.items():
         token = service.tokens.get(tenant)

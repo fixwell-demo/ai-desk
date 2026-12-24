@@ -1,0 +1,142 @@
+# Production, on the Fixwell server. The rules it has to keep to are in
+# docs/deploying-a-project.md of fixwell-demo/infra; how this file is used, and the variables
+# /opt/fixwell/ai-desk/.env needs, are in README.md beside it.
+services:
+  ai-desk:
+    image: ghcr.io/fixwell-demo/ai-desk:${IMAGE_TAG:?}
+    # Only serves, with a login that may only work with rows: `migrate` has prepared the
+    # database, and the admin's password never reaches this container.
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 200
+    networks: [edge, internal]
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    # Listed one by one, so that the container gets these from .env and nothing else.
+    # Empty means not set: that feature is off, or has its default. The database passwords
+    # and IP_HASH_SECRET are required: the deploy fails and names the one that is missing.
+    environment:
+      APP_ENV: production
+      PUBLIC_HOSTS: ai.fixwelldemo.com
+      PUBLIC_BASE_URL: https://ai.fixwelldemo.com
+      # The server takes connections from Cloudflare only, which sets this header itself.
+      CLIENT_IP_HEADER: cf-connecting-ip
+      DATABASE_URL: postgresql+psycopg://ai_desk_app:${APP_DB_PASSWORD:-}@db:5432/ai_desk
+      MCP_DB_READONLY_URL: postgresql+psycopg://ai_desk_mcp:${MCP_DB_PASSWORD:-}@db:5432/ai_desk
+      IP_HASH_SECRET: ${IP_HASH_SECRET:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
+      DAILY_BUDGET_USD: ${DAILY_BUDGET_USD:-}
+      LIVE_RUNS_PER_HOUR: ${LIVE_RUNS_PER_HOUR:-}
+      REQUESTS_PER_MINUTE: ${REQUESTS_PER_MINUTE:-}
+      HMAC_SECRET_AUTOMATION: ${HMAC_SECRET_AUTOMATION:-}
+      HMAC_SECRET_OPS_APP: ${HMAC_SECRET_OPS_APP:-}
+      MCP_TOKEN_FIXWELL: ${MCP_TOKEN_FIXWELL:-}
+      MCP_TOKEN_HARBOURSIDE: ${MCP_TOKEN_HARBOURSIDE:-}
+    healthcheck:
+      # The slim image has neither wget nor curl.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=edge
+      - traefik.http.routers.ai-desk.rule=Host(`ai.fixwelldemo.com`)
+      - traefik.http.routers.ai-desk.entrypoints=websecure
+      - traefik.http.routers.ai-desk.tls=true
+      - traefik.http.services.ai-desk.loadbalancer.server.port=8000
+
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: unless-stopped
+    # The image's own postgres user. Started as root it would need capabilities to switch to it.
+    user: "70:70"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    networks: [internal]
+    volumes:
+      - db:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: ai_desk_admin
+      POSTGRES_DB: ai_desk
+      # Read when the volume is first filled, and not again.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    healthcheck:
+      # Over TCP, so the temporary server used during first initialisation does not count.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ai_desk_admin", "-d", "ai_desk"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Runs once at each deploy, before the app: migrations, examples and the two logins, as the
+  # database admin. A step that fails, fails the deploy.
+  migrate:
+    image: ghcr.io/fixwell-demo/ai-desk:${IMAGE_TAG:?}
+    command: ["/app/docker/migrate.sh"]
+    restart: "no"
+    user: "10001:10001"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    networks: [internal]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMIN_DATABASE_URL: postgresql+psycopg://ai_desk_admin:${POSTGRES_PASSWORD:-}@db:5432/ai_desk
+      # The logins to make, with their passwords.
+      DATABASE_URL: postgresql+psycopg://ai_desk_app:${APP_DB_PASSWORD:-}@db:5432/ai_desk
+      MCP_DB_READONLY_URL: postgresql+psycopg://ai_desk_mcp:${MCP_DB_PASSWORD:-}@db:5432/ai_desk
+    # The image's check asks the web server, which this service does not run.
+    healthcheck:
+      disable: true
+
+  # Run by the server every night: docker compose run --rm -T reset
+  reset:
+    image: ghcr.io/fixwell-demo/ai-desk:${IMAGE_TAG:?}
+    profiles: [reset]
+    command: ["python", "-m", "ai_desk.maintenance", "reset"]
+    user: "10001:10001"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    networks: [internal]
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://ai_desk_admin:${POSTGRES_PASSWORD:-}@db:5432/ai_desk
+
+networks:
+  edge:
+    external: true
+  internal:
+
+volumes:
+  db:
+  uploads:

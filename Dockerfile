@@ -15,16 +15,18 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-editable
 
 FROM python:3.12-slim
-RUN useradd --system --uid 10001 --no-create-home app
+LABEL org.opencontainers.image.source=https://github.com/fixwell-demo/ai-desk
+# Group and user with fixed ids, so that a Compose file can name the pair.
+RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --no-create-home app
 # Uploaded documents: outside the application, and writable by nobody else.
-RUN install -d -m 0700 -o app /data/uploads
+RUN install -d -m 0700 -o app -g app /data/uploads
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY evals ./evals
 COPY reports ./reports
-COPY --chmod=755 docker/entrypoint.sh ./docker/entrypoint.sh
+COPY --chmod=755 docker/entrypoint.sh docker/migrate.sh ./docker/
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 EVALS_DIR=/app/evals REPORTS_DIR=/app/reports UPLOAD_DIR=/data/uploads
 USER app
 EXPOSE 8000
