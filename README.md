@@ -24,7 +24,7 @@ and all data is made up.
 | Triage agent with tools and a human approval step | built, runs locally |
 | MCP server with a read-only, least-privilege database role | built, runs locally |
 | Prompt-injection test set and its results | structural tests built; model resistance pending a live run |
-| Photos and PDFs extracted into validated JSON | planned |
+| Photos and PDFs extracted into validated JSON | built, runs locally |
 | Voice receptionist in the browser with barge-in | planned |
 | Per-visitor and daily spend caps with replay fallback | built, runs locally |
 
@@ -62,6 +62,37 @@ person approves, edits or rejects it.
 - Deliveries are idempotent on the event id, and a decision is recorded exactly once.
 - http://localhost:8600/approvals shows the queue read-only. Submitted text is shown
   only for the bundled examples (`make seed`), with contact details and names masked.
+
+## Document extraction
+
+A scanned invoice, receipt or job sheet (PNG, JPEG, or a PDF of up to five pages, at
+most 5 MB) is read into named fields at http://localhost:8600/extract.
+
+- **Upload handling**: the type is decided from the file's own bytes; the file name and
+  the content type sent by the browser are ignored and never stored. Images are never
+  decoded: their size is read from the header. A PDF is checked in a separate process,
+  strictly: the page tree is walked and must agree with its own counts, and encryption,
+  scripts, embedded files, launch actions, form fields, annotations other than plain
+  links, incremental updates and anything the parser warns about are refused. This
+  refuses many ordinary PDFs too (files with object or cross-reference streams, signed
+  or annotated files, most office exports); a photo or screenshot of the page works
+  instead. The file is stored under a random name outside the web root and served back
+  with `nosniff` and a sandbox policy. `make purge-uploads` deletes uploads older than
+  twelve hours.
+- **Cost bound**: before the paid call, the API's token-counting endpoint is asked how
+  large the request is. A document over the reserved allowance is refused without
+  spending, so a file that one parser reads as one page and another as hundreds cannot
+  cost more than was reserved.
+- **Extraction**: Claude's vision returns a structure validated by Pydantic
+  (`src/ai_desk/documents/schemas.py`). The model is told to copy what is printed and
+  to list a field as unreadable instead of guessing.
+- **Checks**: the server then checks the arithmetic itself: lines against the
+  subtotal, quantity times unit price, subtotal plus tax against the total, and the
+  dates. One of the four bundled samples has a total that does not add up, so the
+  check has something to catch.
+- The same daily budget and per-visitor limit as the triage apply, counted together.
+  Without `ANTHROPIC_API_KEY` an upload is refused before it is stored, and the
+  samples show hand-written examples, labelled as such.
 
 ## MCP server
 
