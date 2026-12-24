@@ -4,6 +4,7 @@ import base64
 import logging
 import time
 from decimal import Decimal
+from typing import Literal
 
 import anthropic
 from anthropic import AsyncAnthropic, transform_schema
@@ -11,6 +12,7 @@ from anthropic.types import (
     DocumentBlockParam,
     ImageBlockParam,
     Message,
+    MessageParam,
     OutputConfigParam,
     TextBlockParam,
 )
@@ -23,12 +25,15 @@ from ai_desk.triage.pricing import TokenUsage, cost_usd
 
 logger = logging.getLogger(__name__)
 
+# The count is free and small; a slow one is not worth waiting for.
+COUNT_TIMEOUT_SECONDS = 10.0
 # Thirty lines at their longest are about 4000 tokens of JSON; a usual document needs under
 # 1500, which leaves room for thinking at low effort.
 MAX_TOKENS = 4096
-# Worst case of input tokens, used where the real usage is not known. A PDF page is an image
-# of at most 1568 visual tokens plus its text, which the validator holds to 6000 characters
-# (taken as at most a token each): under 8000. An image upload is at most 4784 visual tokens.
+# The input a document is allowed. The API's own count enforces it before anything is paid;
+# the validator's cap of 6000 characters a page only refuses the obvious cases earlier.
+# A PDF page is an image of at most 1568 visual tokens plus its text, so 8000 holds a dense
+# page. An image upload is at most 4784 visual tokens.
 PAGE_TOKENS = 8_000
 # The system prompt, the schema and the closing sentence.
 OVERHEAD_TOKENS = 2_000
@@ -60,10 +65,15 @@ OUTPUT_CONFIG: OutputConfigParam = {
 }
 
 
+ExtractionError = ErrorCode | Literal["too_many_tokens"]
+
+
 class ExtractionOutcome(BaseModel):
     status: Status
     result: DocumentExtraction | None
-    error_code: ErrorCode | None
+    error_code: ExtractionError | None
+    # False when the run stopped at the count: nothing was spent and the model saw nothing.
+    sent: bool
     model: str
     usage: TokenUsage
     # Measured tokens at their price, plus the worst case for an unmetered attempt.
@@ -73,13 +83,17 @@ class ExtractionOutcome(BaseModel):
     latency_ms: int
 
 
+def input_allowance(pages: int) -> int:
+    return OVERHEAD_TOKENS + pages * PAGE_TOKENS
+
+
 def extraction_reservation_usd(model: str, pages: int) -> Decimal:
     """The most one extraction is taken to cost; held against the budget while it runs.
 
     For claude-haiku-5-5 and one page: (10000 input tokens x USD 0.10 + 4096 output tokens x
     USD 0.50) / 1,000,000 = USD 0.003048; for five pages USD 0.006248.
     """
-    usage = TokenUsage(input_tokens=OVERHEAD_TOKENS + pages * PAGE_TOKENS, output_tokens=MAX_TOKENS)
+    usage = TokenUsage(input_tokens=input_allowance(pages), output_tokens=MAX_TOKENS)
     return cost_usd(model, usage)
 
 
@@ -113,6 +127,22 @@ def _read_answer(response: Message) -> tuple[DocumentExtraction | None, ErrorCod
             return None, "invalid_output"
 
 
+async def _count_input(client: AsyncAnthropic, messages: list[MessageParam], *, model: str) -> int:
+    """The API's count of the very request that would be paid for."""
+    counted = await client.messages.count_tokens(
+        model=model,
+        system=SYSTEM,
+        messages=messages,
+        output_config=OUTPUT_CONFIG,
+        timeout=COUNT_TIMEOUT_SECONDS,
+    )
+    tokens: object = counted.input_tokens
+    # The SDK does not validate responses.
+    if type(tokens) is not int:
+        raise TypeError("the count is not a number")
+    return tokens
+
+
 async def run_extraction(
     client: AsyncAnthropic, document: Document, *, model: str
 ) -> ExtractionOutcome:
@@ -121,15 +151,17 @@ async def run_extraction(
     started = time.perf_counter()
     usage = TokenUsage()
     unmetered = 0
+    sent = False
 
     def finish(
-        result: DocumentExtraction | None = None, error_code: ErrorCode | None = None
+        result: DocumentExtraction | None = None, error_code: ExtractionError | None = None
     ) -> ExtractionOutcome:
         status: Status = "ok" if result else "refused" if error_code == "refusal" else "error"
         return ExtractionOutcome(
             status=status,
             result=result,
             error_code=error_code,
+            sent=sent,
             model=model,
             usage=usage,
             cost_usd=cost_usd(model, usage) + unmetered * worst_case,
@@ -137,22 +169,37 @@ async def run_extraction(
             latency_ms=round((time.perf_counter() - started) * 1000),
         )
 
-    def failed(error_code: ErrorCode, error: Exception) -> ExtractionOutcome:
+    def failed(error_code: ExtractionError, error: Exception) -> ExtractionOutcome:
         # Only the type: messages can quote the request or the response.
         logger.warning("Extraction API call failed: %s", type(error).__name__)
         return finish(error_code=error_code)
 
+    messages: list[MessageParam] = [
+        {
+            "role": "user",
+            "content": [_content_block(document), {"type": "text", "text": USER_TEXT}],
+        }
+    ]
+    # Without a count nothing is paid for: any failure here ends the run.
+    try:
+        tokens = await _count_input(client, messages, model=model)
+    except anthropic.APITimeoutError as error:
+        return failed("timeout", error)
+    except anthropic.RateLimitError as error:
+        return failed("rate_limited", error)
+    except Exception as error:
+        return failed("api_error", error)
+    if tokens > input_allowance(document.pages):
+        logger.info("Document over the allowance: %d input tokens", tokens)
+        return finish(error_code="too_many_tokens")
+
+    sent = True
     try:
         response = await client.messages.create(
             model=model,
             max_tokens=MAX_TOKENS,
             system=SYSTEM,
-            messages=[
-                {
-                    "role": "user",
-                    "content": [_content_block(document), {"type": "text", "text": USER_TEXT}],
-                }
-            ],
+            messages=messages,
             output_config=OUTPUT_CONFIG,
         )
     except anthropic.APITimeoutError as error:

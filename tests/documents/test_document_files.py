@@ -11,8 +11,12 @@ from documents_support import (
     make_jpeg,
     make_pdf,
     make_png,
+    page_tree_pdf,
     pdf_from_objects,
     png_chunk,
+    rewritten_by_pypdf,
+    updated_pdf,
+    xref_stream_pdf,
 )
 
 from ai_desk.documents import files
@@ -23,6 +27,9 @@ from ai_desk.documents.files import (
     read_file,
     save_file,
 )
+from ai_desk.documents.samples import load_document_samples
+
+SAMPLES = load_document_samples()
 
 
 @pytest.mark.parametrize(
@@ -44,8 +51,39 @@ from ai_desk.documents.files import (
             1,
             None,
         ),
+        (
+            make_pdf(catalog="/OpenAction << /S /GoTo /D [3 0 R /Fit] >>"),
+            "application/pdf",
+            1,
+            None,
+        ),
+        (
+            make_pdf(page="/Annots [<< /Subtype /Link /Dest [3 0 R /Fit] >>]"),
+            "application/pdf",
+            1,
+            None,
+        ),
+        (SAMPLES["job-sheet"].path.read_bytes(), "application/pdf", 2, None),
+        (rewritten_by_pypdf(SAMPLES["job-sheet"].path.read_bytes()), "application/pdf", 2, None),
+        (rewritten_by_pypdf(make_pdf(5, text="Parts")), "application/pdf", 5, None),
+        (make_pdf(catalog="/AcroForm << /Fields [] >>"), "application/pdf", 1, None),
     ],
-    ids=["png", "png-limits", "jpeg", "jpeg-limits", "pdf", "pdf-5", "pdf-destination", "pdf-link"],
+    ids=[
+        "png",
+        "png-limits",
+        "jpeg",
+        "jpeg-limits",
+        "pdf",
+        "pdf-5",
+        "pdf-destination",
+        "pdf-link",
+        "pdf-goto",
+        "pdf-link-dest",
+        "pdf-sample",
+        "pdf-other-producer",
+        "pdf-other-producer-5",
+        "pdf-empty-form",
+    ],
 )
 def test_accepted(data: bytes, media_type: str, pages: int, size: tuple[int, int] | None) -> None:
     document = inspect_file(data)
@@ -53,6 +91,36 @@ def test_accepted(data: bytes, media_type: str, pages: int, size: tuple[int, int
     assert (document.media_type, document.pages) == (media_type, pages)
     assert document.data == data
     assert (None if document.width is None else (document.width, document.height)) == size
+
+
+PAGE = "/Type /Page"
+JS = "<< /S /JavaScript /JS (app.alert) >>"
+
+
+def _shadow_object() -> bytes:
+    """An object defined a second time, which the table does not point at."""
+    shadow = f"1 0 obj\n<< /Type /Catalog /Pages 2 0 R /OpenAction {JS} >>\nendobj\n"
+    return make_pdf().replace(b"xref\n0", shadow.encode() + b"xref\n0", 1)
+
+
+def _unlisted_object() -> bytes:
+    hidden = b"99 0 obj\n<< /Type /Page >>\nendobj\n"
+    return make_pdf().replace(b"xref\n0", hidden + b"xref\n0", 1)
+
+
+def _table_from_one() -> bytes:
+    """Parses, but only after a warning: the table does not start at object 0."""
+    return make_pdf().replace(b"xref\n0 6\n0000000000 65535 f \n", b"xref\n1 5\n")
+
+
+def _stamp_with_text() -> bytes:
+    stream = "BT /F1 2 Tf 5 100 Td (words) Tj ET"
+    form = f"<< /Type /XObject /Subtype /Form /BBox [0 0 9 9] /Length {len(stream)} >>"
+    number = first_extra()
+    return make_pdf(
+        page=f"/Annots [<< /Subtype /Stamp /Rect [0 0 9 9] /AP << /N {number} 0 R >> >>]",
+        extra=(f"{form}\nstream\n{stream}\nendstream",),
+    )
 
 
 def _launch_by_reference() -> bytes:
@@ -130,6 +198,87 @@ REJECTED: dict[str, tuple[bytes, str]] = {
         "unreadable",
     ),
     "pdf-too-much-text": (make_pdf(text="word " * 2000), "unreadable"),
+    # A page tree that other parsers would count differently.
+    "tree-kid-foo": (page_tree_pdf([PAGE] + ["/Type /Foo"] * 599), "unreadable"),
+    "tree-kid-string": (page_tree_pdf([PAGE] + ["/Type (Page)"] * 99), "unreadable"),
+    "tree-kid-string-name": (page_tree_pdf([PAGE, "/Type (/Page)"]), "unreadable"),
+    "tree-kid-template": (page_tree_pdf([PAGE] + ["/Type /Template"] * 99), "unreadable"),
+    "tree-kid-untyped": (page_tree_pdf([PAGE, ""]), "unreadable"),
+    "tree-kid-page-with-kids": (page_tree_pdf([PAGE + " /Kids [3 0 R]"]), "unreadable"),
+    "tree-count-larger": (page_tree_pdf([PAGE] * 2, count=4), "unreadable"),
+    "tree-count-smaller": (page_tree_pdf([PAGE] * 3, count=1), "unreadable"),
+    "tree-same-page-twice": (
+        pdf_from_objects(
+            [
+                "<< /Type /Catalog /Pages 2 0 R >>",
+                "<< /Type /Pages /Kids [3 0 R 3 0 R] /Count 2 >>",
+                "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 9 9] >>",
+            ]
+        ),
+        "unreadable",
+    ),
+    "tree-600-pages": (page_tree_pdf([PAGE] * 600), "too_many_pages"),
+    # What one parser reads and another may not.
+    "incremental-update": (updated_pdf(f"/OpenAction {JS}"), "unreadable"),
+    "harmless-incremental-update": (updated_pdf(""), "unreadable"),
+    "two-eof-markers": (make_pdf(catalog="/X (%%EOF)"), "unreadable"),
+    "xref-stream": (xref_stream_pdf(), "unreadable"),
+    "object-stream": (xref_stream_pdf(object_stream=True), "unreadable"),
+    "shadow-object": (_shadow_object(), "unreadable"),
+    "unlisted-object": (_unlisted_object(), "unreadable"),
+    "parser-warning": (_table_from_one(), "unreadable"),
+    "duplicate-open-action": (
+        make_pdf(catalog=f"/OpenAction [3 0 R /Fit] /OpenAction {JS}"),
+        "unreadable",
+    ),
+    "duplicate-names": (
+        make_pdf(catalog=f"/Names << >> /Names << /JavaScript << /Names [(a) {JS}] >> >>"),
+        "unreadable",
+    ),
+    "junk-before-a-key": (make_pdf(catalog=f"/X @@ /OpenAction {JS}"), "unreadable"),
+    "duplicate-action-type": (
+        make_pdf(catalog="/OpenAction << /S /GoTo /D [3 0 R /Fit] /S /Launch /F (calc.exe) >>"),
+        "unreadable",
+    ),
+    "uri-open-action": (
+        make_pdf(catalog="/OpenAction << /S /URI /URI (https://example.com) >>"),
+        "active_content",
+    ),
+    "goto-then-uri": (
+        make_pdf(
+            catalog="/OpenAction << /S /GoTo /D [3 0 R /Fit] "
+            "/Next << /S /URI /URI (https://example.com) >> >>"
+        ),
+        "active_content",
+    ),
+    "goto-then-script": (
+        make_pdf(catalog=f"/OpenAction << /S /GoTo /D [3 0 R /Fit] /Next [{JS}] >>"),
+        "active_content",
+    ),
+    "link-then-script": (
+        make_pdf(
+            page="/Annots [<< /Subtype /Link /A << /S /URI /URI (https://example.com) "
+            f"/Next {JS} >> >>]"
+        ),
+        "active_content",
+    ),
+    "open-action-not-a-page": (make_pdf(catalog="/OpenAction [2 0 R /Fit]"), "active_content"),
+    "goto-by-name": (make_pdf(catalog="/OpenAction << /S /GoTo /D (top) >>"), "active_content"),
+    # Text that the page cap would not see.
+    "annotation-free-text": (
+        make_pdf(page="/Annots [<< /Subtype /FreeText /Contents (" + "word " * 50000 + ") >>]"),
+        "unreadable",
+    ),
+    "annotation-stamp": (_stamp_with_text(), "unreadable"),
+    "link-with-appearance": (
+        make_pdf(page="/Annots [<< /Subtype /Link /Dest [3 0 R /Fit] /AP << >> >>]"),
+        "unreadable",
+    ),
+    "link-without-target": (make_pdf(page="/Annots [<< /Subtype /Link >>]"), "unreadable"),
+    "form-fields": (
+        make_pdf(catalog="/AcroForm << /Fields [<< /FT /Tx /V (words) >>] >>"),
+        "unreadable",
+    ),
 }
 
 
@@ -152,6 +301,43 @@ def test_a_parse_that_takes_too_long_is_a_rejection(monkeypatch: pytest.MonkeyPa
         inspect_file(make_pdf())
 
     assert refusal.value.reason == "unreadable"
+
+
+PHOTO = "Try a photo or screenshot of the page instead."
+
+
+def test_a_probe_that_cannot_be_started_is_a_rejection(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    def fail(*args: object, **kwargs: object) -> None:
+        raise BlockingIOError(35, "Resource temporarily unavailable")
+
+    monkeypatch.setattr(files.subprocess, "run", fail)
+
+    with pytest.raises(RejectedFile) as refusal:
+        inspect_file(make_pdf())
+
+    assert refusal.value.reason == "unreadable"
+    assert "BlockingIOError" in caplog.text
+    assert "temporarily" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "name", ["pdf-garbage", "pdf-truncated", "pdf-zip", "object-stream", "annotation-stamp"]
+)
+def test_an_unreadable_pdf_suggests_a_picture(name: str) -> None:
+    with pytest.raises(RejectedFile) as refusal:
+        inspect_file(REJECTED[name][0])
+
+    assert refusal.value.message.endswith(PHOTO)
+
+
+@pytest.mark.parametrize("name", ["png-truncated", "jpeg-trailing", "pdf-encrypted"])
+def test_other_rejections_do_not_suggest_it(name: str) -> None:
+    with pytest.raises(RejectedFile) as refusal:
+        inspect_file(REJECTED[name][0])
+
+    assert PHOTO not in refusal.value.message
 
 
 # Storage

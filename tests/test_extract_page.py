@@ -26,6 +26,13 @@ def test_extract_page(client: TestClient) -> None:
         assert re.search(r'width="\d+"', image) and re.search(r'height="\d+"', image)
 
 
+def test_the_hint_says_which_pdfs_are_taken(client: TestClient) -> None:
+    assert (
+        "PNG or JPEG, or a simple PDF of up to 5 pages, at most 5 MB. Many PDFs saved by office "
+        "or signing software are refused: a photo or screenshot of the page works instead."
+    ) in client.get("/extract").text
+
+
 def test_every_form_control_has_a_label(client: TestClient) -> None:
     body = client.get("/extract").text
 

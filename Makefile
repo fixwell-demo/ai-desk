@@ -71,9 +71,10 @@ seed: db
 mcp-role: db
 	$(RUN) sh -c 'alembic upgrade head && python -m ai_desk.tenants ensure-login-role'
 
-# Deletes uploaded documents older than a day, and files without a run. Meant for a nightly job.
-purge-uploads: db
-	$(RUN) python -m ai_desk.documents purge
+# Deletes uploaded documents older than 12 hours, and files without a run. Meant to run every hour.
+# Inside the app container, which is what sees the volume the uploads are on.
+purge-uploads:
+	docker compose exec app python -m ai_desk.documents purge
 
 up:
 	docker compose up --build

@@ -1,16 +1,19 @@
+import importlib.util
 import json
 import re
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import pytest
 from claude_replay import replay_client
 from conftest import build_settings
-from documents_support import cassette, make_pdf
-from playwright.sync_api import Page, Route, expect
+from documents_support import cassette, counted, make_pdf
+from playwright.sync_api import Browser, Page, Route, expect
 from sqlalchemy import Engine
 
+from ai_desk.documents.files import inspect_file
 from ai_desk.documents.samples import load_document_samples
 from ai_desk.main import create_app
 from ai_desk.replay import ReplayTransport
@@ -167,12 +170,95 @@ def test_rejected_upload(
     problems[:] = [p for p in problems if not p.startswith("console: Failed to load resource")]
 
 
+def test_rejected_pdf(
+    page: Page, cassette_app: str, problems: list[str], screenshot: Screenshot
+) -> None:
+    page.goto(f"{cassette_app}/extract")
+    page.get_by_label("Upload my own").check()
+    page.get_by_label("Your document").set_input_files(
+        {"name": "a.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.7\nbroken\n%%EOF"}
+    )
+    submit(page)
+
+    expect(page.locator("#result")).to_contain_text("The file could not be read")
+    expect(page.locator("#result")).to_contain_text(
+        "Try a photo or screenshot of the page instead."
+    )
+    assert_fits(page)
+    screenshot("extract-rejected-pdf")
+    problems[:] = [p for p in problems if not p.startswith("console: Failed to load resource")]
+
+
+@pytest.mark.parametrize("viewport_name", ["phone"])
+def test_upload_hint_fits_with_a_wide_font(page: Page, replay_app: str) -> None:
+    page.set_viewport_size({"width": 320, "height": 640})
+    page.goto(f"{replay_app}/extract")
+    page.get_by_label("Upload my own").check()
+    expect(page.locator("#file-hint")).to_contain_text("a simple PDF of up to 5 pages")
+
+    page.evaluate("document.body.style.fontFamily = \"Verdana, 'DejaVu Sans', sans-serif\"")
+
+    assert_fits(page)
+
+
 def test_no_file_chosen(page: Page, cassette_app: str) -> None:
     page.goto(f"{cassette_app}/extract")
     page.get_by_label("Upload my own").check()
     submit(page)
 
     expect(page.locator("#result")).to_have_text("Choose a file first.")
+
+
+@pytest.fixture
+def oversize_app(runs_engine: Engine, database_url: str, tmp_path: Path) -> Iterator[str]:
+    """The count comes back over the allowance, so nothing more is asked."""
+    transport = ReplayTransport([counted(999_999)])
+    settings = build_settings(
+        database_url=database_url, requests_per_minute=1000, upload_dir=tmp_path / "uploads"
+    )
+    app = create_app(settings, claude_client=replay_client(transport))
+    with serve(database_url, None, app=app) as url:
+        yield url
+    assert transport.violations == []
+
+
+def test_a_document_over_the_allowance(
+    page: Page, oversize_app: str, screenshot: Screenshot
+) -> None:
+    page.goto(f"{oversize_app}/extract")
+    page.get_by_label("Upload my own").check()
+    page.get_by_label("Your document").set_input_files(SCAN)
+    submit(page)
+
+    expect(page.locator("#result")).to_have_text("This document is larger than the demo allows.")
+    assert_fits(page)
+    screenshot("extract-too-many-tokens")
+
+
+def _generator() -> ModuleType:
+    script = Path(__file__).resolve().parents[2] / "scripts" / "make_sample_documents.py"
+    spec = importlib.util.spec_from_file_location("make_sample_documents", script)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("pages", [1, 5])
+def test_a_pdf_printed_by_the_browser_is_accepted(browser: Browser, pages: int) -> None:
+    generator = _generator()
+    sheets = "".join(
+        f"<div class=paper style='break-after:page'><h1>Sheet {number}</h1>"
+        "<p><a href='https://example.com/'>a link</a></p></div>"
+        for number in range(1, pages + 1)
+    )
+    context = browser.new_context()
+    sheet = context.new_page()
+    sheet.set_content(generator.page(sheets, generator.JOB_SHEET_STYLE))
+    data = sheet.pdf(format="A5", print_background=True)
+    context.close()
+
+    assert inspect_file(data).pages == pages
 
 
 def hostile_response(url: str) -> dict[str, Any]:

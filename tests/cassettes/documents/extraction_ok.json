@@ -4,6 +4,15 @@
   "note": "Hand-written to the Messages API response shape; to be replaced by a recorded response.",
   "interactions": [
     {
+      "count_tokens": true,
+      "response": {
+        "status": 200,
+        "body": {
+          "input_tokens": 1900
+        }
+      }
+    },
+    {
       "response": {
         "status": 200,
         "body": {

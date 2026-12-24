@@ -5,6 +5,7 @@ claimed are never looked at. Images are not decoded; only their structure is wal
 """
 
 import json
+import logging
 import os
 import re
 import struct
@@ -17,6 +18,8 @@ from typing import Literal, get_args
 from uuid import UUID, uuid4
 
 from ai_desk.documents.pdf_probe import MAX_PAGES
+
+logger = logging.getLogger(__name__)
 
 MAX_FILE_BYTES = 5 * 1024 * 1024
 MIN_SIDE = 50
@@ -49,8 +52,8 @@ MESSAGES: dict[RejectReason, str] = {
     "too_many_pages": f"The PDF has more than {MAX_PAGES} pages.",
     "encrypted": "The PDF is encrypted or password protected.",
     "unreadable": (
-        "The file could not be read: it is damaged, holds something besides the document, "
-        "or has more text than this demo reads."
+        "The file could not be read: it is damaged or unusual in its structure, holds notes "
+        "or form fields beside its pages, or has more text than this demo reads."
     ),
     "active_content": "The PDF holds scripts, attached files or actions, which are not accepted.",
 }
@@ -78,11 +81,17 @@ _JPEG_FRAMES = frozenset(range(0xC0, 0xD0)) - {0xC4, 0xC8, 0xCC}
 _JPEG_AFTER_SCAN = re.compile(rb"\xff[^\x00\xd0-\xd7\xff]")
 
 
+# The check of a PDF refuses many ordinary ones: say what works instead.
+PICTURE_INSTEAD = "Try a photo or screenshot of the page instead."
+
+
 class RejectedFile(Exception):
-    def __init__(self, reason: RejectReason) -> None:
+    def __init__(self, reason: RejectReason, *, pdf: bool = False) -> None:
         super().__init__(reason)
         self.reason: RejectReason = reason
         self.message = MESSAGES[reason]
+        if pdf and reason == "unreadable":
+            self.message = f"{self.message} {PICTURE_INSTEAD}"
 
 
 @dataclass(frozen=True)
@@ -182,6 +191,10 @@ def _pdf(data: bytes) -> Document:
             check=True,
         )
         answer = json.loads(finished.stdout)
+    except OSError as error:
+        # No process to look with: nothing is accepted unseen.
+        logger.error("PDF probe could not be started: %s", type(error).__name__)
+        raise RejectedFile("unreadable") from None
     except (subprocess.SubprocessError, ValueError):
         raise RejectedFile("unreadable") from None
     if "pages" in answer:
@@ -198,10 +211,13 @@ def inspect_file(data: bytes) -> Document:
         raise RejectedFile("too_large")
     for signature, read in ((_PNG, _png), (_JPEG, _jpeg), (_PDF, _pdf)):
         if data.startswith(signature):
-            head = data[1:1024].lower()
-            if any(foreign in head for foreign in _FOREIGN):
-                raise RejectedFile("unreadable")
-            return read(data)
+            try:
+                head = data[1:1024].lower()
+                if any(foreign in head for foreign in _FOREIGN):
+                    raise RejectedFile("unreadable")
+                return read(data)
+            except RejectedFile as rejected:
+                raise RejectedFile(rejected.reason, pdf=signature == _PDF) from None
     raise RejectedFile("unsupported_type")
 
 

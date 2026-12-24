@@ -191,6 +191,13 @@
   }
 
   function render(data) {
+    if (data.error_code === "too_many_tokens") {
+      return [banner("This document is larger than the demo allows.", "error")];
+    }
+    // No document: the run stopped before the model was asked, so there is no answer to show.
+    if (data.mode === "live" && !data.document) {
+      return [banner(`This run did not produce a result (${data.error_code}).`, "error")];
+    }
     const nodes = [banner(modeText(data), data.mode)];
     if (data.mode !== "unavailable") {
       const columns = el("div", undefined, "doc-layout");

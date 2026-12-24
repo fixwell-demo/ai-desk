@@ -6,7 +6,15 @@ from typing import Any
 
 import pytest
 from claude_replay import CASSETTE_DIR, replay_client
-from documents_support import ANSWER, answering, cassette, make_jpeg, make_pdf, make_png
+from documents_support import (
+    ANSWER,
+    answering,
+    cassette,
+    counted,
+    make_jpeg,
+    make_pdf,
+    make_png,
+)
 from pydantic import ValidationError
 
 from ai_desk.documents.extract import (
@@ -45,7 +53,12 @@ def extract(
     ids=["png", "jpeg", "pdf"],
 )
 def test_request(data: bytes, block_type: str, media_type: str) -> None:
-    _, [request] = extract(cassette("extraction_ok"), data)
+    _, [counting, request] = extract(cassette("extraction_ok"), data)
+
+    # What is counted is what is paid for, but for the output cap the endpoint does not take.
+    assert set(counting) == set(request) - {"max_tokens"}
+    for key in counting:
+        assert json.dumps(counting[key]) == json.dumps(request[key])
 
     [message] = request["messages"]
     assert message["role"] == "user"
@@ -70,7 +83,7 @@ def test_request(data: bytes, block_type: str, media_type: str) -> None:
 
 
 def test_schema_stays_within_the_limits_of_structured_outputs() -> None:
-    _, [request] = extract(cassette("extraction_ok"))
+    _, [_, request] = extract(cassette("extraction_ok"))
     schema = request["output_config"]["format"]["schema"]
     objects = [schema, *schema["$defs"].values()]
 
@@ -151,23 +164,66 @@ def test_answers_the_schema_refuses(answer: dict[str, Any]) -> None:
     ],
 )
 def test_outcomes_without_a_result(name: str, status: str, error_code: str) -> None:
-    outcome, _ = extract(cassette(name)[:1])
+    outcome, _ = extract(cassette(name)[:2])
 
     assert (outcome.status, outcome.error_code, outcome.result) == (status, error_code, None)
 
 
 @pytest.mark.parametrize("name", ["timeout", "no_usage"])
 def test_an_attempt_without_usage_is_charged_at_its_worst(name: str) -> None:
-    outcome, _ = extract(cassette(name)[:1], make_pdf(3))
+    outcome, _ = extract(cassette(name)[:2], make_pdf(3))
 
     assert outcome.unmetered_attempts == 1
     assert outcome.cost_usd == extraction_reservation_usd(MODEL, 3)
 
 
 def test_a_status_error_is_not_charged() -> None:
-    outcome, _ = extract(cassette("server_error")[:1])
+    outcome, _ = extract(cassette("server_error")[:2])
 
     assert outcome.cost_usd == 0
+
+
+def with_count(count: dict[str, Any]) -> list[dict[str, Any]]:
+    return [count, cassette("extraction_ok")[1]]
+
+
+@pytest.mark.parametrize(("data", "allowance"), [(make_png(), 10_000), (make_pdf(5), 42_000)])
+def test_a_count_within_the_allowance_is_paid_for(data: bytes, allowance: int) -> None:
+    outcome, requests = extract(with_count(counted(allowance)), data)
+
+    assert (outcome.status, outcome.sent, len(requests)) == ("ok", True, 2)
+
+
+@pytest.mark.parametrize(("data", "tokens"), [(make_png(), 10_001), (make_pdf(5), 270_000)])
+def test_a_count_over_the_allowance_stops_the_run(data: bytes, tokens: int) -> None:
+    outcome, requests = extract(with_count(counted(tokens)), data)
+
+    assert (outcome.status, outcome.error_code, outcome.sent) == ("error", "too_many_tokens", False)
+    assert (outcome.cost_usd, outcome.unmetered_attempts, len(requests)) == (0, 0, 1)
+
+
+def refusal_to_count(status: int, kind: str) -> dict[str, Any]:
+    body = {"type": "error", "error": {"type": kind, "message": "no"}}
+    return {"count_tokens": True, "response": {"status": status, "body": body}}
+
+
+@pytest.mark.parametrize(
+    ("count", "error_code"),
+    [
+        (refusal_to_count(500, "api_error"), "api_error"),
+        (refusal_to_count(400, "invalid_request_error"), "api_error"),
+        (refusal_to_count(429, "rate_limit_error"), "rate_limited"),
+        ({"count_tokens": True, "timeout": True}, "timeout"),
+        (counted(None), "api_error"),
+        (counted("12"), "api_error"),
+        ({"count_tokens": True, "response": {"status": 200, "body": []}}, "api_error"),
+    ],
+)
+def test_no_paid_call_without_a_count(count: dict[str, Any], error_code: str) -> None:
+    outcome, requests = extract(with_count(count))
+
+    assert (outcome.status, outcome.error_code, outcome.sent) == ("error", error_code, False)
+    assert (outcome.cost_usd, len(requests)) == (0, 1)
 
 
 def test_reservation() -> None:
@@ -187,5 +243,6 @@ def test_extraction_cassettes_are_marked_as_hand_written_and_hold_no_headers() -
     for path in files:
         data = json.loads(path.read_text(encoding="utf-8"))
         assert data["recorded"] is False
-        assert all(set(item) == {"response"} for item in data["interactions"])
+        count, paid = data["interactions"]
+        assert set(count) == {"count_tokens", "response"} and set(paid) == {"response"}
         assert all(set(item["response"]) == {"status", "body"} for item in data["interactions"])

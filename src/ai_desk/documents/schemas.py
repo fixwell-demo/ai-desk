@@ -10,6 +10,8 @@ DocumentType = Literal["invoice", "receipt", "job_sheet", "other"]
 
 # [0-9] and not \d, which also matches the digits of other scripts.
 Amount = Annotated[str, StringConstraints(pattern=r"^-?[0-9]{1,9}(\.[0-9]{1,2})?$")]
+# Weighed and metered goods are priced and counted finer than money is paid.
+Precise = Annotated[str, StringConstraints(pattern=r"^-?[0-9]{1,9}(\.[0-9]{1,4})?$")]
 Name = Annotated[str, StringConstraints(max_length=120)]
 CurrencyCode = Annotated[str, StringConstraints(pattern=r"^[A-Z]{3}$")]
 
@@ -41,8 +43,8 @@ class LineItem(BaseModel):
     description: Annotated[str, StringConstraints(max_length=200)] = Field(
         description="The line's text, copied as printed."
     )
-    quantity: Amount | None = Field(description=f"Quantity {AS_PRINTED}, or null.")
-    unit_price: Amount | None = Field(description=f"Price of one unit {AS_PRINTED}, or null.")
+    quantity: Precise | None = Field(description=f"Quantity {AS_PRINTED}, or null.")
+    unit_price: Precise | None = Field(description=f"Price of one unit {AS_PRINTED}, or null.")
     amount: Amount | None = Field(description=f"Total of the line {AS_PRINTED}, or null.")
 
 

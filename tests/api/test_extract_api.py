@@ -9,7 +9,15 @@ from uuid import UUID, uuid4
 import pytest
 from claude_replay import replay_client
 from conftest import ClientFactory
-from documents_support import ANSWER, answering, cassette, make_jpeg, make_pdf, make_png
+from documents_support import (
+    ANSWER,
+    answering,
+    cassette,
+    counted,
+    make_jpeg,
+    make_pdf,
+    make_png,
+)
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, func, select
@@ -403,6 +411,45 @@ def test_busy(api: Api) -> None:
     assert slots.in_flight == 2
 
 
+# The count before the paid call
+
+
+@pytest.mark.parametrize(
+    ("count", "error_code"),
+    [
+        (counted(10_001), "too_many_tokens"),
+        ({"count_tokens": True, "timeout": True}, "timeout"),
+    ],
+    ids=["over", "count-failed"],
+)
+def test_an_upload_that_is_not_paid_for_costs_nothing_and_is_removed(
+    api: Api, count: dict[str, Any], error_code: str
+) -> None:
+    client = api.client([count])
+
+    response = upload(client, make_png())
+
+    body = response.json()
+    assert response.status_code == 200
+    assert (body["mode"], body["status"], body["error_code"]) == ("live", "error", error_code)
+    assert (body["document"], body["result"], body["cost_usd"]) == (None, None, "0.000000")
+    [row] = api.rows()
+    assert (row.status, row.error_code, row.cost_usd) == ("error", error_code, Decimal(0))
+    assert row.file_deleted_at is not None
+    assert api.stored() == []
+    assert client.get(f"/documents/{row.file_id}").status_code == 404
+    assert api.claude_requests == 1
+    assert app_of(client).state.live_slots.in_flight == 0
+
+
+def test_a_sample_that_cannot_be_counted_is_replayed(api: Api) -> None:
+    body = sample(api.client([{"count_tokens": True, "timeout": True}])).json()
+
+    assert (body["mode"], body["reason"]) == ("replay", "live_run_failed")
+    [row] = api.rows()
+    assert (row.cost_usd, row.file_id) == (Decimal(0), None)
+
+
 # Rejections and request shapes
 
 
@@ -664,7 +711,7 @@ def test_an_answerer_that_obeys_the_document(
             None,
         )
     # One request to the model, one file in the upload directory, one row. Nothing else.
-    assert api.claude_requests == 1
+    assert api.claude_requests == 2
     [path] = api.stored()
     assert sorted(tmp_path.rglob("*")) == sorted([*before, api.directory, path])
     assert len(api.rows()) == 1

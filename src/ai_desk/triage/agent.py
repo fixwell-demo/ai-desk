@@ -126,6 +126,8 @@ class _Run:
         self.customer_id = customer_id
         self.started = time.perf_counter()
         self.usage = TokenUsage()
+        # Usage of each request: the price depends on the size of each one.
+        self.requests: list[TokenUsage] = []
         self.tool_calls: list[ToolCallRecord] = []
         self.turns = 0
         self.unmetered_attempts = 0
@@ -141,7 +143,7 @@ class _Run:
             customer_id=self.customer_id,
             model=self.model,
             usage=self.usage,
-            cost_usd=cost_usd(self.model, self.usage)
+            cost_usd=cost_usd(self.model, *self.requests)
             + self.unmetered_attempts * attempt_cost_usd(self.model),
             unmetered_attempts=self.unmetered_attempts,
             latency_ms=round((time.perf_counter() - self.started) * 1000),
@@ -193,7 +195,8 @@ async def run_triage(
 
         # The SDK does not validate responses: any field may be missing or of another type.
         try:
-            run.usage += _token_usage(response.usage)
+            run.requests.append(_token_usage(response.usage))
+            run.usage += run.requests[-1]
         except Exception as error:
             run.unmetered_attempts += 1
             return _failed(run, "invalid_output", error)

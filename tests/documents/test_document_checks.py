@@ -73,6 +73,39 @@ def test_check(changes: dict[str, Any], name: str, passed: bool | None) -> None:
     assert checks(**changes)[name] is passed
 
 
+@pytest.mark.parametrize(
+    ("quantity", "unit_price", "amount", "passed"),
+    [
+        ("0.375", "12.40", "4.65", True),  # weighed goods
+        ("41.87", "3.459", "144.83", True),  # fuel: 144.82833
+        ("0.3333", "3", "1.00", True),  # 0.9999
+        ("1", "0.005", "0.01", True),  # rounds half up
+        ("41.87", "3.459", "144.85", False),
+        ("0.375", "12.40", "4.67", False),
+    ],
+)
+def test_weighed_and_metered_lines(
+    quantity: str, unit_price: str, amount: str, passed: bool
+) -> None:
+    assert checks(line_items=[line(quantity, unit_price, amount)])["line_amounts"] is passed
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"line_items": [line("0.12345", "1", "1")]},
+        {"line_items": [line("1", "0.12345", "1")]},
+        {"line_items": [line("1", "1", "0.125")]},
+        {"subtotal": "0.125"},
+        {"tax": "0.125"},
+        {"total": "0.125"},
+    ],
+)
+def test_places_that_are_refused(changes: dict[str, Any]) -> None:
+    with pytest.raises(ValueError):
+        DocumentExtraction.model_validate(ANSWER | changes)
+
+
 def test_amounts_are_added_as_decimals() -> None:
     lines = [line("1", "0.10", "0.10")] * 3
 

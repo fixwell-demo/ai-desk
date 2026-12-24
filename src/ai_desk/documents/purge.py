@@ -25,7 +25,11 @@ _ID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 _OWN_NAME = re.compile(rf"(?:{_ID}\.(?:png|jpg|pdf)|\.{_ID}\.tmp)")
 
 
-class UnsafeUploadDir(RuntimeError):
+class PurgeError(RuntimeError):
+    """The purge could not do its work, and says why."""
+
+
+class UnsafeUploadDir(PurgeError):
     pass
 
 
@@ -33,30 +37,42 @@ class UnsafeUploadDir(RuntimeError):
 class PurgeResult:
     expired: int = 0
     orphans: int = 0
+    # Due for deletion, but not found in the directory: left unstamped.
+    missing: int = 0
 
 
 def purge(engine: Engine, upload_dir: Path, *, older_than: timedelta) -> PurgeResult:
     if upload_dir.is_symlink():
         raise UnsafeUploadDir("UPLOAD_DIR is a symbolic link: nothing was deleted")
+    kept = (
+        ExtractionRun.file_id.is_not(None),
+        ExtractionRun.file_deleted_at.is_(None),
+    )
     if not upload_dir.is_dir():
-        # A wrong path must not mark files as deleted that are still somewhere.
+        with Session(engine) as session:
+            if session.scalar(select(func.count()).select_from(ExtractionRun).where(*kept)):
+                raise PurgeError("UPLOAD_DIR does not exist, but uploads are kept in it")
         return PurgeResult()
     directory = upload_dir.resolve()
-    expired = orphans = 0
+    expired = orphans = missing = 0
     with Session(engine) as session:
-        kept = (
-            ExtractionRun.file_id.is_not(None),
-            ExtractionRun.file_deleted_at.is_(None),
-        )
         old = ExtractionRun.created_at < func.now() - older_than
         for run in session.scalars(select(ExtractionRun).where(*kept, old)):
             assert run.file_id is not None  # noqa: S101 - the query says so
             media_type = cast(MediaType, run.media_type)
-            # Removes a link itself, never what it points at.
-            file_path(directory, run.file_id, media_type).unlink(missing_ok=True)
+            try:
+                # Removes a link itself, never what it points at.
+                file_path(directory, run.file_id, media_type).unlink()
+            except FileNotFoundError:
+                # A wrong path must not mark files as deleted that are still somewhere.
+                missing += 1
+                continue
             run.file_deleted_at = func.now()
             expired += 1
         session.commit()
+        if missing and not expired:
+            # Nothing that was due is here: this may be another directory altogether.
+            return PurgeResult(missing=missing)
         known = {
             file_path(directory, file_id, cast(MediaType, media_type)).name
             for file_id, media_type in session.execute(
@@ -75,4 +91,4 @@ def purge(engine: Engine, upload_dir: Path, *, older_than: timedelta) -> PurgeRe
             ):
                 Path(entry.path).unlink(missing_ok=True)
                 orphans += 1
-    return PurgeResult(expired=expired, orphans=orphans)
+    return PurgeResult(expired=expired, orphans=orphans, missing=missing)

@@ -2,14 +2,14 @@
 
 from collections.abc import Sequence
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from pydantic import BaseModel
 
 from ai_desk.documents.schemas import DocumentExtraction, LineItem
 
 CURRENCIES = frozenset({"USD", "EUR", "GBP", "CAD", "AUD", "CHF", "RON"})
-# Allows for the rounding of a quantity times a price.
+# Allows for how a seller rounds a quantity times a price.
 TOLERANCE = Decimal("0.01")
 EARLIEST_DATE = date(2000, 1, 1)
 
@@ -42,11 +42,11 @@ def _line_amounts(lines: Sequence[LineItem]) -> Check:
     for number, line in enumerate(lines, start=1):
         if line.quantity is None or line.unit_price is None or line.amount is None:
             missing = True
-        elif (
-            abs(Decimal(line.quantity) * Decimal(line.unit_price) - Decimal(line.amount))
-            > TOLERANCE
-        ):
-            wrong.append(str(number))
+        else:
+            exact = Decimal(line.quantity) * Decimal(line.unit_price)
+            due = exact.quantize(TOLERANCE, rounding=ROUND_HALF_UP)
+            if abs(due - Decimal(line.amount)) > TOLERANCE:
+                wrong.append(str(number))
     if wrong:
         detail = f"Quantity times unit price differs from the amount in line {', '.join(wrong)}."
         return Check(name=name, passed=False, detail=detail)

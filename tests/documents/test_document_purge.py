@@ -1,5 +1,6 @@
 import os
 import time
+from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -10,7 +11,7 @@ from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
 
 from ai_desk.documents import __main__ as cli
-from ai_desk.documents.purge import UnsafeUploadDir, purge
+from ai_desk.documents.purge import PurgeError, UnsafeUploadDir, purge
 from ai_desk.models import ExtractionRun
 
 pytestmark = pytest.mark.integration
@@ -74,12 +75,45 @@ def test_old_files_go_and_new_ones_stay(runs_engine: Engine, directory: Path) ->
     assert (again.expired, again.orphans) == (0, 0)
 
 
-def test_a_file_already_gone_is_still_stamped(runs_engine: Engine, directory: Path) -> None:
-    old = add_upload(runs_engine, directory, age=timedelta(days=3))
-    old.unlink()
+def test_an_upload_still_kept_is_not_an_orphan(runs_engine: Engine, directory: Path) -> None:
+    # Older than an orphan may be, younger than the retention: only its row protects it.
+    kept = add_upload(runs_engine, directory, age=timedelta(hours=2))
+    age_file(kept, timedelta(hours=2))
 
-    assert purge(runs_engine, directory, older_than=DAY).expired == 1
-    assert deleted(runs_engine, old)
+    result = purge(runs_engine, directory, older_than=timedelta(hours=12))
+
+    assert (result.expired, result.orphans) == (0, 0)
+    assert kept.exists() and not deleted(runs_engine, kept)
+
+
+def test_a_due_file_that_is_not_there_is_not_stamped(runs_engine: Engine, directory: Path) -> None:
+    gone = add_upload(runs_engine, directory, age=timedelta(days=3))
+    there = add_upload(runs_engine, directory, age=timedelta(days=3))
+    orphan = directory / f"{uuid4()}.png"
+    orphan.write_bytes(b"x")
+    age_file(orphan, timedelta(hours=2))
+    gone.unlink()
+
+    result = purge(runs_engine, directory, older_than=DAY)
+
+    assert (result.expired, result.missing) == (1, 1)
+    assert deleted(runs_engine, there) and not deleted(runs_engine, gone)
+
+
+def test_the_wrong_directory_changes_nothing(
+    runs_engine: Engine, directory: Path, tmp_path: Path
+) -> None:
+    old = add_upload(runs_engine, directory, age=timedelta(days=3))
+    other = tmp_path / "other"
+    other.mkdir()
+    orphan = other / f"{uuid4()}.png"
+    orphan.write_bytes(b"x")
+    age_file(orphan, timedelta(hours=2))
+
+    result = purge(runs_engine, other, older_than=DAY)
+
+    assert (result.expired, result.orphans, result.missing) == (0, 0, 1)
+    assert orphan.exists() and old.exists() and not deleted(runs_engine, old)
 
 
 def test_orphans(runs_engine: Engine, directory: Path) -> None:
@@ -123,15 +157,22 @@ def test_refuses_a_directory_that_is_a_link(
     assert old.exists() and not deleted(runs_engine, old)
 
 
-def test_a_missing_directory_changes_nothing(
-    runs_engine: Engine, directory: Path, tmp_path: Path
+@pytest.mark.parametrize("age", [timedelta(minutes=1), timedelta(days=3)])
+def test_a_missing_directory_with_kept_uploads_is_an_error(
+    runs_engine: Engine, directory: Path, tmp_path: Path, age: timedelta
 ) -> None:
-    old = add_upload(runs_engine, directory, age=timedelta(days=3))
+    old = add_upload(runs_engine, directory, age=age)
 
+    with pytest.raises(PurgeError, match="does not exist"):
+        purge(runs_engine, tmp_path / "not-there", older_than=DAY)
+
+    assert not deleted(runs_engine, old)
+
+
+def test_a_missing_directory_with_nothing_kept_is_fine(runs_engine: Engine, tmp_path: Path) -> None:
     result = purge(runs_engine, tmp_path / "not-there", older_than=DAY)
 
-    assert (result.expired, result.orphans) == (0, 0)
-    assert not deleted(runs_engine, old)
+    assert (result.expired, result.orphans, result.missing) == (0, 0, 0)
 
 
 def test_command(
@@ -151,3 +192,56 @@ def test_command(
     cli.get_settings.cache_clear()
     assert not old.exists()
     assert "1 expired" in capsys.readouterr().out
+
+
+@pytest.fixture
+def command_environment(
+    database_url: str, directory: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[None]:
+    monkeypatch.setenv("DATABASE_URL", database_url)
+    monkeypatch.setenv("UPLOAD_DIR", str(directory))
+    cli.get_settings.cache_clear()
+    yield
+    cli.get_settings.cache_clear()
+
+
+@pytest.mark.parametrize(("hours", "kept"), [(13, False), (11, True)])
+def test_the_command_keeps_twelve_hours_by_default(
+    runs_engine: Engine, directory: Path, command_environment: None, hours: int, kept: bool
+) -> None:
+    path = add_upload(runs_engine, directory, age=timedelta(hours=hours))
+
+    cli.main(["purge"])
+
+    assert path.exists() is kept
+
+
+def test_the_command_fails_loudly_on_missing_files(
+    runs_engine: Engine,
+    directory: Path,
+    command_environment: None,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    add_upload(runs_engine, directory, age=timedelta(days=2)).unlink()
+
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["purge"])
+
+    assert stopped.value.code == 1
+    assert "UPLOAD_DIR" in capsys.readouterr().err
+
+
+def test_the_command_fails_loudly_without_the_directory(
+    runs_engine: Engine,
+    directory: Path,
+    command_environment: None,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    add_upload(runs_engine, directory, age=timedelta(days=2)).unlink()
+    directory.rmdir()
+
+    with pytest.raises(SystemExit) as stopped:
+        cli.main(["purge"])
+
+    assert stopped.value.code == 1
+    assert "does not exist" in capsys.readouterr().err

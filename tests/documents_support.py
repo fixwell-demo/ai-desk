@@ -43,6 +43,75 @@ def make_jpeg(width: int = 80, height: int = 60, *, comment: bytes | None = None
     return b"".join(parts)
 
 
+def page_tree_pdf(kids: list[str], count: int | None = None) -> bytes:
+    """A page tree whose kids have the given `/Type` entries, such as "/Type /Page"."""
+    references = " ".join(f"{3 + index} 0 R" for index in range(len(kids)))
+    total = len(kids) if count is None else count
+    return pdf_from_objects(
+        [
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            f"<< /Type /Pages /Kids [{references}] /Count {total} >>",
+            *[f"<< {kind} /Parent 2 0 R /MediaBox [0 0 200 200] >>" for kind in kids],
+        ]
+    )
+
+
+def updated_pdf(catalog: str) -> bytes:
+    """A PDF with an incremental update section that replaces the catalog."""
+    base = make_pdf()
+    previous = int(base.rsplit(b"startxref\n", 1)[1].split()[0])
+    body = f"1 0 obj\n<< /Type /Catalog /Pages 2 0 R {catalog} >>\nendobj\n".encode()
+    table = len(base) + len(body)
+    update = (
+        f"xref\n1 1\n{len(base):010} 00000 n \ntrailer\n<< /Size 6 /Root 1 0 R "
+        f"/Prev {previous} >>\nstartxref\n{table}\n%%EOF\n"
+    )
+    return base + body + update.encode()
+
+
+def xref_stream_pdf(*, object_stream: bool = False) -> bytes:
+    """A PDF 1.5 file: a cross-reference stream, and optionally the page in an object stream."""
+    page = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>"
+    objects = {
+        1: "<< /Type /Catalog /Pages 2 0 R >>",
+        2: "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    }
+    if object_stream:
+        content = f"3 0 {page}"
+        objects[4] = (
+            f"<< /Type /ObjStm /N 1 /First 4 /Length {len(content)} >>\n"
+            f"stream\n{content}\nendstream"
+        )
+    else:
+        objects[3] = page
+    out = bytearray(b"%PDF-1.7\n")
+    entries = {0: (0, 0, 65535)}
+    for number, body in objects.items():
+        entries[number] = (1, len(out), 0)
+        out += f"{number} 0 obj\n{body}\nendobj\n".encode()
+    if object_stream:
+        entries[3] = (2, 4, 0)
+    table = len(out)
+    number = max(entries) + 1
+    entries[number] = (1, table, 0)
+    rows = b"".join(
+        struct.pack(">BIH", *entries.get(index, (0, 0, 0))) for index in range(number + 1)
+    )
+    out += (
+        f"{number} 0 obj\n<< /Type /XRef /Size {number + 1} /W [1 4 2] /Root 1 0 R "
+        f"/Length {len(rows)} >>\nstream\n"
+    ).encode()
+    out += rows + f"\nendstream\nendobj\nstartxref\n{table}\n%%EOF\n".encode()
+    return bytes(out)
+
+
+def rewritten_by_pypdf(data: bytes) -> bytes:
+    """The same document as another program writes it."""
+    out = BytesIO()
+    PdfWriter(clone_from=BytesIO(data)).write(out)
+    return out.getvalue()
+
+
 def pdf_from_objects(objects: list[str]) -> bytes:
     """A PDF of the given objects, numbered from 1; the first one is the catalog."""
     out = bytearray(b"%PDF-1.7\n")
@@ -122,15 +191,24 @@ ANSWER: dict[str, Any] = {
 }
 
 
+def counted(input_tokens: object) -> dict[str, Any]:
+    """An answer of the token-counting endpoint."""
+    body = {"input_tokens": input_tokens}
+    return {"count_tokens": True, "response": {"status": 200, "body": body}}
+
+
 def cassette(name: str) -> list[dict[str, Any]]:
     """An extraction cassette, or one of triage's where only the failure matters."""
     directory = CASSETTE_DIR / "documents" if name.startswith("extraction_") else CASSETTE_DIR
-    data = json.loads((directory / f"{name}.json").read_text(encoding="utf-8"))
-    return data["interactions"]
+    interactions = json.loads((directory / f"{name}.json").read_text(encoding="utf-8"))[
+        "interactions"
+    ]
+    # A triage cassette stands for the paid call; extraction counts the tokens before it.
+    return interactions if directory.name == "documents" else [counted(1900), *interactions]
 
 
 def answering(text: str) -> list[dict[str, Any]]:
     """The interactions of `extraction_ok` with another text in place of the answer."""
     interactions = cassette("extraction_ok")
-    interactions[0]["response"]["body"]["content"][-1]["text"] = text
+    interactions[1]["response"]["body"]["content"][-1]["text"] = text
     return interactions

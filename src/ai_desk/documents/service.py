@@ -10,7 +10,7 @@ from uuid import UUID
 from anthropic import AsyncAnthropic
 from fastapi import HTTPException
 from pydantic import BaseModel
-from sqlalchemy import select, update
+from sqlalchemy import case, func, select, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -144,9 +144,7 @@ class Extractor:
         except SQLAlchemyError as error:
             _log_failure("database", error)
             if file_id is not None:
-                file_path(self.settings.upload_dir, file_id, document.media_type).unlink(
-                    missing_ok=True
-                )
+                self._remove(file_id, document.media_type)
             return _not_live("store_unavailable", sample)
 
         # A slot is only taken with a client.
@@ -155,26 +153,32 @@ class Extractor:
         today = datetime.now(UTC).date()
         checks = run_checks(outcome.result, today=today) if outcome.result else []
         try:
-            await self._record(run_id, outcome, checks)
+            # A file the model was never shown is not kept. Stamped first: should removing it
+            # then fail, the purge finds it as a file without a run.
+            await self._record(run_id, outcome, checks, discard=not outcome.sent)
         except SQLAlchemyError as error:
             # The reservation stays. A run not recorded is not returned as if it were.
             _log_failure("database", error)
             raise HTTPException(status_code=500, detail="Internal Server Error") from None
 
+        if file_id is not None and not outcome.sent:
+            self._remove(file_id, document.media_type)
+
         if sample and outcome.error_code in ("api_error", "rate_limited", "timeout"):
             return _not_live("live_run_failed", sample, run_id)
         url = f"/sample-documents/{sample.id}" if sample else f"/documents/{file_id}"
+        shown = DocumentInfo(
+            url=url,
+            media_type=document.media_type,
+            pages=document.pages,
+            size_bytes=len(document.data),
+        )
         return ExtractResponse(
             mode="live",
             reason="live",
             status=outcome.status,
             error_code=outcome.error_code,
-            document=DocumentInfo(
-                url=url,
-                media_type=document.media_type,
-                pages=document.pages,
-                size_bytes=len(document.data),
-            ),
+            document=shown if sample or outcome.sent else None,
             result=outcome.result,
             checks=checks,
             model=outcome.model,
@@ -206,7 +210,15 @@ class Extractor:
             await session.commit()
         return run.id
 
-    async def _record(self, run_id: UUID, outcome: ExtractionOutcome, checks: list[Check]) -> None:
+    def _remove(self, file_id: UUID, media_type: MediaType) -> None:
+        try:
+            file_path(self.settings.upload_dir, file_id, media_type).unlink(missing_ok=True)
+        except OSError as error:
+            _log_failure("upload removal", error)
+
+    async def _record(
+        self, run_id: UUID, outcome: ExtractionOutcome, checks: list[Check], *, discard: bool
+    ) -> None:
         statement = (
             update(ExtractionRun)
             .where(ExtractionRun.id == run_id)
@@ -226,6 +238,10 @@ class Extractor:
             )
             .returning(ExtractionRun.id)
         )
+        if discard:
+            # Only a row with a file can carry the stamp; a sample's has none.
+            stamp = case((ExtractionRun.file_id.is_not(None), func.now()))
+            statement = statement.values(file_deleted_at=stamp)
         async with self.sessionmaker() as session:
             (await session.execute(statement)).scalar_one()
             await session.commit()

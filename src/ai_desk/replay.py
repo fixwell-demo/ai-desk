@@ -16,6 +16,7 @@ from anthropic import AsyncAnthropic
 DUMMY_API_KEY = "test-key-not-real"
 API_HOST = "api.anthropic.com"
 MESSAGES_PATH = "/v1/messages"
+COUNT_TOKENS_PATH = f"{MESSAGES_PATH}/count_tokens"
 
 Interaction = dict[str, Any]
 
@@ -26,7 +27,10 @@ def canonical_digest(value: object) -> str:
 
 
 class ReplayTransport(httpx2.AsyncBaseTransport):
-    """With `verify`, a request has to be the very one its interaction was recorded for."""
+    """With `verify`, a request has to be the very one its interaction was recorded for.
+
+    An interaction marked `count_tokens` answers the token-counting endpoint, and only that one.
+    """
 
     def __init__(self, interactions: list[Interaction], *, verify: bool = False) -> None:
         self.interactions = interactions
@@ -36,13 +40,14 @@ class ReplayTransport(httpx2.AsyncBaseTransport):
         self.violations: list[str] = []
 
     async def handle_async_request(self, request: httpx2.Request) -> httpx2.Response:
-        target = (request.method, request.url.scheme, request.url.host, request.url.path)
-        if target != ("POST", "https", API_HOST, MESSAGES_PATH):
-            self._fail(f"unexpected request: {request.method} {request.url}")
         self.requests.append(json.loads(await request.aread()))
         if len(self.requests) > len(self.interactions):
             self._fail(f"cassette holds only {len(self.interactions)} interactions")
         interaction = self.interactions[len(self.requests) - 1]
+        path = COUNT_TOKENS_PATH if interaction.get("count_tokens") else MESSAGES_PATH
+        target = (request.method, request.url.scheme, request.url.host, request.url.path)
+        if target != ("POST", "https", API_HOST, path):
+            self._fail(f"unexpected request: {request.method} {request.url}")
         if self.verify and interaction.get("request_sha256") != canonical_digest(self.requests[-1]):
             self.stale = True
             raise AssertionError("the request is not the recorded one")
