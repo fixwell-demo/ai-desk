@@ -1,0 +1,59 @@
+# Read by the hub: one entry per feature this project demonstrates.
+project: ai-desk
+entries:
+  - skill: llm-evaluation-suite
+    title: LLM evaluation suite: accuracy, cost per task, regression gate
+    status: planned
+    url:
+    try:
+    source:
+    tests:
+    runs:
+  - skill: ai-triage-agent
+    title: Triage agent with tools and a human approval step
+    status: planned
+    url:
+    try:
+    source:
+    tests:
+    runs:
+  - skill: mcp-server
+    title: MCP server with a read-only, least-privilege database role
+    status: planned
+    url:
+    try:
+    source:
+    tests:
+    runs:
+  - skill: prompt-injection-tests
+    title: Prompt-injection test set and its results
+    status: planned
+    url:
+    try:
+    source:
+    tests:
+    runs:
+  - skill: document-extraction-ocr
+    title: Photos and PDFs extracted into validated JSON
+    status: planned
+    url:
+    try:
+    source:
+    tests:
+    runs:
+  - skill: voice-ai-receptionist
+    title: Voice receptionist in the browser with barge-in
+    status: planned
+    url:
+    try:
+    source:
+    tests:
+    runs:
+  - skill: llm-cost-controls
+    title: Per-visitor and daily spend caps with replay fallback
+    status: planned
+    url:
+    try:
+    source:
+    tests:
+    runs:
