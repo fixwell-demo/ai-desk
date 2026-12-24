@@ -6,10 +6,12 @@ requires-python = ">=3.12,<3.13"
 license = "MIT"
 dependencies = [
     "alembic>=1.20.1",
+    "anthropic>=2.25.0",
     "fastapi>=0.168.4",
+    "httpx2>=2.18.2",
     "jinja2>=3.1.6",
     "psycopg[binary]>=3.3.11",
-    "pydantic>=2.14.4",
+    "pydantic[email]>=2.14.4",
     "pydantic-settings>=2.16.4",
     "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn[standard]>=0.58.0",
@@ -39,7 +41,9 @@ select = ["E", "F", "I", "UP", "B", "S", "ASYNC", "SIM"]
 "tests/**" = ["S101"]
 
 [tool.pyright]
-include = ["src", "tests", "migrations"]
+include = ["src", "tests", "migrations", "scripts"]
+# scripts/ imports from tests/, as `make record` does. Setting this drops the implicit "src".
+extraPaths = ["src", "tests"]
 strict = ["src"]
 typeCheckingMode = "standard"
 pythonVersion = "3.12"

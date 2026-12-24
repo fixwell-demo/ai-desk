@@ -1,0 +1,32 @@
+{
+  "name": "invalid_output",
+  "recorded": false,
+  "note": "Hand-written to the Messages API response shape; to be replaced by a recorded response.",
+  "interactions": [
+    {
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "msg_handwritten_009",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\": \"other\", \"urgency\": \"asap\", \"needs_human\": false, \"suggested_action\": \"ask_for_details\", \"summary\": \"Customer inquiry.\", \"draft_reply\": \"Thank you for getting in touch. Could you tell us a little more?\"}"
+            }
+          ],
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 900,
+            "output_tokens": 150,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

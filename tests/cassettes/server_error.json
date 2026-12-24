@@ -1,0 +1,19 @@
+{
+  "name": "server_error",
+  "recorded": false,
+  "note": "Hand-written to the Messages API response shape; to be replaced by a recorded response.",
+  "interactions": [
+    {
+      "response": {
+        "status": 500,
+        "body": {
+          "type": "error",
+          "error": {
+            "type": "api_error",
+            "message": "Hand-written error."
+          }
+        }
+      }
+    }
+  ]
+}

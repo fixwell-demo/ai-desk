@@ -1,7 +1,7 @@
 UV ?= uv
 RUN = $(UV) run --env-file .env
 
-.PHONY: setup lint format typecheck db test audit check up down
+.PHONY: setup lint format typecheck db test audit check record up down
 
 setup:
 	$(UV) sync
@@ -33,6 +33,10 @@ audit:
 	status=$$?; rm -f "$$requirements"; exit $$status
 
 check: lint typecheck test audit
+
+# Calls the live API and costs money: started by hand, needs ANTHROPIC_API_KEY.
+record:
+	$(RUN) env PYTHONPATH=tests python scripts/record_cassettes.py
 
 up:
 	docker compose up --build
