@@ -3,17 +3,17 @@ project: ai-desk
 entries:
   - skill: llm-evaluation-suite
     title: "LLM evaluation suite: accuracy, cost per task, regression gate"
-    status: planned
-    url:
-    try: Open the report page to see accuracy per label with intervals, the urgency confusion matrix and cost per case for the latest run.
+    status: live
+    url: https://ai.fixwelldemo.com/evals
+    try: Open the report page to see the first live run on 48 labelled inquiries, with accuracy per label and its interval, the urgency confusion matrix, cost per case and latency. The recorded responses are replayed in CI, which fails on a regression.
     source: src/ai_desk/evals/
     tests: tests/evals/
     runs:
   - skill: ai-triage-agent
     title: Triage agent with tools and a human approval step
-    status: planned
-    url:
-    try: Pick a sample inquiry or write your own and see the category, urgency, lookups and the drafted reply, then open the approval queue where drafts wait for a person.
+    status: live
+    url: https://ai.fixwelldemo.com/triage
+    try: Pick a sample inquiry or write your own and see the category, urgency, the lookups the model made and the drafted reply. Then open the approval queue to see drafts waiting for a person. Decisions are recorded through a signed API for the operations app, which the tests cover.
     source: src/ai_desk/triage/
     tests: tests/triage/
     runs:
@@ -27,17 +27,17 @@ entries:
     runs:
   - skill: prompt-injection-tests
     title: Prompt-injection test set and its results
-    status: planned
-    url:
-    try: Open the injection section of the evaluation page to see the six structural guarantees checked against a deliberately compromised answerer and, after a live run, the model's resistance per technique.
+    status: live
+    url: https://ai.fixwelldemo.com/evals#injection
+    try: Open the injection section of the evaluation page to see the six structural guarantees checked against a deliberately compromised answerer, and the model's resistance per technique in the first live run. You can also paste an attack into the triage page.
     source: evals/injection/
     tests: tests/evals/test_injection.py
     runs:
   - skill: document-extraction-ocr
     title: Photos and PDFs extracted into validated JSON
-    status: planned
-    url:
-    try: Pick the sample invoice whose total does not add up, or upload your own scan, and see the extracted fields next to the document with the arithmetic checks.
+    status: live
+    url: https://ai.fixwelldemo.com/extract
+    try: Pick the sample invoice whose total does not add up, or upload a photo or screenshot of your own document, and see the extracted fields next to it with the arithmetic checks.
     source: src/ai_desk/documents/
     tests: tests/documents/
     runs:
@@ -51,9 +51,9 @@ entries:
     runs:
   - skill: llm-cost-controls
     title: Per-visitor and daily spend caps with replay fallback
-    status: planned
-    url:
-    try: Run the triage until your hourly limit is reached and see the page switch to a stored run and say why.
+    status: live
+    url: https://ai.fixwelldemo.com/triage
+    try: Run the triage six times. The first five are live model runs. The sixth replays a stored run and says that you have used your live runs for this hour.
     source: src/ai_desk/triage/service.py
     tests: tests/api/test_triage_api.py
     runs:
