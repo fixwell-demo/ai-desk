@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}MCP server - Fixwell AI desk{% endblock %}
+{% block scripts %}{% if endpoint %}<script src="/static/mcp_demo.js" defer></script>{% endif %}{% endblock %}
+
+{% block content %}
+<p class="nav"><a class="tap" href="/">Back to Fixwell AI desk</a></p>
+<h1>MCP server</h1>
+<p>The Model Context Protocol (MCP) is a standard way for AI applications to call tools and read data from a server. This one has five read-only tools over the jobs and customers of two fictional companies. It reads through a database role that may SELECT two views and nothing else. Which company's records you see is decided by your token, never by anything a tool is asked.</p>
+
+{% if not endpoint %}
+<p class="banner banner-unavailable">The MCP server is not switched on in this deployment.</p>
+{% else %}
+<h2>Connect your own client</h2>
+<p>Endpoint (Streamable HTTP):</p>
+<pre class="code"><code>{{ endpoint }}</code></pre>
+<p>These are public demo credentials: read-only access to made-up data, one company each.</p>
+{% for company in companies %}
+<section class="card company">
+  <h3>{{ company.name }}</h3>
+  <p>Token</p>
+  <pre class="code"><code>{{ company.token }}</code></pre>
+  <p>Claude Code, as one example of an MCP client</p>
+  <pre class="code"><code>{{ company.command }}</code></pre>
+  <details>
+    <summary>Configuration as JSON</summary>
+    <pre class="code"><code>{{ company.config }}</code></pre>
+  </details>
+</section>
+{% endfor %}
+
+<noscript><p class="banner banner-error">The two panels below need JavaScript.</p></noscript>
+
+<h2>Try a tool</h2>
+<p>The server makes a real MCP client call to its own endpoint and shows what was sent and what came back.</p>
+<form id="tool-form" class="card">
+  <fieldset>
+    <legend>Call</legend>
+    <label for="tenant">Company</label>
+    <select id="tenant">
+      {% for company in companies %}<option value="{{ company.slug }}">{{ company.name }}</option>{% endfor %}
+    </select>
+    <label for="tool">Tool</label>
+    <select id="tool">
+      {% for name in ["list_jobs", "get_job", "find_customers", "get_customer", "jobs_summary"] %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+    </select>
+  </fieldset>
+
+  <fieldset data-tool="list_jobs">
+    <legend>Arguments</legend>
+    <label for="list-status">Status</label>
+    <select id="list-status" name="status">
+      <option value="">any</option>
+      {% for value in statuses %}<option value="{{ value }}">{{ value }}</option>{% endfor %}
+    </select>
+    <label for="list-category">Category</label>
+    <select id="list-category" name="category">
+      <option value="">any</option>
+      {% for value in categories %}<option value="{{ value }}">{{ value }}</option>{% endfor %}
+    </select>
+    <label for="list-limit">Limit (1 to 50)</label>
+    <input type="number" id="list-limit" name="limit" min="1" max="50" value="20" inputmode="numeric">
+  </fieldset>
+  <fieldset data-tool="get_job" hidden disabled>
+    <legend>Arguments</legend>
+    <label for="job-id">Job id</label>
+    <input type="text" id="job-id" name="job_id" value="job_001" required maxlength="15" autocomplete="off" autocapitalize="off">
+    <p class="hint">Fixwell's ids look like job_001, Harbourside's like hjob_001.</p>
+  </fieldset>
+  <fieldset data-tool="find_customers" hidden disabled>
+    <legend>Arguments</legend>
+    <label for="find-name">Name contains</label>
+    <input type="text" id="find-name" name="name_contains" value="a" required maxlength="80" autocomplete="off">
+    <label for="find-limit">Limit (1 to 25)</label>
+    <input type="number" id="find-limit" name="limit" min="1" max="25" value="10" inputmode="numeric">
+  </fieldset>
+  <fieldset data-tool="get_customer" hidden disabled>
+    <legend>Arguments</legend>
+    <label for="customer-id">Customer id</label>
+    <input type="text" id="customer-id" name="customer_id" value="cus_001" required maxlength="15" autocomplete="off" autocapitalize="off">
+    <p class="hint">Fixwell's ids look like cus_001, Harbourside's like hcus_001.</p>
+  </fieldset>
+  <fieldset data-tool="jobs_summary" hidden disabled>
+    <legend>Arguments</legend>
+    <p class="hint">This tool takes none.</p>
+  </fieldset>
+
+  <!-- Disabled until the script takes over, so the form is never submitted as a plain GET. -->
+  <button type="submit" id="call" disabled>Call the tool</button>
+</form>
+<section id="call-result" class="output" aria-live="polite" aria-label="Tool result"></section>
+
+<h2>Watch the role be refused</h2>
+<p>The server connects as the same read-only role and tries a fixed list of things, each in its own transaction that is rolled back. The role's read-only default is switched off first, so what refuses is its privileges alone.</p>
+<button type="button" id="proof" disabled>Run the attempts</button>
+<section id="proof-result" class="output" aria-live="polite" aria-label="Attempts"></section>
+{% endif %}
+{% endblock %}

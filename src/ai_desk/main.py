@@ -11,6 +11,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.routing import Route
 
 from ai_desk.approvals.page import PAGE_SIZE, card
 from ai_desk.approvals.routes import router as approvals_router
@@ -20,7 +21,14 @@ from ai_desk.config import Settings, get_settings
 from ai_desk.db import check_database, create_engine, create_sessionmaker
 from ai_desk.evals.page import page_context
 from ai_desk.evals.publish import PublishedReport, load_reports
-from ai_desk.security import RequestGuardMiddleware, SecurityHeadersMiddleware
+from ai_desk.mcp_server import demo as mcp_demo
+from ai_desk.mcp_server.server import McpEndpoint, build_service
+from ai_desk.security import (
+    MCP_PATH,
+    MCP_REQUESTS_PER_MINUTE,
+    RequestGuardMiddleware,
+    SecurityHeadersMiddleware,
+)
 from ai_desk.triage.directory import FixtureDirectory
 from ai_desk.triage.limits import LiveSlots, SlidingWindowLimiter
 from ai_desk.triage.routes import router as triage_router
@@ -92,7 +100,9 @@ def create_app(
         app.state.engine = engine
         app.state.sessionmaker = create_sessionmaker(engine)
         try:
-            yield
+            # Built here and not with the app: its session manager runs once per instance.
+            async with build_service(settings) as app.state.mcp:
+                yield
         finally:
             if own_client is not None:
                 await own_client.close()
@@ -106,13 +116,20 @@ def create_app(
         openapi_url=None if production else "/openapi.json",
     )
     # The last one added is the outermost: the security headers cover the guard's refusals.
-    app.add_middleware(RequestGuardMiddleware, limiter=limiter)
+    app.add_middleware(
+        RequestGuardMiddleware,
+        limiter=limiter,
+        mcp_limiter=SlidingWindowLimiter(MCP_REQUESTS_PER_MINUTE),
+    )
     app.add_middleware(SecurityHeadersMiddleware, hsts=production)
     app.mount("/static", StaticFiles(directory=PACKAGE_DIR / "static"), name="static")
     # Jinja2Templates autoescapes .html templates.
     templates = Jinja2Templates(directory=PACKAGE_DIR / "templates")
     app.include_router(triage_router)
     app.include_router(approvals_router)
+    app.include_router(mcp_demo.router)
+    # A route and not a mount: exactly this path, with every method.
+    app.router.routes.append(Route(MCP_PATH, McpEndpoint()))
     app.add_exception_handler(RequestValidationError, _invalid_request)
 
     @app.get("/healthz")
@@ -148,6 +165,10 @@ def create_app(
             {"cards": cards, "page_size": PAGE_SIZE},
             status_code=503 if cards is None else 200,
         )
+
+    @app.get("/mcp-demo", response_class=HTMLResponse)
+    async def mcp_demo_page(request: Request) -> HTMLResponse:
+        return templates.TemplateResponse(request, "mcp_demo.html", mcp_demo.page_context(request))
 
     def evals_response(request: Request, name: str | None) -> HTMLResponse:
         reports: list[PublishedReport] = request.app.state.reports

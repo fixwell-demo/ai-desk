@@ -21,9 +21,9 @@ entries:
     title: MCP server with a read-only, least-privilege database role
     status: planned
     url:
-    try:
-    source:
-    tests:
+    try: Call a tool for each of the two demo companies, then run the permission attempts and watch PostgreSQL refuse every write and every read outside the two views. Or connect your own MCP client with the demo token shown on the page.
+    source: src/ai_desk/mcp_server/
+    tests: tests/test_mcp_role.py
     runs:
   - skill: prompt-injection-tests
     title: Prompt-injection test set and its results

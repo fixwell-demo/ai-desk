@@ -213,6 +213,7 @@ fieldset > .choice {
 select,
 input[type="text"],
 input[type="email"],
+input[type="number"],
 textarea,
 button {
   width: 100%;
@@ -225,6 +226,7 @@ button {
 select,
 input[type="text"],
 input[type="email"],
+input[type="number"],
 textarea {
   padding: 0.5rem 0.65rem;
   background: var(--bg);
@@ -820,4 +822,112 @@ td {
 
 .badge-rejected {
   border: 4px double var(--danger);
+}
+
+/* MCP demo */
+
+.code {
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.company {
+  margin-bottom: 1rem;
+}
+
+.company h3 {
+  margin: 0;
+}
+
+.company p {
+  margin: 0.5rem 0 0;
+}
+
+/* Still a list item, so that it keeps the triangle that says it opens. */
+.company summary {
+  padding: 0.6rem 0;
+  cursor: pointer;
+}
+
+.output {
+  min-width: 0;
+  margin-top: 1rem;
+}
+
+.output:empty {
+  margin: 0;
+}
+
+.records {
+  margin-bottom: 1rem;
+}
+
+.records th,
+.records td {
+  text-align: left;
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.attempts {
+  padding: 0;
+  list-style: none;
+}
+
+.attempts li {
+  margin-top: 0.75rem;
+}
+
+.attempts .badge {
+  display: inline-block;
+  margin: 0;
+}
+
+.attempts h3 {
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+}
+
+.attempts p:last-child {
+  margin-bottom: 0;
+}
+
+/* One block per record, each value beside its column's name. */
+@media (max-width: 34rem) {
+  .records,
+  .records caption,
+  .records tbody,
+  .records tr,
+  .records td {
+    display: block;
+  }
+
+  .records thead {
+    display: none;
+  }
+
+  .records tr {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .records td {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.1rem 0;
+    border: 0;
+  }
+
+  .records td::before {
+    content: attr(data-label);
+    color: var(--muted);
+  }
 }

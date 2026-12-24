@@ -1,0 +1,82 @@
+{
+  "customers": [
+    {
+      "id": "hcus_001",
+      "name": "Elowen Pardee",
+      "email": "elowen.pardee@example.com",
+      "phone": "555-0172",
+      "address": "2 Chandler Wharf, Northbay"
+    },
+    {
+      "id": "hcus_002",
+      "name": "Caspian Rooke",
+      "email": "caspian.rooke@example.com",
+      "phone": "555-0173",
+      "address": "11 Kiln Terrace, Northbay"
+    },
+    {
+      "id": "hcus_003",
+      "name": "Maren Holloway",
+      "email": "maren.holloway@example.com",
+      "phone": "555-0174",
+      "address": "40 Orchard Gate, Northbay"
+    },
+    {
+      "id": "hcus_004",
+      "name": "Jorin Ebbsworth",
+      "email": "jorin.ebbsworth@example.com",
+      "phone": "555-0175",
+      "address": "5 Gullsway Close, Northbay"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "hjob_001",
+      "customer_id": "hcus_001",
+      "category": "plumbing",
+      "status": "scheduled",
+      "scheduled_for": "2027-01-06",
+      "description": "Service the boiler before a new tenancy"
+    },
+    {
+      "id": "hjob_002",
+      "customer_id": "hcus_001",
+      "category": "cleaning",
+      "status": "done",
+      "scheduled_for": "2026-11-30",
+      "description": "End of tenancy clean of a two-bedroom flat"
+    },
+    {
+      "id": "hjob_003",
+      "customer_id": "hcus_002",
+      "category": "electrical",
+      "status": "in_progress",
+      "scheduled_for": "2026-12-22",
+      "description": "Electrical safety inspection of a rental"
+    },
+    {
+      "id": "hjob_004",
+      "customer_id": "hcus_003",
+      "category": "appliance_repair",
+      "status": "scheduled",
+      "scheduled_for": "2027-01-11",
+      "description": "Dishwasher leaves water in the base"
+    },
+    {
+      "id": "hjob_005",
+      "customer_id": "hcus_003",
+      "category": "plumbing",
+      "status": "done",
+      "scheduled_for": "2026-10-14",
+      "description": "Reseal the shower tray"
+    },
+    {
+      "id": "hjob_006",
+      "customer_id": "hcus_004",
+      "category": "electrical",
+      "status": "scheduled",
+      "scheduled_for": "2027-01-15",
+      "description": "Fit smoke alarms in the hallway"
+    }
+  ]
+}

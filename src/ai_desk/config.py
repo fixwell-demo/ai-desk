@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
@@ -13,6 +14,12 @@ Environment = Literal["local", "test", "production"]
 
 # `reports/` of a source checkout: an installed package has to be told.
 MIN_HMAC_SECRET_LENGTH = 32
+MIN_MCP_TOKEN_LENGTH = 24
+# The characters of a bearer token (RFC 6750): safe in a header and in the command the demo shows.
+BEARER_TOKEN = re.compile(r"[A-Za-z0-9._~+/-]+=*")
+# A host name or address, with or without a port. No scheme, path or wildcard.
+HOST = re.compile(r"(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(?::[0-9]{1,5})?")
+DEFAULT_PUBLIC_HOSTS = "localhost,127.0.0.1"
 REPOSITORY_REPORTS = Path(__file__).resolve().parents[2] / "reports"
 
 
@@ -25,6 +32,17 @@ class Settings(BaseSettings):
     )
 
     database_url: str = Field(validation_alias="DATABASE_URL")
+    # The login of the MCP server, which may only read its views. Without one there is none.
+    mcp_db_readonly_url: SecretStr | None = Field(
+        default=None, validation_alias="MCP_DB_READONLY_URL"
+    )
+    # The demo credentials of the MCP server, one per company. Published on its demo page.
+    mcp_token_fixwell: SecretStr | None = Field(default=None, validation_alias="MCP_TOKEN_FIXWELL")
+    mcp_token_harbourside: SecretStr | None = Field(
+        default=None, validation_alias="MCP_TOKEN_HARBOURSIDE"
+    )
+    # The names the deployment answers to, comma-separated. /mcp refuses any other Host.
+    public_hosts: str = Field(default=DEFAULT_PUBLIC_HOSTS, validation_alias="PUBLIC_HOSTS")
     environment: Environment = Field(default="local", validation_alias="APP_ENV")
     anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
     anthropic_model: str = Field(default="claude-haiku-5-5", validation_alias="ANTHROPIC_MODEL")
@@ -54,6 +72,7 @@ class Settings(BaseSettings):
         "live_runs_per_hour",
         "requests_per_minute",
         "reports_dir",
+        "public_hosts",
         mode="before",
     )
     @classmethod
@@ -63,6 +82,9 @@ class Settings(BaseSettings):
         return value
 
     @field_validator(
+        "mcp_db_readonly_url",
+        "mcp_token_fixwell",
+        "mcp_token_harbourside",
         "anthropic_api_key",
         "ip_hash_secret",
         "hmac_secret_automation",
@@ -81,6 +103,30 @@ class Settings(BaseSettings):
             raise ValueError(f"must be at least {MIN_HMAC_SECRET_LENGTH} characters")
         return secret
 
+    @field_validator("mcp_token_fixwell", "mcp_token_harbourside")
+    @classmethod
+    def _usable_token(cls, token: SecretStr | None) -> SecretStr | None:
+        if token is None:
+            return token
+        value = token.get_secret_value()
+        if len(value) < MIN_MCP_TOKEN_LENGTH or not BEARER_TOKEN.fullmatch(value):
+            raise ValueError(
+                f"must be at least {MIN_MCP_TOKEN_LENGTH} characters that a bearer token may hold"
+            )
+        return token
+
+    @field_validator("public_hosts")
+    @classmethod
+    def _host_names(cls, hosts: str) -> str:
+        names = [name.strip() for name in hosts.split(",") if name.strip()]
+        if not names or not all(HOST.fullmatch(name) for name in names):
+            raise ValueError("PUBLIC_HOSTS must be host names, comma-separated")
+        return ",".join(names)
+
+    @property
+    def public_host_list(self) -> list[str]:
+        return self.public_hosts.split(",")
+
     @field_validator("anthropic_model")
     @classmethod
     def _model_has_a_price(cls, model: str) -> str:
@@ -95,6 +141,14 @@ class Settings(BaseSettings):
         automation = self.hmac_secret_automation
         if automation is not None and automation == self.hmac_secret_ops_app:
             raise ValueError("HMAC_SECRET_AUTOMATION and HMAC_SECRET_OPS_APP must differ")
+        return self
+
+    @model_validator(mode="after")
+    def _each_company_its_own_token(self) -> Self:
+        # The token is all that says whose records are read.
+        fixwell = self.mcp_token_fixwell
+        if fixwell is not None and fixwell == self.mcp_token_harbourside:
+            raise ValueError("MCP_TOKEN_FIXWELL and MCP_TOKEN_HARBOURSIDE must differ")
         return self
 
     @model_validator(mode="after")
