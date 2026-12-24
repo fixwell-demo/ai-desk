@@ -12,10 +12,7 @@ from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
 
 from ai_desk.config import Settings
-
-# As `ai_desk.tenants.seed` has them; importing that would bring the base tables' models here.
-FIXWELL_ID = UUID("6f9b0d2e-4c1a-4b7e-9a51-2d8c5e0f1a01")
-HARBOURSIDE_ID = UUID("6f9b0d2e-4c1a-4b7e-9a51-2d8c5e0f1a02")
+from ai_desk.tenants.constants import FIXWELL_ID, HARBOURSIDE_ID
 
 
 def configured_tokens(settings: Settings) -> dict[UUID, bytes]:

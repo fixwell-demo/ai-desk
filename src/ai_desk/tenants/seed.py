@@ -12,10 +12,8 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from ai_desk.models import Customer, Job, Tenant
+from ai_desk.tenants.constants import FIXWELL_ID, FIXWELL_SLUG, HARBOURSIDE_ID, HARBOURSIDE_SLUG
 from ai_desk.triage import directory
-
-FIXWELL_ID = UUID("6f9b0d2e-4c1a-4b7e-9a51-2d8c5e0f1a01")
-HARBOURSIDE_ID = UUID("6f9b0d2e-4c1a-4b7e-9a51-2d8c5e0f1a02")
 
 
 @dataclass(frozen=True)
@@ -28,10 +26,10 @@ class _Source:
 
 
 SOURCES = (
-    _Source(FIXWELL_ID, "fixwell", "Fixwell Home Services", directory.DIRECTORY_PATH),
+    _Source(FIXWELL_ID, FIXWELL_SLUG, "Fixwell Home Services", directory.DIRECTORY_PATH),
     _Source(
         HARBOURSIDE_ID,
-        "harbourside",
+        HARBOURSIDE_SLUG,
         "Harbourside Lettings",
         directory.DIRECTORY_PATH.with_name("tenant_harbourside.json"),
     ),
@@ -48,6 +46,15 @@ class Seeded:
     tenants: int
     customers: int
     jobs: int
+
+
+def town_of(address: str) -> str:
+    """The part after the last comma. Refuses one that would show a street as the town."""
+    _, comma, last = address.rpartition(",")
+    town = last.strip()
+    if not comma or not town or any(character.isdigit() for character in town):
+        raise ValueError("a fixture address must end with a comma and the town")
+    return town
 
 
 def _upsert(session: Session, model: type[Tenant | Customer | Job], rows: list[Any]) -> None:
@@ -67,7 +74,10 @@ def seed(engine: Engine, *, reset: bool = False) -> Seeded:
     for source in SOURCES:
         records = _Records.model_validate(json.loads(source.path.read_text(encoding="utf-8")))
         tenants.append({"id": source.id, "slug": source.slug, "name": source.name})
-        customers += [c.model_dump() | {"tenant_id": source.id} for c in records.customers]
+        customers += [
+            c.model_dump() | {"tenant_id": source.id, "town": town_of(c.address)}
+            for c in records.customers
+        ]
         jobs += [j.model_dump() | {"tenant_id": source.id} for j in records.jobs]
 
     with Session(engine) as session:

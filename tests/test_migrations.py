@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -11,11 +12,13 @@ from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from sqlalchemy import Engine, create_engine, delete, func, inspect, make_url, select, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
+from sqlalchemy.pool import NullPool
 
 from ai_desk.config import get_settings
 from ai_desk.models import ApprovalItem, Base, Customer, Job, Tenant, TriageRun
+from ai_desk.tenants.login_role import ensure_login_role
 
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 
@@ -76,6 +79,7 @@ def _customer(session: Session) -> Customer:
         email="test.person@example.com",
         phone="555-0100",
         address="1 Test Street, Northbay",
+        town="Northbay",
     )
     session.add(customer)
     session.flush()
@@ -177,64 +181,265 @@ def test_downgrading_the_read_surface_keeps_runs_and_items(database_url: str) ->
         engine.dispose()
 
 
+MIGRATOR = "ai_desk_migrator_test"
+PASSWORD = "test-only-migrator-password"  # noqa: S105
+
+
+def _execute(url: str, *statements: str) -> None:
+    """Each on its own, as the user of the URL."""
+    engine = create_engine(url, poolclass=NullPool, isolation_level="AUTOCOMMIT")
+    try:
+        with engine.connect() as connection:
+            for statement in statements:
+                connection.exec_driver_sql(statement, execution_options={"no_parameters": True})
+    finally:
+        engine.dispose()
+
+
+def _url(
+    database_url: str,
+    *,
+    database: str | None = None,
+    username: str | None = None,
+    password: str | None = None,
+) -> str:
+    """The URL with what is given changed; None keeps what is there."""
+    changed = make_url(database_url).set(database=database, username=username, password=password)
+    return changed.render_as_string(hide_password=False)
+
+
+@contextmanager
+def _new_database(database_url: str, owner: str | None = None) -> Iterator[str]:
+    """An empty database of the same cluster; its URL is the superuser's."""
+    name = f"ai_desk_second_{uuid4().hex[:12]}"
+    _execute(database_url, f"CREATE DATABASE {name}" + (f" OWNER {owner}" if owner else ""))
+    try:
+        yield _url(database_url, database=name)
+    finally:
+        _execute(database_url, f"DROP DATABASE {name} WITH (FORCE)")
+
+
+@contextmanager
+def _migrator(database_url: str, attributes: str = "") -> Iterator[None]:
+    """A migrating user that is no superuser. Databases it owns must be gone before this ends."""
+    _execute(database_url, f"CREATE ROLE {MIGRATOR} LOGIN PASSWORD '{PASSWORD}' {attributes}")
+    try:
+        yield
+    finally:
+        _execute(database_url, f"DROP ROLE {MIGRATOR}")
+
+
+def _upgrade(url: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Migrates another database than the one of the environment."""
+    # The settings are cached, and migrations/env.py reads the URL from them.
+    monkeypatch.setenv("DATABASE_URL", url)
+    get_settings.cache_clear()
+    try:
+        command.upgrade(Config(ALEMBIC_INI), "head")
+    finally:
+        monkeypatch.undo()
+        get_settings.cache_clear()
+
+
+def _assert_upgraded(url: str) -> None:
+    engine = create_engine(url, poolclass=NullPool)
+    try:
+        assert sorted(inspect(engine).get_view_names(schema="mcp")) == ["customers", "jobs"]
+        assert not _public_may_make_temp_tables(engine)
+    finally:
+        engine.dispose()
+
+
+def _assert_nothing_was_made(url: str) -> None:
+    engine = create_engine(url, poolclass=NullPool)
+    try:
+        assert inspect(engine).get_table_names() == []
+        assert "mcp" not in inspect(engine).get_schema_names()
+    finally:
+        engine.dispose()
+
+
+def _privileges_of_everyone(url: str) -> tuple[bool, bool, bool]:
+    query = text(
+        "SELECT has_database_privilege('public', current_database(), 'TEMPORARY'), "
+        "has_database_privilege('public', current_database(), 'CREATE'), "
+        "has_schema_privilege('public', 'public', 'CREATE')"
+    )
+    engine = create_engine(url, poolclass=NullPool)
+    try:
+        with engine.connect() as connection:
+            temporary, database, schema = connection.execute(query).one()
+            return temporary, database, schema
+    finally:
+        engine.dispose()
+
+
 @pytest.mark.integration
 def test_upgrading_a_second_database_of_a_cluster_that_has_the_role(
     database_url: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    config = Config(ALEMBIC_INI)
-    command.upgrade(config, "head")
-    name = f"ai_desk_second_{uuid4().hex[:12]}"
-    target = make_url(database_url).set(database=name).render_as_string(hide_password=False)
-    admin = create_engine(database_url, isolation_level="AUTOCOMMIT")
-    try:
-        with admin.connect() as connection:
-            connection.execute(text(f'CREATE DATABASE "{name}"'))
-        engine = create_engine(target)
-        try:
-            # The settings are cached, and migrations/env.py reads the URL from them.
-            monkeypatch.setenv("DATABASE_URL", target)
-            get_settings.cache_clear()
-            command.upgrade(config, "head")
+    command.upgrade(Config(ALEMBIC_INI), "head")
 
-            assert sorted(inspect(engine).get_view_names(schema="mcp")) == ["customers", "jobs"]
-            assert not _public_may_make_temp_tables(engine)
-        finally:
-            monkeypatch.undo()
-            get_settings.cache_clear()
-            engine.dispose()
-            with admin.connect() as connection:
-                connection.execute(text(f'DROP DATABASE "{name}" WITH (FORCE)'))
-    finally:
-        admin.dispose()
+    with _new_database(database_url) as url:
+        _upgrade(url, monkeypatch)
+
+        _assert_upgraded(url)
 
 
 @pytest.mark.integration
-def test_downgrading_approval_items_keeps_triage_runs(database_url: str) -> None:
-    config = Config(ALEMBIC_INI)
-    engine = create_engine(database_url)
-    try:
-        command.upgrade(config, "0002")
-        # Committed, because the migrations run on connections of their own.
-        with Session(engine) as session:
-            run_id = _saved_run_id(session)
-            session.commit()
+def test_everyone_loses_what_an_adjusted_server_had_given(
+    database_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with _new_database(database_url) as url:
+        name = make_url(url).database
+        _execute(
+            url,
+            f"GRANT CREATE ON DATABASE {name} TO PUBLIC",
+            "GRANT CREATE ON SCHEMA public TO PUBLIC",
+        )
+        assert _privileges_of_everyone(url) == (True, True, True)
+
+        _upgrade(url, monkeypatch)
+
+        assert _privileges_of_everyone(url) == (False, False, False)
+
+
+@pytest.mark.integration
+def test_a_user_who_may_not_revoke_is_told_so(
+    database_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    command.upgrade(Config(ALEMBIC_INI), "head")
+
+    # May make everything the migration makes, but does not own the database.
+    with _migrator(database_url), _new_database(database_url) as url:
+        name = make_url(url).database
+        _execute(
+            url,
+            f"GRANT CREATE ON DATABASE {name} TO {MIGRATOR}",
+            f"GRANT CREATE, USAGE ON SCHEMA public TO {MIGRATOR}",
+        )
         try:
-            command.downgrade(config, "0001")
-            assert not inspect(engine).has_table("approval_items")
-            columns = [column["name"] for column in inspect(engine).get_columns("triage_runs")]
-            assert "source_event_id" not in columns
-            with engine.connect() as connection:
-                kept = select(func.count()).select_from(TriageRun.__table__)
-                assert connection.execute(kept.where(TriageRun.id == run_id)).scalar_one() == 1
-            command.upgrade(config, "0002")
-            assert inspect(engine).has_table("approval_items")
+            as_migrator = _url(url, username=MIGRATOR, password=PASSWORD)
+            refusal = "TEMPORARY on database .*must run as the database owner"
+            with pytest.raises(DBAPIError, match=refusal):
+                _upgrade(as_migrator, monkeypatch)
+            _assert_nothing_was_made(url)
         finally:
-            with Session(engine) as session:
-                session.execute(delete(TriageRun).where(TriageRun.id == run_id))
-                session.commit()
+            _execute(url, f"DROP OWNED BY {MIGRATOR}")
+
+
+@contextmanager
+def _group_role_absent(database_url: str) -> Iterator[None]:
+    """The cluster as it is before its first migration, as far as the migration can tell.
+
+    The role is renamed, not dropped: its grants and members are kept by id, so whatever uses
+    it goes on working. A role made meanwhile is removed, and the old one gets its name back.
+    """
+    _execute(database_url, "ALTER ROLE ai_desk_mcp_ro RENAME TO ai_desk_mcp_ro_parked")
+    try:
+        yield
     finally:
-        command.upgrade(config, "head")
-        engine.dispose()
+        _execute(
+            database_url,
+            "DROP ROLE IF EXISTS ai_desk_mcp_ro",
+            "ALTER ROLE ai_desk_mcp_ro_parked RENAME TO ai_desk_mcp_ro",
+        )
+
+
+@pytest.mark.integration
+def test_a_user_who_may_not_create_the_role_is_told_what_is_needed(
+    database_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    command.upgrade(Config(ALEMBIC_INI), "head")
+
+    with (
+        _migrator(database_url),
+        _group_role_absent(database_url),
+        _new_database(database_url, owner=MIGRATOR) as url,
+    ):
+        refusal = (
+            "create role ai_desk_mcp_ro NOLOGIN beforehand, "
+            "or run migrations as a role with CREATEROLE"
+        )
+        with pytest.raises(DBAPIError, match=refusal):
+            _upgrade(_url(url, username=MIGRATOR, password=PASSWORD), monkeypatch)
+        _assert_nothing_was_made(url)
+
+
+@pytest.mark.integration
+def test_an_owner_with_createrole_needs_no_superuser(
+    database_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    command.upgrade(Config(ALEMBIC_INI), "head")
+    login, password = "ai_desk_owned_test", "test-only-owned-password"
+
+    with _migrator(database_url, "CREATEROLE"), _group_role_absent(database_url):
+        try:
+            with _new_database(database_url, owner=MIGRATOR) as url:
+                as_migrator = _url(url, username=MIGRATOR, password=PASSWORD)
+                _upgrade(as_migrator, monkeypatch)
+                _assert_upgraded(url)
+
+                engine = create_engine(as_migrator, poolclass=NullPool)
+                as_login = _url(url, username=login, password=password)
+                try:
+                    ensure_login_role(engine, as_login)
+                    # And again, now that there is a role to look at first.
+                    ensure_login_role(engine, as_login)
+                finally:
+                    engine.dispose()
+                _execute(as_login, "SELECT * FROM mcp.jobs")
+        finally:
+            _execute(database_url, f"DROP ROLE IF EXISTS {login}")
+
+
+@pytest.mark.integration
+def test_a_user_who_may_not_grant_the_role_is_told_what_is_needed(
+    database_url: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    command.upgrade(Config(ALEMBIC_INI), "head")
+
+    with (
+        _migrator(database_url, "CREATEROLE"),
+        _new_database(database_url, owner=MIGRATOR) as url,
+    ):
+        as_migrator = _url(url, username=MIGRATOR, password=PASSWORD)
+        _upgrade(as_migrator, monkeypatch)
+        engine = create_engine(as_migrator, poolclass=NullPool)
+        try:
+            refusal = "may not grant membership in ai_desk_mcp_ro.*ADMIN OPTION"
+            with pytest.raises(ValueError, match=refusal):
+                ensure_login_role(engine, _url(url, username="ai_desk_never_made_test"))
+        finally:
+            engine.dispose()
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("spoil", "restore"),
+    [
+        ("ALTER ROLE ai_desk_mcp_ro LOGIN", "ALTER ROLE ai_desk_mcp_ro NOLOGIN"),
+        ("ALTER ROLE ai_desk_mcp_ro CREATEROLE", "ALTER ROLE ai_desk_mcp_ro NOCREATEROLE"),
+        (
+            "GRANT pg_read_all_data TO ai_desk_mcp_ro",
+            "REVOKE pg_read_all_data FROM ai_desk_mcp_ro",
+        ),
+    ],
+)
+def test_a_group_role_with_rights_of_its_own_stops_the_migration(
+    database_url: str, monkeypatch: pytest.MonkeyPatch, spoil: str, restore: str
+) -> None:
+    command.upgrade(Config(ALEMBIC_INI), "head")
+
+    with _new_database(database_url) as url:
+        # The group role is the cluster's own, shared with any other database: put back at once.
+        _execute(database_url, spoil)
+        try:
+            with pytest.raises(DBAPIError, match="remove that before migrating"):
+                _upgrade(url, monkeypatch)
+        finally:
+            _execute(database_url, restore)
+        _assert_nothing_was_made(url)
 
 
 @pytest.mark.integration

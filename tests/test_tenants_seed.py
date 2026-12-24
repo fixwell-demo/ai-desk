@@ -12,7 +12,8 @@ from sqlalchemy.orm import Session
 
 from ai_desk.models import Customer, Job, Tenant
 from ai_desk.tenants.__main__ import main
-from ai_desk.tenants.seed import FIXWELL_ID, HARBOURSIDE_ID, seed
+from ai_desk.tenants.constants import FIXWELL_ID, HARBOURSIDE_ID
+from ai_desk.tenants.seed import seed
 
 pytestmark = pytest.mark.integration
 
@@ -34,7 +35,8 @@ def fixture(name: str) -> dict[str, list[dict[str, str]]]:
 
 def rows(engine: Engine, model: type[Customer] | type[Job], tenant: UUID) -> list[dict[str, str]]:
     """The tenant's rows as the fixtures write them."""
-    skipped = {"tenant_id", "created_at"}
+    # The town is derived from the address, and tested as such.
+    skipped = {"tenant_id", "town", "created_at"}
     with Session(engine) as session:
         query = select(model).where(model.tenant_id == tenant).order_by(model.id)
         return [
@@ -63,6 +65,14 @@ def test_fixwell_rows_equal_the_directory(engine: Engine) -> None:
 
     assert rows(engine, Customer, FIXWELL_ID) == directory["customers"]
     assert rows(engine, Job, FIXWELL_ID) == directory["jobs"]
+
+
+def test_every_customer_has_the_town_of_their_address(engine: Engine) -> None:
+    with Session(engine) as session:
+        query = select(Customer).where(Customer.tenant_id.in_([FIXWELL_ID, HARBOURSIDE_ID]))
+        towns = {customer.town for customer in session.scalars(query)}
+
+    assert towns == {"Northbay"}
 
 
 def test_harbourside_has_its_own_customers_and_jobs(engine: Engine) -> None:
@@ -102,6 +112,7 @@ def test_only_reset_deletes(engine: Engine) -> None:
                 email="extra@example.com",
                 phone="555-0199",
                 address="1 Spare Street, Northbay",
+                town="Northbay",
             )
         )
         session.commit()

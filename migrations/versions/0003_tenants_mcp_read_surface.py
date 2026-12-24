@@ -17,15 +17,56 @@ branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
 # Roles belong to the cluster, not to a database: another database may have made this one,
-# also while this migration runs.
+# also while this migration runs. One that was there already is not taken on trust, since
+# whatever it may do, the login of the MCP server may do.
 CREATE_GROUP_ROLE = """
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'ai_desk_mcp_ro') THEN
-        CREATE ROLE ai_desk_mcp_ro NOLOGIN;
+        BEGIN
+            CREATE ROLE ai_desk_mcp_ro NOLOGIN;
+        EXCEPTION
+            WHEN insufficient_privilege THEN
+                RAISE EXCEPTION USING
+                    ERRCODE = 'insufficient_privilege',
+                    MESSAGE = 'role ai_desk_mcp_ro does not exist and this user may not '
+                        'create it: create role ai_desk_mcp_ro NOLOGIN beforehand, or run '
+                        'migrations as a role with CREATEROLE';
+            WHEN duplicate_object OR unique_violation THEN
+                NULL;
+        END;
     END IF;
-EXCEPTION WHEN duplicate_object OR unique_violation THEN
-    NULL;
+    IF EXISTS (
+        SELECT FROM pg_catalog.pg_roles AS r
+        WHERE r.rolname = 'ai_desk_mcp_ro' AND (
+            r.rolcanlogin OR r.rolsuper OR r.rolcreaterole OR r.rolcreatedb
+            OR r.rolreplication OR r.rolbypassrls
+            OR EXISTS (SELECT FROM pg_catalog.pg_auth_members AS m WHERE m.member = r.oid)
+        )
+    ) THEN
+        RAISE EXCEPTION 'role ai_desk_mcp_ro can log in, has special attributes or is a '
+            'member of another role: remove that before migrating';
+    END IF;
+END
+$$
+"""
+
+# A REVOKE by a user who may not revoke only warns, so what is left is looked at.
+CHECK_REVOKED = """
+DO $$
+BEGIN
+    IF has_database_privilege('public', current_database(), 'TEMPORARY') THEN
+        RAISE EXCEPTION 'PUBLIC still has TEMPORARY on database %: the migration must run as '
+            'the database owner', current_database();
+    END IF;
+    IF has_database_privilege('public', current_database(), 'CREATE') THEN
+        RAISE EXCEPTION 'PUBLIC still has CREATE on database %: the migration must run as '
+            'the database owner', current_database();
+    END IF;
+    IF has_schema_privilege('public', 'public', 'CREATE') THEN
+        RAISE EXCEPTION 'PUBLIC still has CREATE on schema public: the migration must run as '
+            'the database owner';
+    END IF;
 END
 $$
 """
@@ -56,11 +97,15 @@ CREATE VIEW mcp.customers WITH (security_barrier = true) AS
 SELECT
     c.id,
     c.name,
-    left(c.email, 1) || '***' || coalesce(substring(c.email FROM '@[^@]*$'), '') AS email_masked,
-    '***-**' || right(regexp_replace(c.phone, '[^0-9]', '', 'g'), 2) AS phone_masked,
-    -- Without a comma the whole address is the street, so nothing of it is shown.
-    CASE WHEN strpos(c.address, ',') > 0 THEN btrim(substring(c.address FROM '[^,]*$')) END
-        AS town,
+    -- A short value would be shown whole, or nearly: then nothing of it is.
+    CASE WHEN length(substring(c.email FROM '^(.*)@')) >= 3 THEN left(c.email, 1) ELSE '' END
+        || '***' || coalesce(substring(c.email FROM '@[^@]*$'), '') AS email_masked,
+    CASE
+        WHEN length(regexp_replace(c.phone, '[^0-9]', '', 'g')) >= 7
+        THEN '***-**' || right(regexp_replace(c.phone, '[^0-9]', '', 'g'), 2)
+        ELSE '***'
+    END AS phone_masked,
+    c.town,
     (
         SELECT count(*) FROM public.jobs AS j
         WHERE j.tenant_id = c.tenant_id AND j.customer_id = c.id AND j.status <> 'done'
@@ -94,6 +139,7 @@ def upgrade() -> None:
         sa.Column("email", sa.Text(), nullable=False),
         sa.Column("phone", sa.Text(), nullable=False),
         sa.Column("address", sa.Text(), nullable=False),
+        sa.Column("town", sa.Text(), nullable=False),
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
@@ -153,6 +199,7 @@ def upgrade() -> None:
         ON_THIS_DATABASE.format(statement="REVOKE TEMPORARY, CREATE ON DATABASE %I FROM PUBLIC")
     )
     op.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
+    op.execute(CHECK_REVOKED)
 
     # All the role gets. The login that the MCP server uses is a member of it and is made
     # outside the migrations (`python -m ai_desk.tenants ensure-login-role`): it has a password.

@@ -14,9 +14,11 @@ from sqlalchemy import (
     Select,
     Table,
     Text,
+    event,
     func,
     select,
 )
+from sqlalchemy.engine.interfaces import DBAPIConnection
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
@@ -59,8 +61,20 @@ class DatabaseUnavailable(Exception):
     """A read did not happen. Says nothing about why: the caller's answer must not either."""
 
 
+def _forget_tenant(connection: DBAPIConnection, *_: object) -> None:
+    """A tenant left on the session would be that of the next read, should it set none."""
+    cursor = connection.cursor()
+    try:
+        # Not RESET, which would bring back a default set for the role or the database.
+        cursor.execute("SELECT set_config('app.tenant_id', '', false)")
+    finally:
+        cursor.close()
+    # So that it holds even if what follows is rolled back.
+    connection.commit()
+
+
 def create_reader_engine(url: str) -> AsyncEngine:
-    return create_async_engine(
+    engine = create_async_engine(
         url,
         pool_size=POOL_SIZE,
         max_overflow=0,
@@ -69,6 +83,8 @@ def create_reader_engine(url: str) -> AsyncEngine:
         hide_parameters=True,
         connect_args={"connect_timeout": CONNECT_TIMEOUT_SECONDS},
     )
+    event.listen(engine.sync_engine, "checkout", _forget_tenant)
+    return engine
 
 
 class TenantReader:

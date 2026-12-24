@@ -12,9 +12,11 @@ from conftest import FIXWELL_TOKEN, HARBOURSIDE_TOKEN, MCP_ROLE, role_url
 from fastapi import FastAPI
 from mcp_support import Call, call_all, mcp_client, serve_mcp
 from sqlalchemy import Engine, func, select, text
+from sqlalchemy.ext.asyncio import AsyncConnection
 
-from ai_desk.mcp_server import auth, tools
-from ai_desk.tenants import seed
+from ai_desk.mcp_server import tools
+from ai_desk.mcp_server.db import create_reader_engine, jobs
+from ai_desk.tenants.constants import FIXWELL_ID
 
 pytestmark = pytest.mark.integration
 
@@ -73,10 +75,6 @@ def private_values(data: dict[str, Any]) -> list[str]:
         for customer in data["customers"]
         for value in (customer["email"], customer["phone"], customer["address"].split(",")[0])
     ]
-
-
-def test_the_tenant_ids_are_those_of_the_seed() -> None:
-    assert (auth.FIXWELL_ID, auth.HARBOURSIDE_ID) == (seed.FIXWELL_ID, seed.HARBOURSIDE_ID)
 
 
 @pytest.mark.parametrize("mode", ["auto", "legacy"])
@@ -253,10 +251,10 @@ def test_wildcards_match_only_themselves(url: str, tenants_engine: Engine, wildc
     with tenants_engine.begin() as connection:
         connection.execute(
             text(
-                "INSERT INTO customers (id, tenant_id, name, email, phone, address) VALUES"
-                " ('cus_900', :tenant, :name, 'x@example.com', '555-0199', '1 A St, Northbay')"
+                "INSERT INTO customers (id, tenant_id, name, email, phone, address, town) VALUES"
+                " ('cus_900', :tenant, :name, 'x@example.com', '555-0199', '1 A St', 'Northbay')"
             ),
-            {"tenant": seed.FIXWELL_ID, "name": "Percy 100%_\\ Test"},
+            {"tenant": FIXWELL_ID, "name": "Percy 100%_\\ Test"},
         )
 
     [found] = ok(url, [("find_customers", {"name_contains": wildcard})])
@@ -293,7 +291,7 @@ def test_an_unreachable_database_is_a_tool_error(
 
     assert_fixed_error(first)
     assert_fixed_error(second)
-    for secret in ("127.0.0.1:1", "set_config", str(seed.FIXWELL_ID), MCP_ROLE):
+    for secret in ("127.0.0.1:1", "set_config", str(FIXWELL_ID), MCP_ROLE):
         assert secret not in first.content[0].text
         assert secret not in caplog.text
 
@@ -321,3 +319,36 @@ def test_a_statement_that_takes_too_long(
         assert_fixed_error(result)
     assert summary["total"] == len(FIXWELL["jobs"])
     assert "pg_sleep" not in caplog.text
+
+
+def test_a_tenant_left_on_a_pooled_connection_is_gone_at_the_next_read(mcp_db_url: str) -> None:
+    async def reads() -> list[tuple[int, int]]:
+        engine = create_reader_engine(mcp_db_url)
+        seen: list[tuple[int, int]] = []
+
+        async def read(connection: AsyncConnection) -> None:
+            rows = (await connection.execute(select(jobs))).all()
+            seen.append(
+                ((await connection.execute(select(func.pg_backend_pid()))).scalar_one(), len(rows))
+            )
+
+        try:
+            async with engine.connect() as connection:
+                # What no code of the server does: for the session, not the transaction.
+                await connection.execute(
+                    select(func.set_config("app.tenant_id", str(FIXWELL_ID), False))
+                )
+                await read(connection)
+                await connection.commit()
+            # No step that sets a tenant, on the same connection.
+            async with engine.begin() as connection:
+                await read(connection)
+        finally:
+            await engine.dispose()
+        return seen
+
+    (first, before), (second, after) = asyncio.run(reads())
+
+    assert first == second
+    assert before == len(FIXWELL["jobs"])
+    assert after == 0

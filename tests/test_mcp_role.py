@@ -13,6 +13,8 @@ can be changed.
 
 import json
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -29,8 +31,9 @@ from sqlalchemy.pool import NullPool
 
 from ai_desk.config import get_settings
 from ai_desk.tenants.__main__ import main
+from ai_desk.tenants.constants import FIXWELL_ID, HARBOURSIDE_ID
 from ai_desk.tenants.login_role import ensure_login_role
-from ai_desk.tenants.seed import FIXWELL_ID, HARBOURSIDE_ID, seed
+from ai_desk.tenants.seed import seed, town_of
 
 pytestmark = pytest.mark.integration
 
@@ -535,17 +538,48 @@ def test_no_value_in_either_view_holds_an_email_phone_or_street(
     assert [secret for secret in secrets if secret.casefold() in haystack] == []
 
 
-def test_an_address_without_a_town_shows_nothing_of_it(login: Engine, admin: Engine) -> None:
-    with admin.begin() as connection:
+@pytest.mark.parametrize(
+    ("email", "phone", "address", "email_masked", "phone_masked"),
+    [
+        ("a@example.com", "12", "Flat 2, 14 Harbour Row", "***@example.com", "***"),
+        ("ab@example.com", "5", "14 Harbour Row,", "***@example.com", "***"),
+        ("abc@example.com", "555-012", "14 Harbour Row", "a***@example.com", "***"),
+        ("no-at-sign", "555-0199", "", "***", "***-**99"),
+        ("", "", "14 Harbour Row", "***", "***"),
+    ],
+)
+def test_a_short_or_odd_value_is_not_shown_whole(
+    admin: Engine, email: str, phone: str, address: str, email_masked: str, phone_masked: str
+) -> None:
+    with admin.connect() as connection:
+        transaction = connection.begin()
         connection.execute(
-            text("UPDATE customers SET address = '14 Harbour Row' WHERE id = 'cus_001'")
+            text(
+                "INSERT INTO customers (id, tenant_id, name, email, phone, address, town) "
+                "VALUES ('cus_900', :tenant, 'Test Person', :email, :phone, :address, 'Northbay')"
+            ),
+            {"tenant": FIXWELL_ID, "email": email, "phone": phone, "address": address},
         )
-
-    with login.begin() as connection:
         use_tenant(connection, FIXWELL_ID)
-        town = run(connection, "SELECT town FROM mcp.customers WHERE id = 'cus_001'").scalar_one()
+        shown = run(connection, "SELECT * FROM mcp.customers WHERE id = 'cus_900'").one()
+        transaction.rollback()
 
-    assert town is None
+    assert tuple(shown) == (
+        "cus_900",
+        "Test Person",
+        email_masked,
+        phone_masked,
+        "Northbay",
+        0,
+    )
+
+
+@pytest.mark.parametrize(
+    "address", ["Flat 2, 14 Harbour Row", "14 Harbour Row,", "14 Harbour Row", "Harbour Row,  "]
+)
+def test_the_seed_takes_no_street_for_a_town(address: str) -> None:
+    with pytest.raises(ValueError, match="comma and the town"):
+        town_of(address)
 
 
 # 6. The role itself
@@ -696,22 +730,10 @@ def test_the_migrating_user_is_never_turned_into_the_login_role(
     owner = make_url(database_url).username
     assert owner
 
-    with pytest.raises(ValueError, match="already has other rights"):
+    with pytest.raises(ValueError, match="is the user running this command"):
         ensure_login_role(admin, role_url(database_url, role=owner))
 
     assert can_connect(database_url)
-
-
-def test_a_role_with_other_memberships_is_left_alone(admin: Engine, database_url: str) -> None:
-    with admin.begin() as connection:
-        connection.execute(text("CREATE ROLE ai_desk_other_test LOGIN"))
-        connection.execute(text("GRANT pg_read_all_data TO ai_desk_other_test"))
-    try:
-        with pytest.raises(ValueError, match="already has other rights"):
-            ensure_login_role(admin, role_url(database_url, role="ai_desk_other_test"))
-    finally:
-        with admin.begin() as connection:
-            connection.execute(text("DROP ROLE ai_desk_other_test"))
 
 
 def test_the_command_makes_the_role_from_the_setting(
@@ -747,3 +769,235 @@ def test_the_command_fails_without_the_setting(
 
     assert stopped.value.code != 0
     assert "MCP_DB_READONLY_URL is not set" in capsys.readouterr().err
+
+
+# 8. A role that is there already
+
+CHANGED = "test-only-changed-password"
+
+
+def execute(engine: Engine, *statements: str) -> None:
+    with engine.begin() as connection:
+        for statement in statements:
+            run(connection, statement)
+
+
+@contextmanager
+def second_database(admin: Engine, database_url: str) -> Iterator[Engine]:
+    """An empty database of the same cluster, seen as the migrating user."""
+    name = f"ai_desk_second_{uuid4().hex[:12]}"
+    server = admin.execution_options(isolation_level="AUTOCOMMIT")
+    with server.connect() as connection:
+        run(connection, f"CREATE DATABASE {name}")
+    engine = create_engine(make_url(database_url).set(database=name), poolclass=NullPool)
+    try:
+        yield engine
+    finally:
+        engine.dispose()
+        with server.connect() as connection:
+            run(connection, f"DROP DATABASE {name} WITH (FORCE)")
+
+
+def assert_refused_and_left_alone(admin: Engine, database_url: str, found: str) -> None:
+    execute(admin, f"ALTER ROLE {ROLE} CONNECTION LIMIT 7")
+    with pytest.raises(ValueError) as refusal:
+        ensure_login_role(admin, role_url(database_url, password=CHANGED))
+
+    assert ROLE in str(refusal.value)
+    assert found in str(refusal.value)
+    assert CHANGED not in str(refusal.value)
+    assert can_connect(role_url(database_url))
+    assert not can_connect(role_url(database_url, password=CHANGED))
+    with admin.connect() as connection:
+        limit = text("SELECT rolconnlimit FROM pg_roles WHERE rolname = :role")
+        assert connection.scalar(limit, {"role": ROLE}) == 7
+
+
+def test_a_login_with_a_grant_of_its_own_is_refused(
+    login: Engine, admin: Engine, database_url: str
+) -> None:
+    execute(admin, f"GRANT SELECT ON public.customers TO {ROLE}")
+    try:
+        assert_refused_and_left_alone(admin, database_url, "has privileges granted to it")
+    finally:
+        execute(admin, f"REVOKE SELECT ON public.customers FROM {ROLE}")
+
+
+def test_a_login_that_owns_a_table_is_refused(
+    login: Engine, admin: Engine, database_url: str
+) -> None:
+    execute(
+        admin,
+        "CREATE TABLE public.owned_test (id int)",
+        f"ALTER TABLE public.owned_test OWNER TO {ROLE}",
+    )
+    try:
+        assert_refused_and_left_alone(admin, database_url, "owns objects")
+    finally:
+        execute(admin, "DROP TABLE public.owned_test")
+
+
+def test_a_login_with_a_privilege_in_another_database_is_refused(
+    login: Engine, admin: Engine, database_url: str
+) -> None:
+    with second_database(admin, database_url) as other:
+        execute(
+            other,
+            "CREATE TABLE public.elsewhere (id int)",
+            f"GRANT SELECT ON public.elsewhere TO {ROLE}",
+        )
+        assert_refused_and_left_alone(admin, database_url, "has privileges granted to it")
+
+
+@pytest.mark.parametrize(
+    ("statements", "found"),
+    [
+        (["CREATE ROLE {role} LOGIN"], "is not a member of ai_desk_mcp_ro"),
+        (
+            ["CREATE ROLE {role} LOGIN", "GRANT SELECT ON public.customers TO {role}"],
+            "is not a member of ai_desk_mcp_ro",
+        ),
+        (
+            [
+                "CREATE ROLE {role} LOGIN",
+                "GRANT ai_desk_mcp_ro, pg_read_all_data TO {role}",
+            ],
+            "is a member of another role",
+        ),
+        (
+            ["CREATE ROLE {role} LOGIN CREATEDB", "GRANT ai_desk_mcp_ro TO {role}"],
+            "has special attributes",
+        ),
+    ],
+)
+def test_a_role_this_command_would_not_have_made_is_refused(
+    admin: Engine, database_url: str, statements: list[str], found: str
+) -> None:
+    other = "ai_desk_other_test"
+    execute(admin, *[statement.format(role=other) for statement in statements])
+    try:
+        with pytest.raises(ValueError, match=f"{other}.*{found}"):
+            ensure_login_role(admin, role_url(database_url, role=other))
+        with admin.connect() as connection:
+            stored = text("SELECT rolpassword FROM pg_authid WHERE rolname = :role")
+            assert connection.scalar(stored, {"role": other}) is None
+    finally:
+        execute(admin, f"DROP OWNED BY {other}", f"DROP ROLE {other}")
+
+
+def test_settings_for_one_database_are_cleared_too(
+    login: Engine, admin: Engine, database_url: str
+) -> None:
+    database = make_url(database_url).database
+    execute(
+        admin,
+        f'ALTER ROLE {ROLE} IN DATABASE "{database}" SET statement_timeout = 0',
+        f"ALTER ROLE {ROLE} IN DATABASE \"{database}\" SET app.tenant_id = '{HARBOURSIDE_ID}'",
+        f"ALTER ROLE {ROLE} IN DATABASE postgres SET default_transaction_read_only = off",
+    )
+    with login.connect() as connection:
+        assert run(connection, "SHOW app.tenant_id").scalar_one() == str(HARBOURSIDE_ID)
+
+    ensure_login_role(admin, role_url(database_url))
+
+    with login.connect() as connection:
+        assert run(connection, "SHOW statement_timeout").scalar_one() == "5s"
+        assert run(connection, "SHOW default_transaction_read_only").scalar_one() == "on"
+        assert run(connection, "SELECT current_setting('app.tenant_id', true)").scalar() is None
+        assert run(connection, "SELECT * FROM mcp.jobs").all() == []
+    with admin.connect() as connection:
+        rows = text(
+            "SELECT s.setdatabase FROM pg_db_role_setting s "
+            "JOIN pg_roles r ON r.oid = s.setrole WHERE r.rolname = :role"
+        )
+        assert connection.execute(rows, {"role": ROLE}).scalars().all() == [0]
+
+
+def test_an_admin_option_on_the_group_is_taken_away(
+    login: Engine, admin: Engine, database_url: str
+) -> None:
+    other = "ai_desk_grantor_test"
+    memberships = text(
+        "SELECT m.admin_option, m.set_option FROM pg_auth_members m "
+        "JOIN pg_roles r ON r.oid = m.member WHERE r.rolname = :role"
+    )
+    execute(
+        admin,
+        f"CREATE ROLE {other}",
+        f"GRANT ai_desk_mcp_ro TO {other} WITH ADMIN TRUE, INHERIT FALSE",
+        f"GRANT ai_desk_mcp_ro TO {ROLE} WITH ADMIN TRUE",
+        # Kept beside the one above: a membership per grantor.
+        f"GRANT ai_desk_mcp_ro TO {ROLE} WITH ADMIN TRUE, SET TRUE GRANTED BY {other}",
+    )
+    try:
+        with admin.connect() as connection:
+            assert len(connection.execute(memberships, {"role": ROLE}).all()) == 2
+
+        ensure_login_role(admin, role_url(database_url))
+
+        with admin.connect() as connection:
+            left = connection.execute(memberships, {"role": ROLE}).all()
+        assert [tuple(row) for row in left] == [(False, False)]
+    finally:
+        execute(admin, f"DROP OWNED BY {other}", f"DROP ROLE {other}")
+
+
+@pytest.mark.parametrize(
+    ("spoil", "restore"),
+    [
+        ("ALTER ROLE ai_desk_mcp_ro LOGIN", "ALTER ROLE ai_desk_mcp_ro NOLOGIN"),
+        ("ALTER ROLE ai_desk_mcp_ro CREATEDB", "ALTER ROLE ai_desk_mcp_ro NOCREATEDB"),
+        ("ALTER ROLE ai_desk_mcp_ro BYPASSRLS", "ALTER ROLE ai_desk_mcp_ro NOBYPASSRLS"),
+        (
+            "GRANT pg_read_all_data TO ai_desk_mcp_ro",
+            "REVOKE pg_read_all_data FROM ai_desk_mcp_ro",
+        ),
+    ],
+)
+def test_a_group_role_with_rights_of_its_own_stops_the_command(
+    admin: Engine, database_url: str, spoil: str, restore: str
+) -> None:
+    # The group role is the cluster's own, shared with any other database: put back at once.
+    execute(admin, spoil)
+    try:
+        with pytest.raises(ValueError, match="role ai_desk_mcp_ro can log in"):
+            ensure_login_role(admin, role_url(database_url))
+    finally:
+        execute(admin, restore)
+
+    with admin.connect() as connection:
+        made = text("SELECT count(*) FROM pg_roles WHERE rolname = :role")
+        assert connection.scalar(made, {"role": ROLE}) == 0
+
+
+def test_runs_at_the_same_time_all_succeed(admin: Engine, database_url: str) -> None:
+    def ensure(_: int) -> str:
+        engine = create_engine(database_url, poolclass=NullPool)
+        try:
+            return ensure_login_role(engine, role_url(database_url))
+        finally:
+            engine.dispose()
+
+    try:
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            # Rounds, the first of them racing to create the role.
+            for _ in range(3):
+                assert list(pool.map(ensure, range(8))) == [ROLE] * 8
+    finally:
+        execute(admin, f"DROP ROLE IF EXISTS {ROLE}")
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "postgresql+psycopg://ai_desk_mcp:first-half@second-half@localhost/x",
+        "postgresql+psycopg://ai_desk_mcp:@localhost/x",
+    ],
+)
+def test_a_password_that_would_be_cut_or_is_empty_is_rejected(admin: Engine, url: str) -> None:
+    with pytest.raises(ValueError, match="MCP_DB_READONLY_URL") as refusal:
+        ensure_login_role(admin, url)
+
+    message = str(refusal.value)
+    for part in ("first-half", "second-half", "localhost", "postgresql"):
+        assert part not in message
