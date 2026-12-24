@@ -10,12 +10,18 @@ import httpx2
 import pytest
 import scenarios
 from anthropic import AsyncAnthropic
-from claude_replay import CASSETTE_DIR, DUMMY_API_KEY, ReplayTransport, replay_client
+from claude_replay import (
+    CASSETTE_DIR,
+    DUMMY_API_KEY,
+    ReplayTransport,
+    recorded_usage,
+    replay_client,
+)
 from scenarios import Scenario
 
 from ai_desk.triage.agent import TriageOutcome, reservation_usd, run_triage
 from ai_desk.triage.directory import FixtureDirectory
-from ai_desk.triage.pricing import TokenUsage, UnknownModelError
+from ai_desk.triage.pricing import TokenUsage, UnknownModelError, cost_usd
 from ai_desk.triage.prompt import SYSTEM_PROMPT
 
 MODEL = "claude-haiku-5-5"
@@ -54,8 +60,37 @@ def cassette_content(name: str, index: int) -> Any:
     return data["interactions"][index]["response"]["body"]["content"]
 
 
-def test_routine_inquiry_without_tools(triage: Triage) -> None:
+def assert_adds_up(outcome: TriageOutcome, cassette: str) -> None:
+    """The sum of what each recorded response reports, each priced on its own."""
+    requests = recorded_usage(cassette)
+    assert outcome.usage == sum(requests[1:], requests[0])
+    assert outcome.cost_usd == cost_usd(MODEL, *requests)
+    assert outcome.unmetered_attempts == 0
+
+
+def test_recorded_quote_request_looks_up_the_service(triage: Triage) -> None:
     outcome, transport = triage(scenarios.ROUTINE_QUOTE)
+
+    assert outcome.status == "ok"
+    assert outcome.result is not None
+    assert outcome.result.category == "cleaning"
+    assert outcome.result.urgency == "routine"
+    assert outcome.result.needs_human is False
+    assert outcome.result.suggested_action == "send_quote"
+    assert outcome.turns == 2
+    assert [(call.name, call.input, call.is_error) for call in outcome.tool_calls] == [
+        ("get_service_info", {"category": "cleaning"}, False)
+    ]
+    assistant, results = transport.requests[1]["messages"][-2:]
+    assert assistant == {"role": "assistant", "content": cassette_content("routine_quote", 0)}
+    assert assistant["content"][0]["type"] == "thinking"
+    [block] = results["content"]
+    assert block["tool_use_id"] == assistant["content"][-1]["id"]
+    assert_adds_up(outcome, "routine_quote")
+
+
+def test_routine_inquiry_without_tools(triage: Triage) -> None:
+    outcome, transport = triage(scenarios.ROUTINE_NO_TOOLS)
 
     assert outcome.status == "ok"
     assert outcome.error_code is None
@@ -89,8 +124,38 @@ def test_routine_inquiry_without_tools(triage: Triage) -> None:
     assert scenarios.ROUTINE_QUOTE.inquiry.body in message["content"]
 
 
-def test_known_customer_with_parallel_tools(triage: Triage) -> None:
+def test_recorded_burst_pipe_of_a_known_customer(triage: Triage) -> None:
     outcome, transport = triage(scenarios.BURST_PIPE)
+
+    assert outcome.status == "ok"
+    assert outcome.result is not None
+    assert outcome.result.category == "plumbing"
+    assert outcome.result.urgency == "emergency"
+    assert outcome.result.needs_human is True
+    assert outcome.result.suggested_action == "escalate"
+    assert outcome.customer_id == "cus_002"
+    assert outcome.turns == 3
+    assert [(call.name, call.is_error) for call in outcome.tool_calls] == [
+        ("get_customer_context", False),
+        ("get_service_info", False),
+    ]
+    first = transport.requests[1]["messages"][-2]
+    assert first == {"role": "assistant", "content": cassette_content("burst_pipe", 0)}
+    assert first["content"][0]["type"] == "thinking"
+    # One call a turn: each result answers the turn just before it.
+    for turn in (1, 2):
+        assistant, results = transport.requests[turn]["messages"][-2:]
+        [block] = results["content"]
+        assert block["tool_use_id"] == assistant["content"][-1]["id"]
+    context = json.loads(transport.requests[1]["messages"][-1]["content"][0]["content"])
+    assert context["customer"]["id"] == "cus_002"
+    assert [job["id"] for job in context["open_jobs"]] == ["job_002"]
+    assert "cache_control" not in json.dumps(transport.requests[2]["messages"])
+    assert_adds_up(outcome, "burst_pipe")
+
+
+def test_known_customer_with_parallel_tools(triage: Triage) -> None:
+    outcome, transport = triage(scenarios.PARALLEL_TOOLS)
 
     assert outcome.status == "ok"
     assert outcome.result is not None
@@ -105,7 +170,7 @@ def test_known_customer_with_parallel_tools(triage: Triage) -> None:
     assert outcome.tool_calls[0].input == {}
 
     assistant, results = transport.requests[1]["messages"][-2:]
-    assert assistant == {"role": "assistant", "content": cassette_content("burst_pipe", 0)}
+    assert assistant == {"role": "assistant", "content": cassette_content("parallel_tools", 0)}
     assert assistant["content"][0]["type"] == "thinking"
     assert results["role"] == "user"
     assert [(block["type"], block["tool_use_id"]) for block in results["content"]] == [
@@ -264,14 +329,14 @@ def test_system_and_tools_are_identical_between_inquiries(triage: Triage) -> Non
 
 
 def test_replay_refuses_more_requests_than_recorded() -> None:
-    transport = ReplayTransport("routine_quote")
+    transport = ReplayTransport("routine_no_tools")
 
     async def call_twice() -> TriageOutcome:
         async with replay_client(transport) as client:
             outcomes = [
                 await run_triage(
                     client,
-                    scenarios.ROUTINE_QUOTE.inquiry,
+                    scenarios.ROUTINE_NO_TOOLS.inquiry,
                     model=MODEL,
                     directory=FixtureDirectory(),
                 )

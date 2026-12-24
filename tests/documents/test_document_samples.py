@@ -11,6 +11,7 @@ from ai_desk.documents.samples import (
     StoredExtraction,
     load_document_samples,
 )
+from ai_desk.triage.pricing import cost_usd
 
 SAMPLES = load_document_samples()
 MAX_SAMPLE_BYTES = 300 * 1024
@@ -41,7 +42,7 @@ def test_every_sample_passes_the_upload_validator(sample) -> None:
 
 
 @pytest.mark.parametrize("sample", SAMPLES.values(), ids=SAMPLES.keys())
-def test_stored_runs_are_examples_that_add_up(sample) -> None:
+def test_stored_runs_are_recorded_ones_that_add_up(sample) -> None:
     stored = sample.stored_run
     failed = [
         check.name
@@ -49,13 +50,17 @@ def test_stored_runs_are_examples_that_add_up(sample) -> None:
         if check.passed is False
     ]
 
-    assert stored.source == "example"
-    assert (stored.model, stored.usage, stored.cost_usd, stored.latency_ms) == (None,) * 4
+    assert stored.source == "live"
+    assert stored.model is not None and stored.usage is not None
+    assert stored.cost_usd == cost_usd(stored.model, stored.usage)
     assert failed == (["total_adds_up"] if sample.id == "invoice-wrong-total" else [])
 
 
 def test_an_example_may_not_carry_measurements() -> None:
-    stored = json.loads(SAMPLES_PATH.read_text())[0]["stored_run"]
+    recorded = json.loads(SAMPLES_PATH.read_text())[0]["stored_run"]
+    measured = ("model", "usage", "cost_usd", "latency_ms", "recorded_on")
+    stored = recorded | dict.fromkeys(measured) | {"source": "example"}
+    assert StoredExtraction.model_validate(stored).source == "example"
 
     with pytest.raises(ValidationError):
         StoredExtraction.model_validate(stored | {"latency_ms": 900})

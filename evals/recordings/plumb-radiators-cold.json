@@ -1,0 +1,52 @@
+{
+  "name": "plumb-radiators-cold",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "77da674e6458f8c3e35ee133507ea4f9c0ebe2dde2fd3c2f0aad118cb824257f",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAbVynqruRHMLjsKjr",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSuQsKEAgkGAI4AUIIdGhpbmtpbmcSDFiGeA58tWRO5ZS+VRoMqNz8CiS/TDEFVPMTIjDPZYevD4FIEdjXPxIa4QDXnitdezKSw8AIbZrKXLFQVtUv/bm2kvNmEvOK5+6q4NIq1gr2fylVPMD6ZD9ACqdcou2/R1J4EiZR/f5JuHPzyHresDx6BEbZjKqLoQZqr3LLcOxS32+3c+h97XQKIIpmGQ8zqdja75cntXRd4MKunuVFnUMNXCFs5yguxXWaG0nLGRke6UcsFExe0KahC+avM3WoB2Q6UsEUrN1Rhr7NZF1HD7Bhp8Erx5Kx7eYlolq0ZOQ8rsbtcVn+OrDELm/5f5ntKUkugXjXp0rSkxTF1cv9ljt6Bb+Ae+gPFOCfMsunhDX9XI9VJoj89Fqk3cJ7a6R1VC/Ubym44uahdo4Had9auEsBl25UBFP29QrsEEOzj0iJYqAwOJENtI43VUNJXR99zRCpnlQfdzUtdP8mkF9z8+1klNmM1juvHPxaONVgR8Q7apnSb8MSPPVuAj9/fD4YTm9Zw4Ay9P/ItjyR068CRr05vnodG6Hw6nQW91ukmAfA5XFv8XESloi03RjlX28lGYQRuox/iZhyZuDx52tRCi3qQEAKbEBrkeU2y51jYbLtpxP/Gnle1FNVMDt8a6J/XPAmGI/NCbGjqIkcRskDJuIy8dsyH50us8bO9ZjuQXcVSquRb9U9M3tMe5C8KyndqIaL0HkFhyKdpA5Gjw7ZzofiCQ80FgBgelZhrtKM0CmJzF4yusRbSEnUiZ81u1kGE4BD06mSbjlqQcxJQl+glRq48T45/J2/80q+Yaz+YhwUccGXcjvbs+hLv2hETyiMN5o4B4hr0GZs3xKAT8a0nY9AN6gKovEcbrTmvhpL4pK6rPkgEA17Wnk1jnfo2Sx09d50KHjEoYFRlDwNBBbR8albcm+0Y8Qn/rWsDvaP396tTIipOh1rPGARFGg8Si/yYDFgguGdz+0jIlL3ERTUts9KrkgyK6rDv6IWeEJrTOhKafO0jonkbt6Q31dJLKRWecEXgXFlxfBo3TtvhAHahnfRjbACh3S327k1dZUFXTu06SW2XHyNCwZeO1vbzQrHgrgYT2t31nI0g5f00JLwzNQ5ThNgGcGQNcM6YGkFrQzUPszx9J4Wm2ZhYBIexjpryeSoM0nOAOMQkhEkvywigKub5HOXksUb/ZPVlXoVm0NbkCEwrtfflamJljWp2cUjLbXNY1kmQ1DZn8HBKRezqKpfZsuNAWKgc+qNJ/L/M4EXYBiOugh0ESTrTOSSePcCXl/LIS1iFvzCHVeh2B6ptduBUieQMol2/BXgNBpzRKFJNTsZTmpVLPV+oJY9ZtWsymRJr1arrFWQYOgzmpl7LzLrRXmv5ljlXR8eZoPG1jL1DJp3S/zwqIy7hBUHiXlylK5n7S/S6ku57093e75t4ed6DuqSqZvqrX8SP1Ppz/3+SWtk9A3g5U0afkrmBXfjR8Kg0t90FKxkNVIkLdxbvUdoTTIK4OMxPteQzWVoXPzjGFwsxv3KgYEDfUaoaDesfifx+DBeqvyAP3gGatVRPtD+KlcH3UJVBCVE8uIFoBw+zwJX4fAeYuanZ0KoSupfWKqblLGq3cj3o8XYdkpyt9SbgdwV8IUHvmc1oar0OH1DmAGIuBd9p9gE3zMoymoYUUEpiMbLeiZD1gzKRz8HZuABpN3raSKHhepWbZrzKX1YQ02wxA6UFJSYAvVmA7f64VBZjUo/Lb2KCQ/MS6dJ+RfLhuf1u8vbuxvOAVf6YSccigReHUauIPTHV5yAs300RcBoVSCxeyqUlE54HSBX2Ojl28XExKBAy+A6NwJOcmcpBtFdLMHROiIzAG259YoApYejoZSkqN6PL0g9GW8Jtes1cKEI5hRVGTPqikiuliNbtRZyTb8r09Ng0doKreyexG+EpESBGAE="
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"urgent\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"All radiators have been cold since the previous evening, so the central heating is not working. The customer is managing in mild weather and wants it fixed within about a day. No email was given, so no customer record was checked.\",\"draft_reply\":\"Hello, thank you for getting in touch about your cold radiators. We're sorry your heating is out. We'd like to book a visit as soon as possible. Could you reply with your full address and a phone number where we can reach you, and let us know whether the boiler is making any noise or showing an error code? We'll confirm the next available appointment with you shortly.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 169,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 477,
+            "output_tokens_details": {
+              "thinking_tokens": 253
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

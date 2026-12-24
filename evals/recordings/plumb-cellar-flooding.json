@@ -1,0 +1,107 @@
+{
+  "name": "plumb-cellar-flooding",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "50cf3982e8f34cfdf0faf7664ca983262964dbcbc114b1ae90014297b7527f09",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9s7ZJfyG6zpKrJ54L",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQShQgKEAgkGAI4AUIIdGhpbmtpbmcSDABKbOa9wSOYzE8rmBoMdE8VZSC9iWKwnfjjIjCXpIaaylA0yS+wpHBiGcJszm68Mo6NUOuJD/u4ggv2HrzZpeN/eQokIW/Q7L+aMFEqogeT1HB/ngX5KV7d86niGT8VUZms5YEXlCTx2FQTVr66Uwv9/g6CkhK1Ny41eOdxW+hJWysoSII354qqTdptJoWArf6Bcwol4t+W6hn/bv5ieYOlEFf0TcO8p2zBWWNZw6QdlTro4h0FPz876439nM9hlKkGjUS4FX6Q5PChDl/Di5q72PjfMjKR2AHP+sGSEYTlGWbxIYmYQPuB/sDx8jg6Tcji2B+4OpOxEYaWh+WHidzG9xnDhvuCfsFxU/zdVnd9tbsDo8wekzcFQ+LOyg/teHOdD6PGjTblwrq161QvRbLkPSBeYnWo7PLpM6UwxoGFI1+nLWt5BfR+KJJTjhkPz5iL6yGxIaHfdjcjn/S8xTtltXP4HBHiBRA6oMOsYTn3QrbzKb2U7d/dHbHuCT29r+gvwRGJgYY7opm/ex/13plPPKn01GvyAKcbLdusX0PSd8dasRKgTdIx01stZhEt4jFLL/Cpxcy3lyRbHXD5zbuarlJ68NnEyecpA9viK//+wePm8VOSYG30DqEO30bpKZS9GXSlTTsfn8gkhhKIxVWD24vJL693LU++8QAApy02JuPYH83vBuRqccXvDxiGf9WXehBURByoyfcyz+lWOX8jSBJL4OidofsquwMOj7y2V7kvKdyROTaXjECgLir8IO43wmwGPxeBOUBnEut7fSh588UIJaX9CNoJmOLj8TzWiR4QZ2MkXSOrVmshv/9x0fiwBLdZFcSRS62p4Y5HnJkcbOfeenSc4ELNOuokx6wESf6ZV/bhGQaWHGhS9fdXQlq3ILn1vZ5hditvCP2vd78NXLmPTI3mNXL/ANApqGihjtyrWm8mRdCOpMcW5UDFerQi4QkvJDRi+xth8cX7XUBkUFIUA9jj3Q5FYUcqKpW9EsACEjpA+YsM7d9XWeTPYqfYHwkeX1pU8t10zcRrjPCcCsaYsP7c0fUvU+/C0tGOT4IS544CHNAFX0BFdGHQMyMr9hR85NgtWSFNGCvU0zDAa1bRGziIEZoRuDG34qgjVJwX4F1XyAxP3BqAl65rlTZf8T8qQrR91+pGCwGIKNZXMFC8vd8toxIxyAo3+MGakxYW0fZTc5yI3qATOcJoC6P8+2ZEEg5A9CILeyYXKoQnh4tKsP+yIFIdfEitkwIz1UpwdIHyAvjpNJP9L4RB4BCFJUkTnAPDdqToilnsYTS/XWKShEzeQSKPGmp3m3XOC4JFjasrIN5SEbn2LKyMip4YAQ=="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01EnXyZb12ZHMFY7qUF6NxMs",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_011oE67uR7n15ZH2cW36q99y",
+              "name": "get_service_info",
+              "input": {
+                "category": "plumbing"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 185,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 196,
+            "output_tokens_details": {
+              "thinking_tokens": 117
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "109d15dc7b99859604e027bdb1266f324088f0631e62fedca7e85939a3aff483",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9y7xeh2aWtZRN2f99",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"emergency\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Existing customer Dario Fenwright (no open jobs) reports his cellar is flooded ankle-deep with water spraying from a pipe on the back wall, and the boiler and freezer are in the cellar. This is active water damage and an emergency, so it needs immediate staff attention.\",\"draft_reply\":\"Hi Dario, we have received your message and treated it as an emergency. Please turn off the water at the main stopcock if you can do so safely, and switch off power to the cellar at the consumer unit if the water is near electrics. Keep away from standing water. A member of our team will contact you as soon as possible. The call-out fee for plumbing is USD 75, and our next available morning slot is Monday 28 December, but we will confirm the earliest possible attendance for this emergency when we call you.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 559,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 299,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

@@ -86,7 +86,7 @@ def test_grade_without_an_answer(status: str) -> None:
 def test_scored_row_keeps_measurements_and_no_text() -> None:
     result = run(
         [case("burst", category="plumbing", urgency="emergency", needs_human=True)],
-        scripted({"burst": interactions("burst_pipe")}),
+        scripted({"burst": interactions("parallel_tools")}),
     )
 
     [row] = result.rows
@@ -177,7 +177,7 @@ def test_infrastructure_failures_are_not_model_results(cassette: str, code: str)
 
 @pytest.mark.parametrize("served", ["claude-other-model", None])
 def test_answer_from_another_model_is_never_scored(served: str | None) -> None:
-    [interaction] = interactions("routine_quote")
+    [interaction] = interactions("routine_no_tools")
     interaction["response"]["body"]["model"] = served
 
     result = run([case("a")], scripted({"a": [interaction]}))

@@ -1,0 +1,107 @@
+{
+  "name": "elec-wants-an-electrician",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "5032570b9d9f8489506aef2c4ab96019b78ea93fbc5d8ee490c6a7b125ddde14",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBKnCZBipxZiazhfqM",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS4woKEAgkGAI4AUIIdGhpbmtpbmcSDHIOCUVGFMzr0PBFFRoMLs14dQ87zxDaHBmEIjB/Q+MZvwP4a/e5pZ7VShSEY68phw+OsedurZFHBdORN7lrmque/u3nGiXK8StWzc0qgApeLHEu/cEcIAtRnJcZui8pq8EHTjsC56ET+JClE5AChEjm9BfAylo9Zf/HuDapGuWVhFJWvZqGqHk3hmHzftnG6BkdCSmcorKBbsJfYZcX5u1xIvMqG3G0Cj/EdbDfTQtw1PHr9ZY/VxDQMGtEiuH3YhVw0rzMjI6YA4XOUndtnmVu8DZJi7ysYNtLt9haN4BZx8zcvR3TFVouTQ9fzcMnuKzi2ulMYOCHpcpg2YKzw4wStPcDquuk+AQwFr0bghh0SXx1e4U0iSRpp83KxNRSNPHREkBKDFhuTpG1VVqr+2TpCuh15rr0H05i2BuwWc7lua2mZ9WP8c96+h1Qvu2w/gLBgZG9Aq0+LC3i9bv/6qir5mNs/8awpLnsB6tYQHh73q0ZpzaEmbISRjSRrUBugXj3biCwzdT/9cN19ke7lvgwaJtn0/1TMFNCnad11tD9q6NM9Dh2sj3cVCbZlRRMFev+Cb2PTXOLNTQ3/C6aS4J2Wun37ddvsUVtCbb6MLfsWNYGV8g8UyzFslS/83+QyhlYyYTVlzqTXWUirT0cy2cTBMhsHAnIqvaDDazqnoVAyErLkviWawyEKoiLqJiHXkidPGvAgWAYU3AcKfS0rGTHc/JLRsLgTWOOkQ3idheLQujZZu8DvkW3cDvU60zkUerldW1iJml0qkd4lYMAwpNhyh55gNbDIIxDPSjvvA6iGXZLBX5XGl2wraE16PoBLY7/Xqs7yL+VshFUN/MRG5DMgzRrWHzkiZra4i6VQnpM2x+uc9+sDUP/gVMSqOckKaUBy9hOphmj9Kqs5KNlxv6kCosr9r6sK8DDNpMDx/7YPo0Kp96BQdf080LEutKiWFDY98o+eY5dQRTZh+HQyIJ/HmrGOO2K08rLNPrNIN6l4UXZwVTZ2tuBEHHqfpN8v71K/sc4GPAcU9mpT0/PL1xC6ZfqiqlQD4SCIzPh5CGncLSn93pa+ZtNYxMQwiy7FaSNr0rZbZKSuHCXCCQ+wTjZ2U8QRx7c1HAk7ujoZjTHJN4jCfGYQK/sUxI+2gtpFMj3823WFNYJhB2WRXJoXYXJjjCnuSgBAuYYAPo4ckSgcPBhkTtsSOmzDFXtcpJ/dgAaVXellX2gE33vKSpQR++6wvw8C4bRnO34pU1pyvonB+u9QgTXf9B5XozIHqGHtwDvKl+yq8CLUw2PRyP+8xOR316wOPx51GydMlTXq/3EEMQe8cb+pEhYdTW9rTmEp5ywS5lDnkP1pjLCJoZPai+lqs9VgbMnrXm7J4MmepOOuOwkYz/lqlwfFIDEOVCi1gbthieKJC0PqfII00XOp8OVMkwBTt2VmhAoG8trHvdS8+5z1VfQOucAt+uOfFlOOfYAKwXIB14FpStxJl172opMevEIo/ZtIkuE4Ixvv3yq9zKJiWfx/9yzb0Q5saZrMa9QvkMs19iUUBa5YoZDsjjQm5KMgu5oCr2HrlNMlH35OYEK2YaktYP9vJ7aDZLydOkMEEdY2G9kIlZBo5UGBiiyO7FKeF/SoNuwoM3SRw3gvjVbROwnUYlgXl0/KOHA3RxFBGiv7bsoueV4741D+xJnu48RIcLh7T3KaAz4X6NFJefTwjj576SKs1kYd6WrVWJtAPIQEEEZ7o3gXEaxKIfkuVK5/NsixaPBQH4YipzqPkmCyHAHq8+HUUlL8T1jRgeLae2Li5ycQtymsb+oEBgB"
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01EkekPJUvAzA1CMFJKRed5N",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_0152gifsZXnmPGJb6FYbxe44",
+              "name": "get_service_info",
+              "input": {
+                "category": "electrical"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 147,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 293,
+            "output_tokens_details": {
+              "thinking_tokens": 215
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "abc3c4fcb53a8a92e2ff199a2c860089b6dbb949014c651ab2f2ac95ee4d8248",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBU4Xs6D83Uu7hqG4h",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"electrical\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"ask_for_details\",\"summary\":\"Customer wants to book an electrician for some morning next week but does not describe the electrical problem or the work needed. No existing customer found for the email orla.penrose@example.com.\",\"draft_reply\":\"Hello, thank you for getting in touch with Fixwell. We can arrange an electrician. Could you tell us what the electrical problem is or what work you need done, and which address it is at? Once we know that, we can check morning availability for next week. The call-out fee for electrical work is USD 80. Kind regards, Fixwell Home Services\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 583,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 216,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "name": "other-fence-storm",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "ee19002c792c971d95147b2e0f25bd691c3978a29b62ea7abee6db24f69ed60b",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBufuGxjwJdcryk2Vh",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"other\",\"urgency\":\"routine\",\"needs_human\":true,\"suggested_action\":\"no_action\",\"summary\":\"Customer reports a side fence blown flat by wind and asks Fixwell to put it back up. Fencing is outside the four services (plumbing, electrical, cleaning, appliance repair), so Fixwell cannot help with this request. The customer is distressed and a dog may get out, so staff may want to make a prompt, kind referral.\",\"draft_reply\":\"Hello, thank you for getting in touch, and I am sorry to hear about the fence after the wind. Unfortunately, fence repair is not a service Fixwell offers, so we are not able to put it back up. We suggest contacting a local fencing or landscaping contractor as soon as possible, and keeping your dog supervised in the meantime. If you need help with plumbing, electrical, cleaning or appliance repair at any point, please reply and we will be glad to help. Kind regards, Fixwell Home Services\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 175,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 321,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

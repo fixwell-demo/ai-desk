@@ -7,7 +7,7 @@ from typing import Any
 from uuid import UUID
 
 import pytest
-from claude_replay import ReplayTransport, replay_client
+from claude_replay import ReplayTransport, recorded_usage, replay_client
 from conftest import UNREACHABLE_DATABASE_URL, ClientFactory
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -22,6 +22,7 @@ from ai_desk.main import create_app
 from ai_desk.models import TriageRun
 from ai_desk.security import SECURITY_HEADERS
 from ai_desk.triage import service
+from ai_desk.triage.pricing import cost_usd
 from ai_desk.triage.samples import StoredRun, load_samples
 
 pytestmark = pytest.mark.integration
@@ -108,18 +109,18 @@ def test_no_key_replays_a_sample(api: Api) -> None:
     assert response.json() == {
         "mode": "replay",
         "reason": "no_api_key",
-        "stored_run_source": "example",
+        "stored_run_source": "live",
         "status": "ok",
         "error_code": None,
         "result": stored.result.model_dump(),
         "customer_known": stored.customer_known,
         "tool_calls": [call.model_dump() for call in stored.tool_calls],
-        "model": None,
-        "usage": None,
-        "cost_usd": None,
-        "latency_ms": None,
+        "model": stored.model,
+        "usage": stored.usage.model_dump() if stored.usage else None,
+        "cost_usd": f"{stored.cost_usd:.6f}",
+        "latency_ms": stored.latency_ms,
         "run_id": None,
-        "stored_run_recorded_on": None,
+        "stored_run_recorded_on": str(stored.recorded_on),
     }
     assert api.rows() == []
 
@@ -145,6 +146,21 @@ def test_no_key_and_own_text_is_unavailable(api: Api) -> None:
         "stored_run_recorded_on": None,
     }
     assert api.rows() == []
+
+
+def test_an_example_stored_run_is_replayed_without_figures(api: Api) -> None:
+    client = api.client()
+    samples = app_of(client).state.samples
+    measured = ("model", "usage", "cost_usd", "latency_ms", "recorded_on")
+    stored = StoredRun.model_validate(
+        samples[SAMPLE_ID].stored_run.model_dump() | dict.fromkeys(measured) | {"source": "example"}
+    )
+    samples[SAMPLE_ID] = samples[SAMPLE_ID].model_copy(update={"stored_run": stored})
+
+    body = post(client, {"sample_id": SAMPLE_ID}).json()
+
+    assert (body["mode"], body["stored_run_source"]) == ("replay", "example")
+    assert [body[key] for key in (*measured[:4], "stored_run_recorded_on")] == [None] * 5
 
 
 def test_recorded_stored_run_is_replayed_with_its_figures(api: Api) -> None:
@@ -289,12 +305,12 @@ def test_the_cost_is_reserved_before_claude_is_called(
 
     monkeypatch.setattr(service, "run_triage", look_first)
 
-    post(api.client("routine_quote"), OWN)
+    post(api.client("routine_no_tools"), OWN)
 
     assert seen == [("pending", Decimal("0.010496"))]
     [row] = api.rows()
     assert row.status == "ok"
-    assert row.cost_usd == Decimal("0.000215")
+    assert row.cost_usd == cost_usd(row.model, *recorded_usage("routine_no_tools"))
 
 
 @pytest.mark.parametrize(
@@ -424,15 +440,15 @@ def test_yesterday_and_an_almost_spent_budget_stay_live(api: Api) -> None:
 
 
 def test_visitor_limit(api: Api) -> None:
-    first = api.client("routine_quote", live_runs_per_hour=1)
+    first = api.client("routine_no_tools", live_runs_per_hour=1)
     assert post(first, OWN).json()["mode"] == "live"
 
-    limited = api.client("routine_quote", live_runs_per_hour=1)
+    limited = api.client("routine_no_tools", live_runs_per_hour=1)
     body = post(limited, OWN).json()
     assert (body["mode"], body["reason"]) == ("unavailable", "visitor_limit_reached")
     assert post(limited, {"sample_id": SAMPLE_ID}).json()["mode"] == "replay"
 
-    other = api.client("routine_quote", live_runs_per_hour=1, client_ip="198.51.100.9")
+    other = api.client("routine_no_tools", live_runs_per_hour=1, client_ip="198.51.100.9")
     assert post(other, OWN).json()["mode"] == "live"
     assert api.claude_requests == 2
 

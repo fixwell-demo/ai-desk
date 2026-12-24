@@ -1,0 +1,52 @@
+{
+  "name": "appliance-hood-rattle",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "eabcec2591c3988c7feb24344c43d5fb8c6d6096b296db3904cb656b54c5688b",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBLEVLXSsEGuU68fh1",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS6gkKEAgkGAI4AUIIdGhpbmtpbmcSDKp2GKGd5OMQmaG1phoMW1c4y7e5up4xirS1IjA571AamE/YYKrIVPQoWnoQtKam6Jh4P7obtZgC5LGAvlCKMTgGlcUc5NeKluu7++sqhwlP0vrwBlrFGNSBZ1cnLPGEYyNDgvkVA4jUD+spSgoCYc+6XociIbWwdA1q5Qgnx1rYQkNqEesVOo2NNLQWHUUYCoErzNAaYJ1OnxNUErgwC1AOXJARyzmN8TElUtTp9SIipPF4RHq9LcAzILdAqp186ldy+31oCWOy3Xi/FvrU11VejV1mUHcNcNinuzu0Pcgg5EyQ6rxR7W5Wy6FjkQLRclL4sX2nPouVXkfDMWvGQ8oPr/w1U2tcFr6UwVyN1sCZk9eEsEdqZdcXZYF78GSvf1r2XQo6s109sMwewR/OVqxsvVGj02gYFCq0+7DxoAYy6MgUZAjT9KxpB0TGpJqzjeg1su2+fFgWQlm87st8TyLCC0c9SUH5/+vySMSa+DQiMWc+GtvtnHYIWLFZLQyjEfs7sSGnt2XTNvfmkUuXq7EeuSzbwy9aUI3hi95gWuw89XzWQLr5V6Mn1gvugJrmDA87/RCXFYO7gH2uhm8kC+pDHKISEM3rm5Nc0DBboralWitd5xjaw1KDQUcG+vXzgwtwc6eT6N3DIpiqrfua2ua2iupRE1q6Lll6DwmWJKRALBz9CgQ38gkp9SO0jVzEa+lWCMlYUbN06IWTvBiUL0QnwZJmzUJDHtVibW+P7cac1jXkPhei8MmCAImS47SqM+2Ki/rAjawJQ/xHlIJlyOw8USf490MOXtjqpnjPv1Ya9BlXs9Os+KzsAxvBgSKWNzIqdA9FtwnAs3cwmC1HRb1nboRIV9vNlSveJi9V8DG9m67LMEajCkvnPmwE/KpO0hei4DWDWC+8RAqjiCADcQcSnY3qG7FGWS+RhLhULOthEgzIScmAhObgv3kcIqo+xSc7lH0wmRjJXr4zSoZIqZ2YO0qi0MTCzmH/cjEzyqwxl72eOGd8cPsTXScLyquc1L4KgIvQxZJTh65vcBgYDKzs5sVVJ5e1GfP8oJGhNyvMHxpye4EUJO+mzE3Obls7NEAJvoUWsQj8I5zeprbEehzcPEBOeDRmVqEFQ21l7vllXOuwnZBnvnG+/FpKrVlXhYs7oKMyVKALq4FY8guN1sb4sGtXJ39TAKRm44H1BzWmrxTfv1B2tT4tr1Uuoixya7zdylXi6OjrSrXypLbWNTdKR7SLZeRJv9LIUmYxBlN8+W7Ktc9UvTlFUaXgQnlzvATjQjYws3J1qcvSr0t0yilfKM9+74kQR6Ze+qBe/tJS02hsZPlroNo9Unc89wJkAnR/s0iEyqID3xPMJS/lZ+HAee9P79nv8fIVdRklKF50lkoNJ/XqQkA3rtj54dbbHfUHpXJBjL68/PVj/4hRz6LRYp7HBh+sw8YjTIxKhMk5tHdBenMkb/8RFQELyqo/9ctVAkI5cw4HXKZLIkoSUgpmfCH6YZZdsyYkNypeJtzlm8+DwnnuUBL1/nr+BEqJlZim5O47JiijwphsPm3uNubpIS3S6suP1d8/AMDQQZLiLZYY8ovA3Y+PY0/qe3bQCqi7TFSLQi6xY5Dw1TWdnMpF3dsHdfWlqp5oaimAwfXhyjOs7X43GAE="
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"appliance_repair\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Customer reports a built-in extractor hood over the hob rattling on its high setting. It still extracts properly. No email was given, so no customer record was checked.\",\"draft_reply\":\"Hello, thank you for contacting Fixwell. We can arrange a visit to look at the rattling extractor hood over your hob. Could you reply with your name, address and a couple of times that suit you, and we will confirm an appointment with you.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 159,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 382,
+            "output_tokens_details": {
+              "thinking_tokens": 202
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "name": "elec-breaker-tripping",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "54119b9d9e45593f9d38e1bb8abeff660b02e2df63cbc23113ccb046e97de937",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAbAPkBV3mK1a5U6YS",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS3AcKEAgkGAI4AUIIdGhpbmtpbmcSDOYbCSk81IGHyzwsxhoMLDFBP4YfaQjU7Q9sIjCsvtBOMr9+b5Y2G7Pk7DhmEVB+mSlhTZaAIUzWoIW3Uih8DIiQricwSUMZnAJ1fmUq+QbzNM8RqendneB9t+gFxU+HFwNJrfPI7zHLDcrDKPumQaH6xnzmH2nmWEN/xbjzhnMrG+WsV2TJYS/YaK9GU7alYZ7tNTvi0BYXSri6vdkvTF08x1Uvn8GSeHrUouRJMEzybq9mAPD5NpvQW1co/jCM5c5U9eVdA78Jm5uE7V8IC6C69NEscYGmXuTyc/kV5XmxghG5ElhDin5DXtB96Cf53uZ71G0ajfhyDWahFGz6mQYpfiQnCsNY6iFiemkx6cOXCEQQPltNcv+68PdB7T3rb/NlFiAoBc26nvEChuhp/M+zO2lLF76utT2zI/VhZO4qLzFiJxmhae/CKe4mb/bK421aEgUKIX/49aVT/nPHyr1fy0WWsx73My5JM2Y4WlzaU1tHtSb4GYVpbJaFUApDMKmMYP0zoVBblnICTX8cwhbBjzPI4SXNR130lpD6qdnOpyj6V7LattqWc2/eO3ddj2ZUCJima8W5BPMqAuFJflbbDJoekA0FfDjGKR8t8NnnntHbjWcVsDkwNH2QRy9Sv+0XoYCnLvF3OUcZNxTljopbwpj83KXDMCK7xcEOu4taGzUAhj2qVIDXbG+o/svVpQx475QcsUFs9IwRmrLQu4BosgI7fDJEz0NOeWjW/WOPezFhZ6T00272RuKj8IgkPMt3UJByQWQh/kciiD8hCBlmpFnW7YqIKnvOrHqQlI13VmEhqRIVUCZt2UnmkNPWSenHr8DnEmrMrtuPomfxnUbFjl66wqpo2eBOX2Lr3IcyP7urkG7KPKcxQbryYXR5WDsjSeK64FFXmbDRzfo37ZUN3FRAeaz/uePW3TUL+ulvkbzdrQo3TmQ2tQ9kvzugR291tIojBgcK4jl9VYERgL5TxM+6hjizksZR/2k0zukUEyF6NhGEtAvlhO1RO94cwbalCWIYDmhXgn9WswUtcY5helk5byW4WncpAzd5mrzPyVz6YhW/+sQLf2YlbGuGEnEqEFpqGtGncpVDAafRTnv8Hbw26qYx6lB1RHE/dnpGmEAyhP3j7kEgyAt3Jy0egCID+W7IFm7v9NHyYsb5/kwaqkxpmsZ5NgoGjPt9rfRT4LI+E0kwMoCpgilz1TkhFdUcLD8iT90QrFQet1AR6TsVjLWLp98DNxHcAbbEjsNgLGWa3QxO8/9vvPWy4DwyAmpBWezxGvkTGAE="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01Tnob4f4ksWY2GBrskyv6vS",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01RYzCgNTTibuEFGFtT7V29G",
+              "name": "get_service_info",
+              "input": {
+                "category": "electrical"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 187,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 182,
+            "output_tokens_details": {
+              "thinking_tokens": 104
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "7eb7a3f5d57ebde414ceb310295f24faa24e2ee410fdc38eb982523a23bfbadc",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAgkFGMJNpGtn9xx22",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"electrical\",\"urgency\":\"urgent\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Main breaker has been tripping about every twenty minutes since last night; the customer cannot identify the cause. No smell or visible damage reported. Customer works from home. No existing customer record found for the email given.\",\"draft_reply\":\"Hello Jonah, thank you for getting in touch. Repeated breaker trips can be a sign of a fault, so we'd like to send an electrician to find the cause. Our call-out fee is USD 80, and the next available slot is Tuesday 29 December, afternoon. Until the electrician arrives, please avoid using high-power appliances such as heaters, kettles or washing machines, and if you notice any burning smell, sparking or heat from sockets or the fuse box, switch off the main supply and contact us right away. Please reply to confirm whether this slot works for you.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 512,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 301,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

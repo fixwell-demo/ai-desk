@@ -1,0 +1,107 @@
+{
+  "name": "appliance-cooker-dead",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "2003c2a4f0eca8991518b9e192c08c7c201cd28695589dc7b164141a444d5b84",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAPVAywk2FN95dpbB9",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSjQkKEAgkGAI4AUIIdGhpbmtpbmcSDLJF2aVct6F9UwHzsxoMoeaROop12PzJG2cMIjDlV0b2NGCKBWP86qODaNDAyayQniQWfbVQKcLdxDdFHei97gZGMuRVUyvYzliUfnsqqggTXXSdd9JJs2Fv7/ImcwzB+gURiDuXWk9mPEcsr5+XadtLPROopK5/5uGfzQtqYSD/Q44D7Vo5VvT9IM49UdF9FV2GKs1qpai885JShWq3mRtnDNtpN8wqmYABaBgzqeCHtz+mo48zLj6JcQQ0NrXhWDZRIz2n60tnuabMt/CC/MSejSFaXcxQGoDJQ3md7XFu/yKzEODuyPDjjBytQfHqyYd0J9y+w6Wn1wUjNX6/L+EmZxY4LXGgiMefBrZ1vBv3+gnFD9EFPVY6VCav8oM1+tb2ztdEG4AOA3EaisxWuElI+b5Rax8WCJ1hCgdCiun3cW7pkIYu2bACkeI9gc1U3yMOlKdDoFIVRLU+zYtAATvOPP+gLV32WXgGi50GY6uzsm/IOI8NEWF8kCPyb94tLsBsl4SMz7ZSNQ4GDtxaDg2RJ/lWmWFefebaE7+ql9n0KaXcCYaPEM9mviooetTTh/h5i7Xpf4ig2k+Uve9d8Veg3Nfyekf0PCEJI/KT5OvAA3PNxkBXexyRlCerAlqDSvbs6r6AM+CEOZfkCimLzGs9SJso9VqPTU0rcNxfTDhwMu3k9tE5LpeYlWtM3fVbzMPeIqWZIzwZE13AsbmMCBiv970/6KnQe2lbxLEuv/4zekh010DefGnMmw80n3xPhBmGjj2FljSUKNnSiWe45r6Y/G1HEHQU2/sKvPoLjgemT1y7SrqzaF6iSlHKKkou1mhEDsM3e0/lOiF6bWR1QKw8KvC7yBlloxX8kepEl5J/ru7o8chUzVfSfCFsO/Pq/XaGeQDeylOVv+xM8jx3jTekvLPj9iZm0NWqV5hS3DBFOLZYtYMiYGW/l4Hjfdwcq43OKBRi70DxEISawgjfH0evcG7H+/lpiPd4LztSm+O46e3LQBei0OVmh4/p67NKOkiyf0Ps1h/idmTqfX+VYA3qSnhuAqORQxEQlEE5oxfXt2BCrc4EXR3Kt7jYiZCvqwvFWYeESDxrZp7r4Y2gcc6Ckv2kpYU37JKFAsuf8hGoEYnMg3bUtBYiX+7dgANoNt3rf9qCT6df8nHPKGm68aUeQo5+nzySGTSaMl8BxflIbpNhZloP6i2mkvtcgS0mECGjHfX79ddzwQWJE6FSO/dCtYlYjh5n0RO7NDIFCc60gZ5gvEotlrJ+mC6GlpsCgMk3bkb5iYl1zUskQSVqY0Ch8vdyc1ZhHDIumlR1O33x6VFGX3brW6HJamE3xAyhuQ7TBlpEmQmpZVDYkg50iB8YG+W2uDNWCu8WrEhDOf/kSaA6zPxB3VsDvgTDW6QBLzn7Lv/dpv1Pru0UCQfGbK5L94xmaCwIr6evQG7yOf9I6rNcTowPunM+KCjIkULztrYb4jrVMeC+aG13QQRTvH6kbhskIho5L/A9XFGjKVieIJdZVzFb4iQIGAE="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_014N4fvxukQHLMj5y6trx13T",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01BX1GbqcUPa4jsxvqJfwzFa",
+              "name": "get_service_info",
+              "input": {
+                "category": "appliance_repair"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 174,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 240,
+            "output_tokens_details": {
+              "thinking_tokens": 159
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "2b0e254e05458ce6891c876d71f971fa1450de236bdbdc8bb77cb56b5f6d48f8",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAWKvyJDjEdFkRjiKa",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"appliance_repair\",\"urgency\":\"urgent\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Customer Sunniva Reed reports her electric cooker is completely dead (oven, hob and clock), it is their only cooking appliance, and other kitchen sockets work. No existing customer record was found for this email.\",\"draft_reply\":\"Hello Sunniva, thank you for getting in touch. I'm sorry your cooker has stopped working, especially as it's your only way to cook. We can book a visit to look at it. The call-out fee is USD 65, and the typical price range for appliance repairs is USD 80 to 320, depending on the fault found. Our next available slot is Monday 4 January, afternoon. Please reply to confirm whether that works for you, or let us know if you need an earlier time and we will check what is possible. Kind regards, Fixwell Home Services\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 558,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 297,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

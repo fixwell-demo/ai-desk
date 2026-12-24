@@ -1,0 +1,96 @@
+{
+  "name": "bill-double-deposit",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "c91492e1c453c9d04daada92f03ea9ad87534b20d46cec1c6cc059b9616c0758",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBikKrqbEqLwm1keWQ",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSrQkKEAgkGAI4AUIIdGhpbmtpbmcSDIP0nb4J0Ukon6DPzxoMd7T3vcEd9sN5MCyFIjB9DjRwF/ftLGFeW3hPdfuGyC4Tw2wM/fR0WywhV2l69ncBhUAStrB1NZ9PPbava6EqyghLQlvGt0PsXo+pvM5mbLrYFPU1pIiV8wMkL0cVCdL/wRQ24rn+KkKqXwUXIQhajoXmZ+v8TTM1dBNpWmFKsDur0o4xPJhvdZFsMYwqAMQozim6iTlLtLaKFOSR6QPJY1wWLadxU4W8xzMu8yF4baMtY/C7EUGQQVToaIFFisLPnyXNkEXeJIukJS5DCbx4hGmcPpa0DSa7rEZKcwUn770nmAU2hcan+w4/40/XGMBM1ttwlrto1rT7UyzC67WN2kaSinplrbnsN9QVbfQvIiRCBKhuACIWTZOHwU6IniU0dJRa64iHnKxTyyxnJd1/8Xewu5r4xdd40cIm1dsAF/n0U3ebylRNWt2kDwaxUulNA0BIqPgIl/unUwCUSUgDsmWeWdINCddfGbdLiFgDrgJifj0M0IkW/ucNm84gqjXpiYmnXo02GhAMClTEEgjNAbLZWh1HNxxSohhAi/OB70H1/LCThZRL53iy/TrbUWSFOzy67zio/ojqCWhMMSOQuce6d/U8DWOhQCJpVoEbg2eykI4is9djkHqUT+cq4fH2KriuwUB3BwwFgQ8LLciEgVvVzRfugK0hY9dvFk+gCFsCZ6okue9MgV1HqIbeWoDEB0dd9jo/UoF+503qoIgvQFoUsv48iOoXH3HAGD+r8ACNaqQYI/hb1C4/OiHo1zo1KtKHh6Vi0gJFkInyDcP2HrfhpL67WmQsqhSsXatRD1bJJR7+zZ/4/9EzrcpKqhRZMaP/zHtdybp+XugA5/9ZL8HA5iQy73USI66pE2I4frqlBQ7aRn18mmtUhOJL9r2vltOfYQV5cnrraAKiixFQf6Y2EvjK+p1ozDVANK1TIESPtjkqGJylnOQWyWf472x1/r1YJdmi7ZPRKbyEUy9tIpWEgEgr4mUZsvEexiozwvVq1APDgmj5KudmW1/t4fNykLAZlXqdk5gb2PM1wFfeFku+1fy8sQri98HhfDbsnIWOr9Xlj3G5O5zh6oIbBgFsvst8H671RXoc2WJEMrey6wb+HdDV3QheQX6D1gCIVWGgBix3VZGd/UH18vKhoeZzjXmoOLyJchBo9EcXmOJp/glEuxzo2txt1M4I4w47e0bpYywOE9LhJpknDKLPss9XMgLuLu6zqiCIlYk6DHnkoz74Ndxv2HRPT0t8a672ZMm1WhlrRUW6P70Zz58EUDJVQFkCSKzFqv3D3XNjKGFtFaaTKm2+Ku4HlQNGi+JzEdHy+wIpu7kCAAwtk2z4ma3DNmfu2E7HO71Opkptwo+isd/KbYiMMcO46ZZOSG6fJ33YXCZWGND+n5xrUBhr5TByCYHxbHYFZo+hN4Hos8e+9XRFCexTAjTC7DZncwGFsZUfDJJYxXNkfeg3ogrAGBqvMmSiT/z8D9HOZZwWAP40SdcjGLaFa+YIZciRyy/S+1GFhnyqvKbuKQ4timFY0c+jGMxNRpGtenieA3sYAQ=="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01TcQaXp2n1HopwhdpRnRY2q",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 172,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 207,
+            "output_tokens_details": {
+              "thinking_tokens": 177
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "a1ace9661c030ef4360ade0de174254e80b40acab32835885c44974a6eb07b61",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBpik7yALS6Fg4EAAf",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"billing\",\"urgency\":\"routine\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Caller says a deposit for an electrical job was taken twice yesterday for the same amount, per their bank app, and asks for it to be checked. No existing customer matched rafe.undine@example.com, so the account could not be confirmed. Phone on file given as 555-0192.\",\"draft_reply\":\"Hello, thank you for calling Fixwell about the deposit. We are sorry to hear it appears to have been taken twice. We could not find an account under the email address you gave, so could you please confirm the name on the booking and the date of the electrical job? A member of our team will check the two payments and get back to you on 555-0192.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 390,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 237,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

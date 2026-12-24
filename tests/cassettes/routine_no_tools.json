@@ -1,0 +1,37 @@
+{
+  "name": "routine_no_tools",
+  "recorded": false,
+  "note": "Hand-written to the Messages API response shape: an answer in one turn, without tools.",
+  "interactions": [
+    {
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "msg_handwritten_001",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "handwritten-signature-1"
+            },
+            {
+              "type": "text",
+              "text": "{\"category\": \"cleaning\", \"urgency\": \"routine\", \"needs_human\": false, \"suggested_action\": \"send_quote\", \"summary\": \"Quote request for a move-out clean of a two-bedroom flat.\", \"draft_reply\": \"Thank you for asking. We will prepare a cleaning quote for you.\"}"
+            }
+          ],
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": 1100,
+            "output_tokens": 210,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

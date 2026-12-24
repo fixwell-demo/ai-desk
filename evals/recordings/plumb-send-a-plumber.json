@@ -1,0 +1,52 @@
+{
+  "name": "plumb-send-a-plumber",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "07f2ad21afb7785528c40d035f4f927df0d4ca3c46333e523efaec9e639cac9d",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLArNBv3rLRrQSUzLi5",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS2QoKEAgkGAI4AUIIdGhpbmtpbmcSDNNH1mBrpPuECUkofBoMQfX7bjjE9m/MRHnQIjDdaNhtj2eQpVmJWs0GkhUGJDFI1ZZkg2Z9aXTN2bMOhuAVxTriXVjC6tYT+g3hZIQq9glwmvVHNRocnQmBt+7kUMePOSr52esaKp5KB5HGXu4ryA/UdhTJDhnRCghHu508B3mEnGsAYqszF02wlUgWe0x8aZN/isp63cwFHmK7bGbVXtl1k3MeNE9He9VDW7k9mB+DLwsmb8EaOLXNjQMO9xMhMan1NvfaYCkXyrYyZai6Vb+6jVWN6B+JIbzaHmcedDW6x0ulY1L2d3BJHnIClPvVPQkIyU74Koe6zSgHn9Xx14xJOaElj8fZMmXzjy+AnUY0kOS6jLIodUtdU3De7oDN0vG4OKv5qlr29iADjJyGXfslA2gNxDbpv16JnRFTfajOgvIe84w/xfl77rFvGdmzpOinOz7WPe8bmABhr3pcNcnE52AToeLgmWyQuxjC+Y+JNI9tZl6YEARSBwjp8IXjOrU6pcQLyjEnGKPHuEKMiy2lAhYQXsTvPjgCVW+9fSZ080VWXcOQNMHV4CUABVSVzLMxAyl+btbv+HHbrXAM9utFx0unXp9YfurLMxkM3yxoVMlv7etMGb6iQ7H97d4KrrIqP+/zzrcoviGNYxFQcWoy/0LMy2Q+24zxwSyPyotAcrUZyDLzi4W4qbMDEIAIRmwQSfidmx01rXJPkxWrMGjkNG5K2dmP2oc5qmX5jJRMkTt604jT9S+EbUoGQPvz4wYFva1nL7YtuqVtftxDiGhI88fgRuV+ldJ2J1AC9uKbvfbT23vEr994JwuSvff1pw/IPw+zoE92kHw24rqhI66Lu93NHYiDs92dot+0qWHJznb0DGirZN6QOI3qEgl1qKh5uvMoj6J5jz3PYkpZTBkb5J/BLC4IvKE8XPFGHo9AJDusaJBeYZw2z6/3lVr7r/JCz8TDDyQlVoZBlSwOfLuEWiOsC4frzuS1Eow21d1D1hLTU4PM8JNnTSCstRjTM0mBPHlDNsaKd+xug70D/2GebQEeuBbyRYbPIpk0hvfyg0eINNTAPSqCTUz6DzJgOPWUU5Nors0cWpI0VnSAxewqG7Al+j1E3P+2WahLcCGtY+e1zbMkBKUFZd2f0m/VBgIlCrgaLDMrtxj4Qnjt4ihfOuA4boKm4eaNOG9feRks9nMbImy7o0MlKWXKiX8gBQZgIczQRAo1iYkAaJ/oBwzbtS9d46NHc4/5uThsgN6RAtIU/Hy25Ndvx872MY7r/fhIVbHoxLX9QH4j3m3lP0UYUlIYkY5yPqyxmUSY+GOXbzn+DjD377C0elAHnJm4UcDs+SIJCDICIV/yMsaDGXODadFO8qdqCNORGuLJf9qHM7eh+uky+hmy3SpDGMA3BzZulRCD+wvaiiwuviRck75IVD4UD1+SM7N/nTCuJNhY8s05iBuBnrFfHt2oCT+0x3GsM4fzE2myMHq3cjxFKaLhD6xXfFuxgfQ9Uk8Nu1LERixMQDoSh7znWR9nJVHyK6+81h0hNmUzupJrmVpumccfJNSz7sQ9qZwpM3JnpZhpjc3idHVxmrGf8nnBR/DWbVO5KrMHyCQWR8Ads2QwA0TCVxmB//AO/LFS4llTB3glE6LnoP6SlRgUR/zElEUX/dlTitiT1PVIrGLi4fu21YGN5DpveHHeWeVM4tdBUhhCbY1Y3ryJsAYavsM7TFeQSALYKunjk4lfz+3MOErIZ+MTtiZQZOAkWsonu4myNbbjf2MOZiQO6+3RftLavQUoFoG1qkHLGAE="
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Customer reports the handle on an outside garden tap has snapped off, so the tap cannot be turned on, and asks for a plumber next week. No email was given, so no customer record was checked.\",\"draft_reply\":\"Thank you for getting in touch about your garden tap. We're sorry to hear the handle has snapped off. We can arrange a plumber visit. We'll check availability for next week and confirm a day and time with you shortly. If you can, please send your address and a good contact number, and let us know any days or times that suit you best.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 151,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 437,
+            "output_tokens_details": {
+              "thinking_tokens": 227
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

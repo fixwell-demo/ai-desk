@@ -1,1 +1,16 @@
-{"kind": "none"}
+{
+  "kind": "live",
+  "model": "claude-haiku-5-5",
+  "tolerance": 0.03,
+  "accuracy": {
+    "category": 1.0,
+    "urgency": 1.0,
+    "needs_human": 0.979167,
+    "suggested_action": 1.0
+  },
+  "all_correct": 0.979167,
+  "mean_cost_usd": "0.000323000",
+  "invalid_rate": 0.0,
+  "refused_rate": 0.0,
+  "truncated_rate": 0.0
+}

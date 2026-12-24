@@ -1,0 +1,107 @@
+{
+  "name": "elec-kitchen-circuit",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "e9bf03d253c752680233f1e21f4729a2c6a2bba395e50db0569e149669dfe51a",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAAZngKDAyrJ6e9kGL",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSkwoKEAgkGAI4AUIIdGhpbmtpbmcSDLdObDF/wCQI/l79TRoMfo+ZPUreYDY3vnB8IjC8VTgrx2Pfw9t8z0Dq5IQusYYLEHgY8SJP1Fqq/9LqAPNSV86n7qFShRhCUJjwkCIqsAlvdm0oFO8tKtXVR63Hjbf2SpMNREtR+4uuJwAGH5FfY/7BuA9dxITmnXpveBc4nCC8YPitVMYxoQ8odXyw4L3eavN91ea2ZkSGt0+E5w1prGFkirEe9GmjuY5yYLtEDaZJVqgsZxWvimbKo3wdmfW0eIl17iwrZLl/AGN9RDjuWOi3mF3JvbFvxDq8cp8rJwJKZqFsrvOIABXo8a6JA71HSirg5oxNEXKZ0R4tMGoCl+ICBkkFg4CTW8GymsTv+8s9YEM9b0wSd5QqDRaYZXYVm7cPK+lI1FKNNOCzCGTxBuXbklWgJdiH+iso+d4bD04p0O5i119dPvYV76JhVo+5BdI7NkkGnyqTViSA81M4YGobmHyO5zpRImn4Y98+9E4Lya52tK8HScrnu2oxJTq4qRmpcceZ2rjwPYTZ2JbQSQxYqZwTK4FGXtPzlkdTLThk6IrthCx/0K3VssNGi32thpK2fo6x0T+SgmMjqt+DYWwyU5aC9etpI0W9O0TNZ+hagaw5Lz1XRnB7Isj0sa4g4m+8f9dmRKROdl23HMpzcORRPsGUAWdZfB6uRgBJD8bILLGgrqrKM9pGxIk9TVTAlNecONVv6XcZEvd6YEj7082/bTWaIM5S25trWDlNQjE8ris4Jc/JPjGLNJ1hMFjoCZMjmcnHs3iUt9Xu1ooQ5vAhshkl/xVpV9YQzyKfF8AqxzptHZOUwv92lcWWI/DfkdKAisNrtDMnnOnqydL1W+5TmE4bUcSbVT2C3UMf0MhCBJWFQQnpUjNSGq8i8faS6gMXSz2F/l2Cpp1hdJ/AdaO+AlRQUgNG12x1EHQdqhCGOZYInQo+2f5kUVBab8YUEgf8UAAF0l41igR2bahrbJa+3u2j9jfHdGXIQR3cBHLLgChVrIwGfjVZb5U3iFO8T0HRNg9YEo6zfa6hyqm9j3xM2mTxkLswnexgW7pL0+TRQTVcbGMn5GfGSZxkVjoXpiHajstmMmNzQyn5KnDVBxk3jTC7SmjNPV5MIX6MRV6er7zQ676pmt49FTS7Vbufkn0Nlu/jnCX+0z48Oqhjt+xofmBmeGMKM+Ym12xl/bMLz8mHEPtfLyBiBnNj3Xzvfjrie3BcB3f8xBaI1e3HMcXuyByYTHgF+hgz8rhdRHsw8syWwArI88wQiwK0c28x6H+ilb0+HGj6O17C9rjYEbrB9kR+bpKDlIrUk5WdXU9BlqZXRXQRdqyU6Op4PT4gkxMfcCx/js7yF0ROCxgvzv4qHnBb1bfz7XVnvJzE1Ixh2Gcyg+0rkHfXd5cxH4+RjVLz4ySvCTIRcHgxgt+iEJOvEGJv6WDJ0GHGr/xMQHoE+AWrBCIT2kdQ+FAUJzjD4S456V/R0pzBJGnHnqkrKFew2/+SuPw41UkQ5pBID+WxVnkLl0cOQzRIn227SsuckbXUxb0SHhDOtjuvX7DDspeOmJTAVtPcMqM88LkSsMnoJoBr7tiCoBuhufqVKEN2A2bVq8CU7kH/7DKaOv9jKPrGFdLoij+I7kt4R6SeeCZZXWtEaGCrMPXoSAbbTtC+euQsMD5x24rwSfO9l+Ks1zANxxpiePZxSZ7TmkW7ikUYAQ=="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01WApvB7xLUEmEwEix9TetQh",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_017BjN1yuQLMNvEZU2CqdYUL",
+              "name": "get_service_info",
+              "input": {
+                "category": "electrical"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 196,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 290,
+            "output_tokens_details": {
+              "thinking_tokens": 212
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "486b8304d79cbb59ed97fb5418114eac37573594938d3c213797fdf6784afc1d",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAJfwvPg8uWa3pRAZT",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"electrical\",\"urgency\":\"urgent\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Existing customer Hanne Oakbridge reports all kitchen sockets lost power this afternoon (fridge, kettle, microwave out), while the rest of the house is fine. The fuse box switch will not stay up. No gas, sparking or burning smell is reported. She has an unrelated oven door seal job scheduled for 2027-01-12.\",\"draft_reply\":\"Hello Hanne, thank you for getting in touch. Sorry to hear the kitchen sockets have lost power. Our electrical call-out fee is USD 80, and our next available slot is Tuesday 29 December, afternoon. Please do not keep resetting the fuse box switch while we arrange this, and if you notice any burning smell, sparks or heat from the fuse box or sockets, switch off the main supply and call us or emergency services right away. Could you reply to confirm you would like this slot booked? Fixwell Home Services\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 730,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 339,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

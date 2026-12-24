@@ -1,0 +1,96 @@
+{
+  "name": "bill-invoice-copy",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "a0b4dc0be072ecd2eda040c1950f1b429a963f8087dfd0b5c5d76b08684228db",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBm6xdFUUsLHKMeztn",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSgwgKEAgkGAI4AUIIdGhpbmtpbmcSDLpXZzOK3kqj8bCrdxoMiu6lRELKI3Xk4RTrIjDbyinvu/upCd4VgrUedn1RVU5M3g3bnZ3+bXIg+1aK11DZF1joOhBSHU3AvlXJsDQqoAdBW/FZQZ5QZCb18ySZdr0kmiQQKVn5ndINoKGLaZf5RsDeI3n+A4MzgGU+U3fh9FC/FtKe2K6xH2+j4lfds2aS1Z3zLU9JrqMrgosbwilT85Ab9Rg/TOIr34cBYB86tVZ46LNJ7QEyR7mdQM2cpJSmlPseqv3QRsnBTtWY+XdXPKMEN4Du3kWHDYiQ9uJSzMA/ABWAEd9Km0kD9XjLIPgoCMg0UH0Nsu6twX/QEtUYZqeJrJ0hPRB+ZW8wwN73oYm3FDFlkuE0g/xUFSs/tEfhBKeaEzsd2IHUcuTzr6MDmOkRSFmwAKGUIcQIwABXwHYsjBXKCRf6rwmyx17iesysEV6i+HZWlyNSN3NYV5ZuLfgpwYeAf56tDZb8KL4Plwwc5Wx9EC39K96kLTGBZu/lPYdDUsug/91Gacy2cf6XojJ5huqoRxkXIXt5M3/1IC9RI0qvC85W4qJnVhHcJ3OET7gMbMAdjq1JYSAJmZGBktWq39Xl92C90+pqXFiUWw8S8uAz6zn7909Os6S/ERx7z1O24I8QYydU9n6WEamQKANMc9aG7amT9krL8kTC3MgF4SDtZWBt2hXV6ge8MhuhG9foAi2mesM5lCrow3TDSuL4ZWjY9evENKYmDsBtT7B3BSiSTkD65j+lvxNh3dZdaDrET8libjRTMwUyAWr1m8MGB4NmcD4qZtBC7DcP1l0JUE+oW7AcPV3f383QQyx+8UXySZe81w/kd4Qfve1PKbm0IA/6/XlmM3Ed5cyxINOMp+Lr1F8b+zOvP4k6BNPT8dI1xjtyO7HAkZm6eOXNrerrw92HDsYkL7eKVdjaN9852dFtMDN5UXQXY3+kBffgwmnVcpMmEDClf6ATYSwIwY2TvEiA2JxZ5lHKtTpakKz4K+H7hRfknzwB6TXp72yiNGZmvM+ymTItzMZ5T/EgASzv7dzQj8YtBg4WAVeDrrt4e1nYRixL7hMIAVWjvUaiMTKmodcUv9PWMjLfqD/FrTFyZj0lpkiEh8pB9k+duixEz556gYJpgVpBJBHjhy7IWv0bODP8HxFqWtiAhBTta8IaS4pGDQTCjo/RSzOODAZhUb4AQvZAYbhCnKiullIGMmS6OO1xAGkX8+uac5IVttNiRLzTywPwh01sApiir4Kmui0SLbB40slhwYnSm95S5W5VnRzO1Te1Z8NVQ+mmN+IFNJ/2vOUAMI3Gsmw+imYPOokPirHRzpQt5Y1HApVAGAE="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01Vsn2BbGNpGJxV1zADtUpZ9",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 169,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 146,
+            "output_tokens_details": {
+              "thinking_tokens": 116
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "028a29f602caaeab813ced7e521d0356172ab007c4ee60ae54e41a4f9cb29b3c",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBrAoiM44Mo8WY8cD3",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"billing\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"no_action\",\"summary\":\"Dario Fenwright (existing customer, no open jobs) asks for a replacement copy of the invoice for a completed drain job. No dispute; he says the amount is fine.\",\"draft_reply\":\"Hello Dario, thanks for getting in touch. We can send you another copy of the invoice for the drain job. Our team will email it to dario.fenwright@example.com. Kind regards, Fixwell Home Services\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 364,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 176,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

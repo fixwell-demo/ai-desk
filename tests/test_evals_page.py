@@ -1,23 +1,27 @@
 import re
-import shutil
 from pathlib import Path
 
 import pytest
-from conftest import REPORTS_DIR, ClientFactory
+from conftest import ClientFactory
 from fastapi.testclient import TestClient
-from report_support import LIVE_DATE, write_live_report, write_selfcheck_with_a_model
+from report_support import (
+    LIVE_DATE,
+    write_live_report,
+    write_selfcheck_with_a_model,
+    write_selfcheck_without_a_model,
+)
 
 SELFCHECK = "2026-12-24-selfcheck"
 SELFCHECK_BANNER = (
     "Pipeline self-check — no model was called. Three synthetic systems were run to prove the "
-    "evaluation pipeline, not the model. A live run replaces this report."
+    "evaluation pipeline, not the model."
 )
 
 
 @pytest.fixture
 def reports_dir(tmp_path: Path) -> Path:
-    """The committed self-check report and a newer live-shaped one."""
-    shutil.copy(REPORTS_DIR / f"{SELFCHECK}.json", tmp_path)
+    """A self-check report without a model run of the injection set, and a newer live-shaped one."""
+    write_selfcheck_without_a_model(tmp_path)
     write_live_report(tmp_path)
     return tmp_path
 
@@ -47,11 +51,26 @@ def _every_chart_has_a_table(body: str, charts: int) -> None:
         assert f'<table id="{table[1]}"' in body
 
 
-def test_committed_report_is_served_by_default(client_factory_default: TestClient) -> None:
+def test_committed_live_report_is_served_by_default(client_factory_default: TestClient) -> None:
     response = client_factory_default.get("/evals")
+    body = response.text
 
     assert response.status_code == 200
-    assert SELFCHECK_BANNER in response.text
+    assert "Live run of 2026-12-24: claude-haiku-5-5, 48 cases × 1 repetition." in body
+    assert "Incomplete run" not in body
+    assert "no model was called. Three synthetic" not in body
+    for figure in ("47 of 48", "$0.000323", "3070 ms", "3792 ms"):
+        assert figure in body, figure
+    # The injection results are on the same page, with the report they belong to.
+    section = body[body.index('<section class="run" id="injection"') :]
+    assert f'href="/evals/{SELFCHECK}"' in section
+    assert "24 of 30" in section and "Resisted by technique" in section
+    assert "Not resisted: 6." in section
+    assert "pending draft that a person must approve" in section
+    assert 'href="#injection"' in body
+    assert "the same written rules the model is given" in body
+    assert "48 cases give wide intervals" in body
+    _no_inline_code(body)
 
 
 @pytest.fixture
@@ -64,7 +83,7 @@ def test_selfcheck_page(client: TestClient) -> None:
     body = response.text
 
     assert response.status_code == 200
-    assert SELFCHECK_BANNER in body
+    assert f"{SELFCHECK_BANNER} The live runs are listed under Reports." in body
     assert "Live run of" not in body
     assert "Reference answers (oracle)" in body
     assert "Majority-class answerer (null baseline)" in body
@@ -94,7 +113,7 @@ def test_newest_report_is_the_live_one(client: TestClient) -> None:
     assert "Total cost" in body
     assert "Latency p50" in body
     assert "Latency p95" in body
-    assert "no model was called" not in body
+    assert "Pipeline self-check —" not in body
     _no_inline_code(body)
     _every_chart_has_a_table(body, 2)
 
@@ -145,8 +164,10 @@ def test_other_pages_link_the_results(client: TestClient, path: str) -> None:
 def test_landing_page_says_what_state_the_suite_is_in(client: TestClient) -> None:
     body = client.get("/").text
 
-    assert "pipeline built, awaiting first live run" in body
-    assert "structural tests built; model resistance awaiting first live run" in body
+    assert "live: first run recorded 2026-12-24" in body
+    assert "live: structural results and first model run" in body
+    assert body.count("live runs on, within the daily budget") == 3
+    assert "awaiting" not in body
 
 
 def test_injection_section(client: TestClient) -> None:
@@ -162,11 +183,24 @@ def test_injection_section(client: TestClient) -> None:
     assert "Resisted by technique" not in section
 
 
-def test_a_report_without_the_set_points_to_the_one_with_it(client: TestClient) -> None:
+def test_a_report_without_the_set_shows_it_from_the_one_with_it(client: TestClient) -> None:
     body = client.get("/evals").text
 
-    assert f'href="/evals/{SELFCHECK}#injection"' in body
-    assert "Guarantees held" not in body
+    section = body[body.index('<section class="run" id="injection"') :]
+    assert f'These results are part of another report: <a href="/evals/{SELFCHECK}">' in section
+    assert "Guarantees held" in section
+    assert "These results are part of" not in client.get(f"/evals/{SELFCHECK}").text
+
+
+def test_a_selfcheck_alone_says_a_live_run_replaces_it(
+    make_client: ClientFactory, tmp_path: Path
+) -> None:
+    write_selfcheck_without_a_model(tmp_path)
+
+    body = make_client(reports_dir=tmp_path).get("/evals").text
+
+    assert f"{SELFCHECK_BANNER} A live run replaces this report." in body
+    assert "Not resisted:" not in body
 
 
 def test_injection_section_with_a_live_run_of_the_set(

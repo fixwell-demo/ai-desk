@@ -1,0 +1,107 @@
+{
+  "name": "clean-wants-cleaners",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "3127b209a3174282ec898888f56db08ddcfe151d0b44a0de22fca15b8741854a",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBWRurCjtWdjvGAE1G",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS+AYKEAgkGAI4AUIIdGhpbmtpbmcSDG4+WwZBAzyc6PVaJxoMhwSqEak36xJWzibSIjBxhFaKioq6v4g6su+kZRETfJzuocLaNdubY6G5z7gT0qaq/ZoRZKJb4x29s6YAyTYqlQYrEymPAs2aixOcf1islOBStl/8IJSO+E24TbfzvEUApXQyEMSVoUGTz5GvkkeOl7ZgOsjfNyxZ8YsIVdey7sdVcZZgBojdNMYn/2Y2U3m8HmYJAyXebpqQuG8LfwOHNrz0CEBl4X8a6LCQ3wHvUPuAuAggITL/Imj9GXSVeUdoU+LmkeWzDopZGcF8ko8mH0iO7dAC4Teh3gr8KgCSWeIU/DWmBAC0F6AenfqIL2bIisEyfi693aSsQj6VG+ZkJl5Ds3TJnnUic6xg5HyRTy4+UtUIAUhbwByYfENgIAutQRIWQLhOsLqhLjTiimH7WU40ZgDjP8AUcpTKNtjJx0CxE5EAa9sobCxPK9TG8erXK4hhyE1wVWdWbvjUVpyI20BcaB7FQ2Cn2TzrnznCLzS0rKfHRFQrvQ+CXsL6Wi7lBS/MxlVGepmh+Lqs1++1l5XNRQhshyCnYYh7OckEZKVnM+7RuZT7FBW/NJXlZyMjNLIeBTUIRYI/pJYzR4EAjm9Nir179mRsEbOtsktpjKF64Dt6R3jhRDr5kymxElVN7YkPSe6mfqLdqh05ARmNIIQOIk3ufRmhH68u05Ekyn8tGCUHZOZP+v0L5ocasXN4D3fKPUB2ODWlwkNh1G3VKsOqftqrW7TM6QmSfFYTyTTRBbfTBzdGKGjjzEXSJ4aRCpQ554l1V1uAsopgZn0QFxgPcn00sdx1E4yNaLg0YvilqQINwi/nf2zKY9FxIaZ345Xftg90XpSULGL0reYT4rOSzshTve4xynTT/hzTn58k4MzW5sPAbuhL1NHdA9VV64nTPwdurpiCaqa3oQQIn2RgZSjApTma3veJkQh+EXYcKVUfXMwpuSDP6pP1KTjKKpvjGhCv2dcSBmAW5702IKxwSuowwWSrHxpcVISrNeZkAX0WPaIjlMxtV1UCLtOyVNJ49e0+IHt4fGLRLHOQixI6y98i8bJF1xKUbJSPrP4h/uDe19WqLEMq7+NE+4B5wEHTVpIdSJw1jqy0WVRhE32FAdWhtAWPJ/o5r4DK4JZqa5RinQQYAQ=="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01KSsWGZSDSA8oGorxedXPMi",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_0172KCLPwfr6RHmBcYfTUmpz",
+              "name": "get_service_info",
+              "input": {
+                "category": "cleaning"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 164,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 149,
+            "output_tokens_details": {
+              "thinking_tokens": 70
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "edceea1e1e487e4cfd2d78967075842390114ab93adfaf57fa05e32b844f3597",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBb5hr1qGVRN4YTmCf",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"cleaning\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"ask_for_details\",\"summary\":\"Existing customer Tobin Ashgrove (cus_003) wants the cleaning team booked before the end of January and asks what is needed to set it up. He has an open washing machine drain job (job_004) that is unrelated to this request. The property, cleaning scope and preferred date are not yet given.\",\"draft_reply\":\"Hi Tobin, thanks for getting in touch. We can arrange a cleaning visit before the end of January. The call-out fee is USD 0, and the typical price range is USD 110 to 380. The next available slot is Wednesday 30 December, morning. To set it up, please tell us the address, the type of clean you need (for example, regular, end of tenancy or deep clean), the approximate size of the property, and your preferred date and time in January. Once we have these, we can confirm a booking with you.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 556,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 308,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

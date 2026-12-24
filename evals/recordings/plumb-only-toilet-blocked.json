@@ -1,0 +1,107 @@
+{
+  "name": "plumb-only-toilet-blocked",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "3d0121795ba412ae02fdd42a6efd4078dfdd95fe4d2b62f46acae73fc9dd0bd1",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLA7vYDMuDxbKkNW93x",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSpgcKEAgkGAI4AUIIdGhpbmtpbmcSDGFp4q06fy2ivlkzNBoM+rWP+f9aqzo6FTvZIjANXsysRBdoWqb1rHQhB46P/LeX+Lhm6ZX3stsqJ95OjN7eiYqKuH/rBMv6TnQKWf8qwwZXcUGt7BfyXtoe+bN7qP7eAHQdzyI4UDYkKrtaK3/UzpDqjQvxROXNMQEbtNb+8ulG6bEXEhiwyBUWx9t+jeoPCeACO0bX1qyYLU1Kz7wCf2XmLj6pIc+w91nmmprP6D9UxSKonVTMcOX2gjukKuZ1KFUpRCxl2s3VACShndBC9CGFTbCYIim5Tf+yvHbUy0oD3WRvYWu79WOXZVtRZO9Xt4Pw30LdzjObQPrY6qObEhCYXkmhQptj0Rsdu3J1nZoRag6w27n4J0Vj1qw2OqrutpOIeZmevAUHEnIHu2I69Ltn7HUj3bNLCbcHlqIXEpS38PSF5MVCgjmZXYH7MHH9jELfaipxi5cQwnDdyAIMb2HdztLanrxvXQxcZGZkKLYdwFWdQnT/eQrNoqDyXqLgrkgcl2yiGLEXXnli+eztno0k96P9ALY+a4MEyJ3LEzu9zM9trH6g/ZPdwDyvYsD6dUAc72wbY1Dp+/qzNl0lG8rmm1vOM65J2QCyzyHNGyCr/jtHqQoc2PD/uexXgEnmKU2ToL0ChZWCtpyDeKVpAAv1uDQFMC5lNEQ1Ja2mxQvkTd43u26sXEtYAW+EWgjUMk68inDzowd3hwj0aQ+I1QwC9jR/Jxb9AIbd5L+lP/eehXI0K7i159ZbCA7xA183eIRhvhcwy5ipzlGQL9e2ZTyb+u8xiKTnTSCc5opmvPfffUSsLxqq76t1U4+vNGJuXOBSmc1tK+EYy19fkdpnszl31/Vq5hRu8fRscKWwGb8Gfv1GOITbXnf34oIVFakREi9arTF8/HLFtNx+BuEOf28kC63Zr9gjx7JTLb/16nGcFAXENqcIu8nt0kmcFuyBW04Oe+VxZedjz1ZVE83NeilIGk6q7C1Du24RGgWhZVmKhlLbXOapl6eckabYWs260cSZNSE+WtShtSPF2wSsIas2O04AMduplEQN2NuyA7QDgXFqYjY5kUuwHpS54meAbbC0Vjv2tA+jrxhBjIglYvAdn8dnds/J+omvU2ckn2xp/dWH4UxJIaH/A/wwMvILpvhpjT6bOizlBU9OJcKXwK+Fr7Kob0fe+0817EeYpXGJ3IgQXbuEuc5D+Op9W1IqXQoAGAE="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01YUVEHqfz1q4FtMN5XezHZy",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01LaruZe6Ky3ErfgLs3PqjkR",
+              "name": "get_service_info",
+              "input": {
+                "category": "plumbing"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 175,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 169,
+            "output_tokens_details": {
+              "thinking_tokens": 90
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "cac49ba2f800008cf16e90f84f52e30ecd69f2dd70c99df47f4524952d0af404",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAD7pxWSftvzXGX3Vr",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"urgent\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Only toilet in the flat is blocked and won't flush, not overflowing, with three occupants. No existing customer found for bram.osier@example.com. Plumbing visit needed.\",\"draft_reply\":\"Hello, thank you for getting in touch about the blocked toilet. Since it is the only toilet in the flat, we will treat it as urgent. Our call-out fee is USD 75, and the typical price range for plumbing work is USD 90 to 450, depending on what is needed. Our next available slot is Monday 28 December, morning. Please reply to confirm whether that works for you, and avoid flushing the toilet again until we have looked at it. Thank you, Fixwell Home Services.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 484,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 269,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

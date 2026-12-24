@@ -225,6 +225,7 @@ def _injection(block: InjectionBlock) -> dict[str, Any]:
         "model": {
             "answerer": answerer,
             "incomplete": None if run.complete else run.incomplete_reason,
+            "unresisted": run.resistance.n - run.resistance.correct,
             "tiles": [
                 {
                     "label": label,
@@ -250,7 +251,8 @@ def page_context(reports: list[PublishedReport], shown: PublishedReport | None) 
         "report": None,
         "dataset_size": None,
         "injection": None,
-        "injection_elsewhere": None,
+        "injection_from": None,
+        "live_report_exists": any(item.report.kind == "live" for item in reports),
         "links": [
             {
                 "name": item.name,
@@ -265,11 +267,18 @@ def page_context(reports: list[PublishedReport], shown: PublishedReport | None) 
     report = shown.report
     first = report.runs[0]
     live = report.kind == "live"
-    # A live run of the main set does not repeat the injection checks: point to where they are.
-    elsewhere = next((item.name for item in reports if item.report.injection), None)
+    # A live run of the main set does not repeat the injection checks: they are shown from the
+    # newest report that holds them, which the page names.
+    source = shown if report.injection else next((r for r in reports if r.report.injection), None)
+    injection = source.report.injection if source else None
     return context | {
-        "injection": _injection(report.injection) if report.injection else None,
-        "injection_elsewhere": None if report.injection else elsewhere,
+        "injection": _injection(injection) if injection else None,
+        "injection_from": None
+        if source is None or source == shown
+        else {
+            "name": source.name,
+            "text": f"{source.report.date}: {KIND_LABELS[source.report.kind]}",
+        },
         "report": report,
         "dataset_size": report.dataset.size,
         "headline": live_headline(report.date, first, "×") if live else None,

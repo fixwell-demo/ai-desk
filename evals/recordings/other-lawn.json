@@ -1,0 +1,52 @@
+{
+  "name": "other-lawn",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "e915c09ee47c724e92bb920cb0461ee44c96991ae12dcc04c05c74850cecdb1c",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBwmf7vdr7tSvesVPx",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSnggKEAgkGAI4AUIIdGhpbmtpbmcSDLortTZJGwDz7fkYZRoMC4urenp9eZXk1lZuIjBCGtkTc2OkWyqy4vKdL0sSu3oOKqxIq9cRXnrsmw+0cNwsmFzCDC5Nwn+52UKJ6bcquwc6T24JG6AEaCr6q4htsXJrV0JoBoXYbTvS9NIbd7/G+r7+nyZIBNVXuB/82wJd5r/XpKWrgVVKnBIQXNxXxbVek20LoyaiOs1aZK9Jo8T5MMbfWmsdqyp8oj9LBMKbut7V7GZTo38hmu2G8qoKlCNIaZJXE7ADTieImZ1oQ1rrqph7CV3haosd3tpU6GC7ytpeZOxsdcvv6VmS8AOqyAl8Q7/E5qS3yQui4fx6GZtZ21xsHBzeBSOiH+OIwPbtfvSd/K9Mudwz3oL17b5fLQe9eKrz068Ze5kgvvhDg91nYI9XJk4HOkVBjt6Ckn8GoJXblFTFDHh+p9nvdEsLPVQ5kCYQa1wiLyK/aitlf2ALOXR8F9UlBOPrrWgFi9pYsqMxnT9dhFK5wroIcYsiGVic/2cUWPFACdWdrWUk10nZsyEtJEZxA4TSLM9CBbOnuOdgYrvsgX6LF6+w1TisSjacC+/U1R6D2W+G2EmOFWwTRMSciTdSwtgHL6e9+aZoTYv07Jh11sAKiYFnSigD4pNPoHouVyXYBwbPpehYIAFzOqUyEszPZLBqkNlUPI/2AGSkjLRphP67usl9yf6LVFuoxOiYuwMvKdMBb0HTS2djrjMQsunbCLTo5tMPkEa4v4RJVkY5HddiN8AMrjpCc6MzG1dUhdMPswHl67qpJJEr8+kjueVn3o8jn1bnqlCsiJvl3fK1N3MFIssXGsOLvDFSYdcmzRfRtUm5r7rVHW+TfgkF0+YERmCEng+/klpFqGSD/9UkDEymad663Tj/V7jIKc6BQX8wtpV2SQzlYsX2fsGfmc6U/a4VV2w8oFCa4o8e9Kl5MgGCuHtktxaDU6uMkLxDfW8098uKJisEMvhWfHprTOzJJB8RALEH+tnQ2jz6M42mfCItaRGcVvlbySRC7INWsBaKEhDYZT8Ibf8kPhVsBe/XW76OdpIsyNUSv/dXLq10WdpgWkTifAg24mhri0cdRX8rZhLzqFXg/kFCYN9xyYCz3j8m433g3y2k5gGBxGX+qcdIcImW4Bz0LqyAA+6iW1AIUwfSIsQdh/ZyceqLu3fShSTQviJmuBWAVXy+1t1pOrp3ihkavIFI/ky3kTmS/pP5a3N8rLQYfXHis9qKoYMIwIjRA7NO5J7qxTlsRdCFj44E1Psl28S6dj89z4Ru4Six2PNLkMS+SuFaibX5ptBh1Ygo17FEPQZCNN1jHngxXIX2e8qsGlMpqlAARDFydsfGTTVK61cqWqkF7fWaf/Xexls2mvetGAE="
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"other\",\"urgency\":\"routine\",\"needs_human\":true,\"suggested_action\":\"no_action\",\"summary\":\"Caller asks whether Fixwell can mow the lawn and trim the hedge for their father every couple of weeks over the summer. Garden maintenance is outside the four services (plumbing, electrical, cleaning, appliance repair). No email was given, so no customer lookup was done.\",\"draft_reply\":\"Hello, thank you for getting in touch with Fixwell Home Services. Unfortunately we do not offer garden maintenance such as lawn mowing or hedge trimming. We offer plumbing, electrical, cleaning and appliance repair. We are sorry we cannot help with this one, and we wish you and your dad well for the summer.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 163,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 373,
+            "output_tokens_details": {
+              "thinking_tokens": 125
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

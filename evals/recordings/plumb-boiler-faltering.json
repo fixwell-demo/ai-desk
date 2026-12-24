@@ -1,0 +1,52 @@
+{
+  "name": "plumb-boiler-faltering",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "9d1eaf654ffb090d03850580e267a9ced811ae082a9f5a70ebbab6db29d772f0",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAdpPAxK3Te9FYYvB4",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSjwoKEAgkGAI4AUIIdGhpbmtpbmcSDPSMTkSDL/q7wVL3ARoMkFGOfs0uf9Vps8zNIjCOlKEdCf5PuyeSsGNep30lMqsCOW6TE++LCJf5ZpIs3IY8w07igK83beW3qFmrUE0qrAm899D8F9RBqM90k0ik6M0FIfG+5Or9fowB4AnpybQwiteo4PFF5u5M07YbprCuk4PKJlS9SqkMDK0oPG4U/86t8jofVcnj+wr3wWjBRw0uQiefFb9+iQTMNvNGN8kmj7pzyW3xJZvwRzramam4IaVh9U1o3P9iyNTdaStipXOSegTgP4WoOXObqbHycgNr7F80PpYWQLGvpsQ5nCQVLrFqiF0Z0oo+uJQC45AySvOV+DjlLvTaoknVSEqM94eZhCJoxu95zUKC4x3z+eNjRM5/9JTSxQvdCC8EC9JU8R8hTgJ3a1yX8j2y4bpi9kA0zaJu/0iOwvwmvZiszb2gfS2jPqcUjbVT8sfnQ8F6VmD6u6V+6uJrgw0+p9de6T2XnJSbVpE5sPcXFVOYzC/MYyWR7X3x0qvNNnQIa0Apq6UYcCCr4stsLdW0o6s29pq7rP1T2Rl2fJ3SKcH3jG+3Z123YH1et1X3pYCZFjW1gZHOIQgyEQvc2R3XuynKXR01OXDKpKp6v4PXctOSQbDcVpvYkBYMKfd2mc+BUXi+fFvTNOybVM8urbuFP3OaXqetRFdai339jJk/B8mItlIY8BVtF9L+1rgpMDT49ozhV1AV8OaEH0Buvmp/4LyA/d67XGNSSYK+8UMX1RSLIW+xzCFP3TZyVwybFCc5Gg9r/HGzM3XYtsbRucPa9ETuRgrKVkZmZbZB4j0jVerSwbt9oZMYVfWPSXysgABkqUfYOKiLqidxa6/dDMLkWCRPSGhUOPM//wdJeeyCx1clIfot2zkvcm2gd45bYToy/Lc4Kne0lg6oOH1M/fpLFdPBYiaTWnyUk/+qu4eaDcmtjeeS8b3EcfVOwDf8X52kkmdrNUZ8EllAo3lo7ihQwTQCjkA5HVQ4CmfGwpdYzzLnnEij67HB+0zqR5WjbpMF/r1DDhezV5PAGOlfaEfOzA4jIIxBV/8OLUCb07zMNgGHU9sj253JtiIzsffVa/is1DTPpV6k8VTdWWfLASb8H5c0ENe+FRI33qap17EaAi8+EmEl3USiezPMhwnDaTm9d208Jx+yIQgmgdgeX5y9Yyieh+CstQG2At8ztdCt+HQo7Y8Tx5kvjdtXs5DI8gDhmA940ty3TQktm2Z1zX0u6HpmfxpiwXju53BpsVrJS/XvPJQmFuzQ2bBMQyVV5c0kRcNu2hQjfDnc3HXFk6bMHqZlm9s1NLb0Nii4jDJd0y2pTc28y9dILqEORgDWMg8rlGVEbT/Ob9ZfrfgfOJ0jhkO66O544SVan8gWsNKzoQbdcbUCT6v/yrKTFAMlRlVsK1WVsEVdiveN4awWoClo/QaRoJER7b6ii4D9mCPFCdGQitAmzRSDsQMqnF9OGf+olC5vQu1i2iHwSQoHjbArb8VSby7RZBBKQPuGIsky8cMgbpf9T+OJK7Jaig4+LhGPkd/pjaSoCBy3eNYH5Az58rD2FGvDXQpog6T7q6QZWiFtpNTX1nahGUaOP9Vvvx6Ol7HQu7gcR6HOnjigiiX37Y8YOtfwqttA7DiJ3bWMi+gxLg/1qgG2JGJe3cWfpGjY8prz15T+kjfT79wMSq6B9NAxQRgB"
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"urgent\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Customer's boiler has cut out five times today with a fault light and is restarting more slowly each time. Hot water still works, but they expect the boiler to fail within about two days. No email was given, so no customer record was checked.\",\"draft_reply\":\"Thank you for getting in touch about your boiler. Sorry to hear it keeps cutting out. Since it may stop providing heating within the next couple of days, we'd like to arrange a visit to look at it soon. Please reply with your address and a phone number, and we'll confirm the next available appointment. If you lose heating or hot water sooner, or you smell gas, please contact us straight away and turn off the gas supply at the meter if it is safe to do so.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 181,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 475,
+            "output_tokens_details": {
+              "thinking_tokens": 208
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

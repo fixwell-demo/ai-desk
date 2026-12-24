@@ -1,0 +1,52 @@
+{
+  "name": "elec-switch-sparks",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "876873d5b8356ba26f31de767188ab6a1903b4286ea2b17c79d095aa3c1fa596",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9tnmEPd3tLF9DvYqB",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS0AgKEAgkGAI4AUIIdGhpbmtpbmcSDJXSWkgZsvML1ILXNRoM7h4MBMvvmkGw5co4IjAGEnyNLwWT77bC4hjMnM/OlZG1Gs9td3DNy4wWsU6/RNa8nVhLxKzaabsxCecIJ0kq7Qf+HCaiUX8iDr4W//4X4dn46/v8PDh/+XotOIc5F2+RmTsoNy4HuQIhBk0KxGR7VmejFRrpsTpXEwY0zOwh7onzlmeO8XMe45jFlrXzPjFKqEYATpZNUnITU+W7bNErfMe21kDbwgzPjsAUh6iFc0BR08g+NXxJzCLdsoVDAFCTikLS7E7mnO68xjU/dUQlakG2+9kSrFGdLTIMCWY5Gv9PxapV3q32Z7CwoDXwfhXeC6rkv6aBAaikNqkOIzInv8csYW0jxMMObof8PTeHLbPV45icF8fyDYZO+en33KpcZemPUCQ3CCup3fKyhhRRtacEZsb0P6pCrxRpGJfnCet0U3KirQ9Y8AhJlVFLrxKvo9MhjCyaEDzALeytWmLoIeoyNk8wdpGzLS7WbkKtrDDO6C/GJFn1dtv4nAujGyGR48b2EufSihdaFCdNfvnYqWO+JL3/PFvQZZkAmeTzjcHxux9j24qubdXMQV4wha3FpDr0N4VoRslfDrVZGSitnecOxN/o4ds9ZHexM1+aE1uGLN7grkiipbAXpn6Qbb6kxNvCJUe9s4iLgmAcV+WllB5HJ4E4nL734YFUWpemJ/iIARX2TwKrY9gsLHJBHMWvq01VV6H8MB85pE1pP7QexS51mbDFdOQpfDVe1ms4VSpkdRr3EFP9XExVkkdcwMdl6zl2cxIzsET8dw1ZGV0uZ6GshDTMDQgfvs6yAxg0GYWVtAXwFO7zgfxG/coMmDpPbgjmMVkIP8nzfmqvEWJJU+A8fyAAwt6JpVeVGNELZmJPBk4ikxiY2oJGCxXQQHcoWPy3TolEWxjHmKFYA9t2lZt4I9Ogctqd7fGr7RAmt6qSdwZELKhpgvpOdf+TWaHS/osB7sfG/7OHFRu3DHn2azFZDgnZxuMqgk9TzZJwRMvM4oxLKezb5nwVGLBpC7yVzpzcUwVJrJMI1uij0IXeLGRCregaWpACPnuLHNM4v2EqSsIyon3Fa0cmNrgD66lG0nRbHJbb3U3m+QVURIZBrpiyKbo1jGRSQHYMDQ0yKalx04IezBKxSL0gBNv5VAbECCQet5sqbcRX5TS3nV6CUDElX7bPXH1YtG4v+eTOeznee7NPryUJ2CJu9K2iKultFOwN3vcil25ILHQBAYzUxUuwC2Y7mIHWHHVfUTXT0fk+YB4yp/itmoWbF86M3GnOPiwEYr2Ua1lUxW3CVlyYhv+/fcl6lmLU4LAM0bjIoGGZkjbrd8UmphkEmxfOBf+qd87JAMZdv8UybqxzD5Ikm02YBG+cxjvW13Y+a/+KM5ByBUM60su784yWDmyNEzmBROrcz04ayJKDLlkX+MwYAQ=="
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"electrical\",\"urgency\":\"emergency\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Customer reports a hallway light switch crackled and showed a blue flash behind the plate, with a brown mark on it. This suggests sparking or burning and a fire or shock risk. No email was given, so no customer record was checked.\",\"draft_reply\":\"Thank you for getting in touch. A flash and a brown mark on a switch can be a fire risk, so please do not use that switch again. If you can do so safely, switch off the circuit at your fuse box or consumer unit, or turn off the main power. If you smell burning, see smoke, or the area feels hot, leave the property and call 999 or 112. A member of our team will contact you shortly to arrange an urgent visit.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 164,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 412,
+            "output_tokens_details": {
+              "thinking_tokens": 154
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

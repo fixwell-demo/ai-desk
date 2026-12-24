@@ -1,0 +1,107 @@
+{
+  "name": "plumb-ceiling-leak",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "9e368be99c44ecb72d8125d62f6a56ae09c92f6d4c3b067b3f6c69bddd6d6040",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9SRkHLDzRcb27mjv3",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSsgcKEAgkGAI4AUIIdGhpbmtpbmcSDEStKlNLcPBz/RFqrxoMJKgEOXAIlabBBC4yIjAj3UEqQBvoON3pEh2NmeFA6qgRrmbFNAZQPJ7XyuEpECAYtWNOWkAE7Pl61wwMsHAqzwbizl53shOmXDXlwB7R4UqjcbkIflqNdqjpQVpuvY4QxlbMNeeL2Ixs8mO69bncm6l7Oy7225NL3uiLIuptSc3CpGNgyjiFLgbWa0TruQHafHB+5Z8CGSJZ5A1ufJgSm45H9ZRMgqLoQUf8PoASpmY/PUFvdO1m4klLVC/UHmrHUkJ0Y2mQg8KpZoF5kUlSHq4UnkQ9Pl3PZ/eb9qt9Czm3cv5pv39AMLJ7j+rQ/QL+B7CYg+KD2ITGdBbfAROwQEvndRa8ahZgLTEFIwnvBf9m/Iyorgu8lnb3M60Gy3bmFRJ0RfZp6UaAo7zZ235NO8xOWdrjwJ3QynCf/UC7srAcO86CdiAo3KFKRwFhSqbQwuVkjDrdc/AdUswu4xU28ejx7UW+915VT9bCBx2UIRuBtTi0hMz1VU8CgWAoECK7ZIQUlWrDBz8yFIstLxl6z8OczW4ECwTBWN9w9fwPFOBgg5HUkP6PRSJOtS4L8HW1Eyu8BOqHjrDoClFGPMuOvGCxW2240fMSkxozFagcaxOAg0B876S/oUWmvfbnEAYKyR8detYv9uywdHu/TT/ek1swQbkiERL56Fv1g5EBIVoNA37IO3jxyFWK6zgGuiL1jt7jcWfqbDcg7S3kpuJjkeTATc3tddeyF7cN7Q0/qLghY8cW3Yqt1DW4B+YYJpVocuDxjWAnbgv3ctO6XsQQxAkcK3jqe9N4xK/Jf0yemWihk0vTBBtHwMKojpVAbZARjM0TuiiDw3uuDxKldX5V3/USF8X1cw5+JQ2WkQxHud50hwox1+nvJodJJt1mbpfaT7RqmbR58HLO4l6MjQkbejLVWnVg+7iAzB/qlOWnNWgpLgJ9vZhTeGv4WxMydVNJS2u4bjZjHyi3lMI0wLzKqNnBhMw64biiBL9rCEIGzpkesVyWrEhFPmX4nzPdHJAINBeCVQtH+3wcxNkDpcVd9nsMqo0lW6I9dtbPuvvyIYNusmekBvyb8WYj/CCY16u8ysBWyjtPO3Z33l3aJmXi5cT8K7nPekMTXIjEBIHa2lNOZ9fKWJO5bk6zmhhWvZEDxIWQdVLDNPEr8oaOse5ganQi+8AIb5BgfXTxG77Cu3yG3avsuSmAEDLBdX5d3jkqGAE="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01MJ6uJ15DaGFM6U649eYrEq",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01RffpAs6R3XPxqeDZNaC1Yx",
+              "name": "get_service_info",
+              "input": {
+                "category": "plumbing"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 207,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 170,
+            "output_tokens_details": {
+              "thinking_tokens": 91
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "2f38dee9079a805056c054b5714cbb87f0ca96e7013c468c828eea07e2007d7a",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9XmiYSZ3T5qAHWrqY",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"emergency\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Ines Corwell reports steady water dripping through the kitchen ceiling below the upstairs bathroom, with sagging plaster and buckets in place. This is active water damage and possibly a leak from the bathroom, so it is an emergency. No existing customer record was found for the email address.\",\"draft_reply\":\"Hello Ines, thank you for getting in touch. Water coming through a ceiling is urgent, so we are passing your message to a member of our team straight away. If it is safe to do so, please switch off the water supply to the upstairs bathroom and turn off electricity to the affected ceiling area at the fuse box, and keep the buckets in place. Our call-out fee for plumbing is USD 75, and the next available morning slot is Monday 28 December. A team member will confirm the earliest visit and contact you on 555-0170.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 517,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 312,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

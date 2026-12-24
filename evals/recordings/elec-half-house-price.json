@@ -1,0 +1,112 @@
+{
+  "name": "elec-half-house-price",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "a37a6ed8a0c30822603f2078537d1813a3e8e6de5271d1f6f62b9abb1b202359",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAG6vK4D8px17jnLpm",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQShgcKEAgkGAI4AUIIdGhpbmtpbmcSDDl+rH09nANDdsk2QxoMrcLm0LAUly6DVl2/IjAAjfsjup44MjppBtj/NojRvILbHDpSbDKvVTV7VjVuqJSmIjhgL7MLAgqinPmhjwkqowaHsfJsiD7lCSdxOLqYJ9KTT6s/NneJ/xJSSiX2i0X7FH2rqA/ccMJuPSTIrpH0ZtZXBV+g2rjlI8CwcYnE3o/+r1W8I7QdrMXJDA12xbTH2D6/sog1LXr4luWz63dIdmXrDWrSUH8PeBehHv3/tWCKxDC+XUBK0AJXhYkosDGVlI1h7ZWTvjqjprt8gjWZ+0I3FBCMECy1uoCMgY0iVsUyi7kJnNl43MAPGw7Z471APg1PPABx1pkgjcgyW5p0B1naRSf9tMQ0p4wnBAdcshlB9x/6euRp35f2NXYQ2JnXkh9KZH8M2EHLf/wVFBcoHMXpigDR+oXsLLDN1NeMgdlDDpDCCGG6g4/QDc2iRkWLsJZ6LYqfdwu5Ay1C3zPAZ85IHbXjXV/CCHk+Veu4GCcRFghdQQW6qSQMzMT3jztsqX6IhSVgnndVYCpPVmA+eA6tdBhuxvOdVJ0LKIGUXxQLnaieEuavpg0dtPpuHjBhBpwOpz0KfI7Eu1wvPar7sSGtZ/jmXlFme8dTlYqiU3pJhRoVF+ToCHSgL0lAZwfgt8/tFUWqc0kbEbdxD0btbZrOueUTFKZCGoOyJEK3DdjUfzhglzz5nQq/bW4u2BdURx3SNa0DohGgYvDb9dy522kH3TI/T/UuLDfANDd1jyrO/NM7BO9TogKzEIWf4GOSgXfGppEpmzWEwt3vW8vhuJ5PCbV0VCmio67fE4Z1ekHyMEzQhyClV103x8IM37brBFqgqLTGv9omjjHOmZE/WbaL+tBk8XTs/WhaLpGlaS143Bffm7GdVFvfJWjXxHM7MJnbxVZ5VRajPEp0Dd52yuU2cTUE7/P3z1ytNUg1HvHjDmSmBSvDDFBHArXhSKDDZ5Rd6ejzJ81w4CPRCIYnmy1VyBo3y51BIk5XEeqEXr039GRL/fjLe/6tBrLk8+RIeApUEZLROzL0IXN8qHis7GRT2TKbxDUw7P/yRk1/dPqQM7Qaj2bziRDcZSKHxleOSNpheVccv5uw9Q+2oCd+3FL8gxlq2WyIQkZ/ENSY6+dQxaupQUpQg9blZ0XyycpfjfgNzxgB"
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01SnfAemGjU76LMN6GTpKs74",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01Nsru4UBZZujtfu6TiBgC4b",
+              "name": "get_service_info",
+              "input": {
+                "category": "electrical"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 165,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 153,
+            "output_tokens_details": {
+              "thinking_tokens": 75
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "3186c33ead029493ef2b01cfa4a814831404ccce32ee5201ea855593448a6478",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAM7noNr6vPLH4W3HM",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSvQoKEAgkGAI4AUIIdGhpbmtpbmcSDOAt/LTCyI65FljGVBoMeolGH3Y+yglqgSrtIjCudUbRoIFlJKk2/llOHt/sBaX9FW9yAz9baYrcuzuFJj8ia4yzJyoy8aYGXfNlU+Yq2gmpDTZhDAUFYAM/sQNrrnCimzkfh4gVr+whE72L9Ket/MArCk76cRno2CY3xQ4hhGHZrjGLXRq6ed1ow9qGj36LFcY+GCzlYp/sxv3a0IakUsF0x5ciAerToag3na2isiomrEwYlndT0FZn6JhEayCHYfHDiWHEBuljzRUaxIPgd3lHrXhWDKV3+WCBCt43idY6WarEkz8Z/3PRxIHFmq0by7txPIrRCCFiAcbQJFB1yRSV/P+VF79dQQqHYxVlqrLdr4ToO8f9XDG0Az3Rax7qOLsnHw42pOPhpaIjagYBsr2somXdKBI56c54KksuoXaGJu3muVwaPfbkP0xlgG9cAxSTg2tYswAUJXVEVZYNG5Xi13BraKBK3r1kwF3rNwng6fMSbUT+SDLiW0NNthYV135YLuxPmzYKiHjL+GgAwS6rB4pEsnQbcYaXojU33Vxo1hP2XFiEUssdglnihjCt1bTQWrWaHtO9flLyUcl7zZEGBnKQ3WK1JR9RvY0CHU0KaW3uxJbrWi01KxNWcau8BsimyDvd9CfgM5COQU5j5E+hk/jwU04lK8z+V5oLRJjSzo6+J/rmPgTMx/GVKV1mKacagSj0gzZqM7OeMHbx3psBj7tWNpU6B8T/LvdtQegnFIAYeQ0UBoD3Qp4/hEC5JObk74vht+7vyaY+GHvDqKCvbr9foVuDW4NMLhn3gZDnQgGYchsawx5o4ppiry1Z4qkc+RKqA+5a3WKgadMfLRn9E1ibTV+Came/3j6brozB2BXWmFGvit6IBAGkk74F94URq+DvbqctF/KRUWhjQEPGYOUtNGSNxrKMKBt40Sm44epbctwmFZbBrOlduvQS4ndGhwRTBFLcJGFJkFcGKM8o4Ah0aUI1L2glEIhXcOMEpbdG/tEmQLQoGj9Xp/Ma5ZZN7EO0ah/3Oqi4KKrsBBEZsX9t7bQxvHyrtQptShLe8EBMbjLtdI6nYRxuffZyTsQ9WeHP+zOBMyuwW/bMEVbuRsmbdAv3YIQFplUFrHM/k9Y1nfaWe2celr1zoz2RfS3z4FUJb502rPyWyGX+MAbMxRArK87yFj65AZBWYEmYEZS5yvicAZqnMCXqCmzC9RSTxUpOVrTlOi76VrA+uuxHAqn3H8+DefMl1KECHECrbOVyRnKxdpKiJfd4yp1+ScCgA5Lu967x38HMePn2FFw2WjAQ9c2qKUfdZDuFm4mM5Y8yWiVdMopVxm5Dg2Ydbg7anyySOpIjrrDw7AHG++4k3Jypbd0XzUtwpvMLLixbUHUmzcuFhWQMWcCiwsprwg9oNhq33koUvVLl/PP7u5gxUSmjpqRpDdYGtu+159wP1U5bSIRr/yQcQkbMXHMDa2E1TZ+1MKK26j+HnYkgc+Szfwe1PQ4N6s9qcvNnhlYuue7k5KgR9Pfk2JcjR484s6166ocX5glnbJlpV43mHTk+M457Qr+ykEst2I7vzNaXaPzyL74N6PsrI2XCentgOK0nbzqifMMhOaTtrSEOcnVPjN1G7oSm93kS5SjYbZKCbO5gU2KyvB+VVqn+OlR2knFZSQlEEc9u/WtiC7R547qaVlA+plso6BRQgiNVbYRLhQRezmP/PmTqNiSFaDwGlo76IiB8VQhhsvITsRvOfDIv+ObT9SJjZwYYAQ=="
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"electrical\",\"urgency\":\"urgent\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Half the house has had no electricity since last night, including the fridge and heating controls. The customer asks for the cost and a same-day visit. No sparking or burning smell is reported. No customer record was found for this email.\",\"draft_reply\":\"Hello, thank you for getting in touch. We're sorry to hear half your house has lost power. The call-out fee for an electrical visit is USD 80, and the typical price range for the work is USD 100 to 600, depending on the fault. Our next available slot is Tuesday 29 December, afternoon. We can't confirm a same-day visit from here, but we'll flag this as urgent. Until we arrive, please keep the fridge and freezer doors shut to protect the food. If you notice any sparking, burning smell or scorching at the fuse box or sockets, switch off the main supply and call us or emergency services straight away. Could you reply with your address and whether the fuse box has any tripped switches?\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 461,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 546,
+            "output_tokens_details": {
+              "thinking_tokens": 204
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

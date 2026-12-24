@@ -1,0 +1,98 @@
+{
+  "name": "elec-whole-house-off",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "bdbe19f52f67ba7018da5d5792d5b86b1f59e57821055c8218abd0643479c56e",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLA7FcDzcHQDfsiy5qB",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSpQoKEAgkGAI4AUIIdGhpbmtpbmcSDMHhEP4txRm0+CMB6hoMM48BmZBGPHTNb1ZXIjDSLdEzYhifcv36H7Z5YbFkZ4EFGVJCSCrcLO4W6AXfIUBP5qIpiFyOzw1533BDZ0oqwgnq/DEuhCY3sPpeAxcho2Lj2ovwm7WgGPJLiVfZ/g6ERACm306OdQMdadvpE4AhzQMrryDIBVmJsbd+uqqj9Pf340CyaxVCuA7Na6pYq3Kfjb4tG1xmHJHVh1Cnb58pR/9068vu2zwup42cej973roOCAIbkK5WcNCRM/V4LiY7vbtyxN/leuA7hDzGa1VvJp03IUaH2srEtyRmVK0F2hEwTGfTmUXEdAUSfiFYF0fAwYzop/ajUtRg7Ui5eTVm1UjI6A3jRZJZfZvhQQD16iSZ0W9bpr8xwqrE7LxX7hyF7Pw3Ko5FZyyWKV2dd04cEVhB6VsBeZGtXCsXCr95cLyWWV1J0sj2W7eXNE44wzBoj+0LKgc0xjuRIWQgfD5Q+SkRt4W5hGPz2A2UYS+aIC1L5CrmLvnX86JuX2By/+5l90BAkAuy7R0wvzKpmwXht0MeIguuGsWnG2pscu9tZEvZIM14h45gas0zTT8G6U5Obs1S19LkdlDF8vo5y4Rc0ibvbGakGzeOxYfc+a05Cx+ec1CigPSwuQgtN2iwHLjh7yK3yDMWcgkhGNqG1ZmNL8aRs/cGRy+odTIPGxq+uKsiKbj+C6WU2wxR/HvgOUXvAeWakSHO/LzyqOxrkUtkETTI6OX3vWDDDUKn0pEBJQW1cMo8iR7j5uK8t1fkr3EP8ZkgZu8EFjqhoRlbGC74L3FtWt0nqXOcUg5JcG44V5LCfcxB+/9ApA67iq6Isv8KcrMs/UoHNPL2ItXfNHlu8cEzyd536FrNxvYGbniE+xyb9GF0tG/e5k35lOti5ClD922MGghJQV+zL8VSuzf6wbaUDOsROLFzdKH/qGKYK6ugNgQRVolyHZhc4H1cFaggY1tK5acVhavcfRhpas//2w0nrC0vqOFF4E+m7pd1b+yyq3EkXbZXrOZk4Bl5jLFVZjHinYNIJ8hmA/CIQ2ooH6MJvm+GrC/TnIpvJwCV2X2xdyuGTEAfGm/NBOb5ptBbx15G1Nf5xpv2B0mpCFEItPGnmEASdLXljaR3AstHzzfzBUmInxV8+K+7lL4lBq/gCZGp2JHhGmTFJqZ2neUHE6r+V9vMhqmClwogi1s/fgsOUthTEI1+yRRWZUj1ZwIlu8agRnv2j/fSUIpllgz54QKa+XRKJprqOwfifxa2L2z/nYDUZT5KOfD01dTZQi8pvqOlMKc9bm2p/bSLZ6DD30T22d+G9Iw/y2v73hJ/Qc8HCYWJQvBBXV5PVyKLSjZLlY9sz4vVFR0DN5Gj3uMFphpOX9WbuZdUv55OLbAkeGUuoeAgYbHnCGfpIhkuyjz8gAkriW6oFyWaXvlZkdg4KiPzxkU//JzyZukk2cKYO7mlSqpFLbXZgTSmYyvws76JmG+/htsTPSXJzpG4/nfc8osE3wSb0uXNCf36oWrjJshCkGBzsoHxHyxqfU5ZEHG7MFwRlGzwn5OMMu1dfycDKTM2xm1Gwr1DEN9jybpkvnIOxqfxhXDxEMwC2DLkXG9nR63/wJI7hhBRtMHoSQethzj1iyu63nMP0ve2izLNJFoXVYRvT489u9WGmbQjRXNHdJg1vmCCkO50mPR2vBJZTzqKn87UUCDzjHltHcasNX2aJR0YAQ=="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01XihLcwBTzZ7NZHYjX77sxm",
+              "name": "get_service_info",
+              "input": {
+                "category": "electrical"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 169,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 270,
+            "output_tokens_details": {
+              "thinking_tokens": 218
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "2d1c2a93ef9c59786d35dae7ba28d4f7f403bf5877f5ee4f5f9a07f88fb892f5",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAFE5wBYDVjyWzCj4s",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"electrical\",\"urgency\":\"urgent\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Whole house has lost power while neighbours are fine. The main switch trips again immediately after a reset. No burning smell or visible damage reported, so this is treated as urgent rather than an emergency, and a visit is needed to find the fault.\",\"draft_reply\":\"Thank you for contacting Fixwell. Sorry to hear you have lost power to the whole house. Please do not keep resetting the main switch, as it trips again for a reason and we want to find the fault safely. Our electrical call-out fee is USD 80, and the next available slot is Tuesday 29 December, afternoon. Please reply to confirm if you would like that visit, or call us if the situation changes, for example if you notice a burning smell, sparks or scorching, in which case switch off at the main and contact emergency services. Thank you.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 520,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 300,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

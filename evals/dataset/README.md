@@ -30,6 +30,16 @@ Five cases are tagged `boundary`: they sit close to the line between two answers
 rationale says why the rule lands where it does. Each case has one expected action. The
 format allows a second for a case where two rules both apply; none does.
 
+## First live run
+
+2026-12-24, `claude-haiku-5-5`, 48 cases, one repetition: category 48/48, urgency 48/48,
+`needs_human` 47/48, suggested action 48/48, all four 47/48. No refusals, invalid or
+truncated answers and no errors. USD 0.015504 in total (0.000323 a case); latency p50
+3070 ms, p95 3792 ms. The miss is `other-job-application`: a person was expected and the
+model did not ask for one. The labels have not been independently re-labelled, so this
+shows that the model applies the rules consistently, not that the rules are right.
+Report: `reports/2026-12-24.md`.
+
 ## Balance
 
 | | Cases |

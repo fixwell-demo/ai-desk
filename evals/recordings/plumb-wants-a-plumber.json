@@ -1,0 +1,52 @@
+{
+  "name": "plumb-wants-a-plumber",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "2b3731f09cb56849f37d54a52912dffa808d0c6f7712aae5a0fb65700a005d57",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLAwegscTNUk8W27Pki",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSoQgKEAgkGAI4AUIIdGhpbmtpbmcSDMxusVvV3yOBQlHA7RoMtfJ8q4BtvBd3eHAOIjAGh+uCgww4TOfasdJ7178g1W1oASR/0tb4wJGcuBbpXdlnHr2fQXQ6ifvpbLvqIwoqvgcR/HaLJ7+6NIytB5EZKLY6/33zGUUoQjEV8kBicvOPnSTr6eEzU8LC7g9Ak6sQpy+jNDQ/9DX7VDqomGqFxshLohOGnYmZUnZ9r1INKJAF56h0DXPqN8W3XNQIVrVBQ0Mun4XiJmKBvwjxQbjKZVjX3owdfUFbieD8K+SAFYRLhqo0Zmuz2lx4rvF75vu/yGPZZFJBAKCHdaSijFIZ6lXXvcRl/3vv6KAYN6+P8ZGVR4jA1CBMrDNwPVflQ7HbmGiNuvFVLstCHZ+DhwNoJjnjtYQ81oD+AyJSziJ5PfT4aLBW5BRCormxQle4pFWKJEUDKWbD9hI4LmDAGjXArPIktGH6hbBnauCinCRHcx7QtlX4KzylXuDeX65LaKVk2luDD+7c5qy0fL3czIaKHlRn4nEOjQ1t2OFj9tofVk8pzjSOJ2LcYuLfgqVpnHPqUJP18qG2KxIj+Eqsrlula5jXKMYcTtgpTg4aFg2mfyFd8fd58HBAH3XnIGegKIpc2ht+BA9GMsn9WXME2IvJRzSHN6AxH95XnIV5SA2gB6EhDeBG08Bx2GWKxaY6f8bnbm30KVb57gBRR8AYvRVzN+7CFI4HWqNztiSpKMEyb3XX2CXxK52Z3VCDxdJ7tNo7WJfzsxMoeIyN1+2shCJ3nImSEx2o0ruhKFX4lTykgjXpvm71TeB8BWVni+T52wY881nePKXLGktpEUApxrql2iHXGcl/DtDUBbWk24Guz/N4gJInKQJgls2druYnEYEnNDuYXsuXpex/Uyelu0/xjRazCBfD0TTfX2G/Cg4y6R6qCxFbr+u06esf3e70TAOhfA7msOPsz469vu3nT8Dv+Xfg6lgrLm8AXHPag4hoW7YrPer8H0aw2Qu/EBygGRWmdKj5ZQHC8hCTBQBU1jOLSnaJf2x3aR+5dxl307VsPYMCzw9g08R0acPTCPkAjnaYUM83nfuaC1t/f5KfQ6tWHsXEdEi57O7rqQQpMDdb+5XSOpAU5hBpt2Xv54JnLhsqabYVfp6sq5huWeu1zJ0sRr7P8192IurVT+EG8zpfDxig5p8Xb2NmAjnUGrLHBMBMp5tT3PArzxfw23eCBEZMuk2mH6u5s/IJmUjDUt5Y4DNzp3t4KOjcVb3/zLQEfetTPtoHWVQHgtrQTeJsbWNn8G8rGdhnDyXEGrM0VQ0zTmXZGx9RRSVDXRI5N/REvrTC3xy5dTJRd3BoX6sWA8imGdfzQmej0C66Ih3wb2mLN0Jz5haez1KdFmRQqqnpwWGqGAE="
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"ask_for_details\",\"summary\":\"Caller wants a plumber to visit this week but does not describe the fault or the work needed. Phone 555-0118, no email given.\",\"draft_reply\":\"Hello, thank you for contacting Fixwell Home Services. We can arrange a plumber. Could you tell us a little more about the problem, such as what is not working (for example a leak, a blocked drain, a tap, the toilet, or the heating or hot water) and whether it is urgent? Once we know, we can check the next available visit and call-out fee with you. Thank you.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 154,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 343,
+            "output_tokens_details": {
+              "thinking_tokens": 128
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

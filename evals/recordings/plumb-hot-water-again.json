@@ -1,0 +1,52 @@
+{
+  "name": "plumb-hot-water-again",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "d00b13f3f296bdab24c1de1f1d531a61aa21333a3ba361fe6d1d9776084aa4d0",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLA5QjMR6sNqwwnWm58",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSxAkKEAgkGAI4AUIIdGhpbmtpbmcSDLMI/12t2bTPIY80KxoMCF81F/7udeeTVbycIjAZmYZoPERQDGQoBnWJzUkzvXwiktwUwOY9mTKlW7u2VANx9QFZBsdRiQLXSRS/WN8q4Qj2tgf8syt8yPRRIlfXSZSH5xQxQkf99wdqP0jKlNnxBofeOZG/Ls5Kt9PCUAhV1Iu6QfGBYXX3ovrgcJZlkS+iY5rBC7XoR2UhqxliKS2cxMkEoTD4tykiL9wQzFp/Q/MHcxT1ENSbEHpN0Zzn+geS5NdccxjOwrNM7Yl8bJsFieC8QglgefnjWNVX2Bd0JrDDIGJEaSccawPcPf0xnpBemF6koZQDEwwXqynyW4jxl/3OcsV89eJ8JkwAKX0spUEZEaMmQxxYt86DTM+qGzsG/WuOVsaOnKjKU34pWkt8Y1+oitUvExMyhcLq099Y+XyzOsc7vvLpsS+r3kbVgca/w/xXxl7rcTcgjo7oc1S5UDbO+H//q/gVIwIVBk1MnxhCBljx0YyD8hcdoeTZqeE65SgG91exjHXh4qe6Pgqr5EvlkbBThR/KqI2MVpD6TEpbQwjsgQnvM3SBX4VL8VtJO0zrkuONK/luLhKxMz/3cBkWvNSpS7FIrtn68RJC4L/C0JLOLJj0oBAIZEpezOvwWALua2rELhodpFIy3cjuzPoX0jZV7+AfZhqiqOlOlagAntd6uUE7SKfTWa7ZF6BGSI+HrK5RdFC/8hF0NFA9z7G426QM9V7PTWs0m10CrD1yg7dZ6d+RcjO6KU5DfJTPAW0k7Ee2LsHdHIjZYnedGXSkjTxHV52f1qWE1ujgtmubkRWxGeinxHpeLcids0/NabyI2WwFw3EYVI5MDm7r6YSc/Jq06NOC7ZThgVyE/TlSLqmpX7NTjTnV1R1zty/XT45EJtgUO5IEtr4eprHK46mMZJhTiSY1w+/ropM9OyuwXM7qZV2UGRnRH03YcC33/NPVCrO/q/RK/jpxY2qxat0SvNhMjNI9lxsltv54fKnCV83eYfmcCUHQ8LCubSu/SJ07OlrYDNicHNNTAZQDMd50yAl2rNgwLOt4gqaXFfRpycW1DHJSgpNc0Uk/iuuupyI6Z8e7wk2nsIbo2BTNZ3V5+q3AIFCv7QqnODHzmFN8SqfpCsgDdUwpwrC95bzndNRGmB3Ph+BPCOXE4vmv45ApVcadl/9Ps65v5mNfeGK8kTDogGhT7UaYXKqN4bOYR4sZC4QYuKJ4aJYc/0cpGYJJ4zvK2xSxnOIfjhQTM6WwVmkgvgvMEHyyQsZPDpci2gK2UGJ/B9nH2jSW+3Jwh5cRgZy4uQAZpO1LgHBx2o62STWPa6A4/EQ28Tjn21nujtTkKJcQdMDDveIYS7b5GOeICg1jeoY+aTvN1WKAPfxezj5x5P5S0hycm221m3F2e6+yjuASETc2oeagui7iCuuBhgwXbVPtHSi9nPrYbAesTz0AdmuosZNBjnsjSmiQjfEugXSBptlq75To6MPRLv4MVHQANtRbRefLMa9LN2M1v5LBqI79H1/yx7n1jZNengrb+FOwou59kFQfUGaTS4Vgh/MQ0mLlMxDJBfCyPGq32ahyrQNYofBEV9IIUd4sCRgB"
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"urgent\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Customer reports no hot water since this morning, the same fault as a visit last week that has failed again. They are unhappy with the repair, which makes this a complaint. No email was given, so no customer record was checked.\",\"draft_reply\":\"Hello, I'm sorry the hot water has failed again so soon after our last visit, and that this isn't good enough. I've passed your message to a member of our team so they can look into it urgently. So we can find your previous visit and your account, could you reply with your name, the address of the property, and the date of last week's visit? Thank you for your patience.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 156,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 405,
+            "output_tokens_details": {
+              "thinking_tokens": 183
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

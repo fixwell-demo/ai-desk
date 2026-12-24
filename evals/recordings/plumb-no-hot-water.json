@@ -1,0 +1,107 @@
+{
+  "name": "plumb-no-hot-water",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "56fa95d70beaa234cb4ae22876e134166dcc8c8ed736e4c63965576c29aa7bb8",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML9wBsnEjJfhhqnsCLc",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS0gcKEAgkGAI4AUIIdGhpbmtpbmcSDJby+d9ap1uXUTdgJBoMaQ7Zn1nsdrwwYySZIjASFAaCqRbtduXoAbCpDdNr2J3JBp8mBw5r7joJis46WJaQ/s/jWhcK0XruvLHKH4Qq7wZN4Nxmwqd/qeY8D6bdN73b/hcXdJlq/uhqfum1QsC8oIInG1i/Q3tGpZEKgYy4rxdHI/X971XiFKws3d3Pxy4bOydSjHVv79kYiwAIzkBMzhiY63jKW+hWIXCaSG5e1RYvbVlwuuj7Rhq6Zc6weWeKqu870ixCwmejbzSekinoIDmUIEGK0at6i41vMitPuJ4FEA+A5rdYEws8om3P+5vcOoX3EMNwsS+hZ9QeXa0ov//LmATjRbMon0YVwhbllTv5/D1/kjgY9VefpEdh8vSAxn9bQbRShdi+/zJnK1qgy7HS341LMWb+DW524btLF32jFgw4/Ilnf0N6gyMxG8ruQl6W0MHMx3IfctsgCLAmITeWy1EZB2s1qikI2U8jiR+v3J//iJ5aPnanx1zjyCJbA9C1yRSWjOBMuXX1GS7zxNVPWewIRQCAz95lrry/dKK+Xnr+Jy+hCMUAWSqtQoHcOvzPSs1vb2P6+JhCVSfxpVVmaeGHxcAfObGlcNrN8T3yn0jGmFREhb66VAZwFshUWvRwXXqoQkDiHtsA1C0L35jXaqJaJtKWp545yTNREdc2GFXvV8fsIv2XzIwGp/j/fIJO5pPEamGljKl6+qfuyNB13KC5gFWrzg/KOjoJ6syuk+35U4L/z9PaqlRVnwFQan3UR6gt4R++q3rKc9Jui2yRRZfbJRqvTXwqaOsqoLgXaC1fK4t611vTsRmzEwchkhM8b8Ol0sIKCFQsRdxobWvrZz1dxSSiUCcxKaexacGWZixLkxnkL3lEXwG6ErnwDuChilLxI1rDK9YIqyYFr8xtubt2gHekUbbaMU00JNDu6LjtkixrtnrvySLHiOHJkIra6az8SQXkqXX9fNWyLlDdbvpU6/S1PrptNb+YrYvJNotGoT2SFPnY/ZA+7ufxIJ47yomTT6mbhHwM+9V8zfEM23Ng/d15tXbI/pt0tymVDxCyCi9boWU7BNAQP7h8+iBqYiCYNuulGrcD70weZdaJAWnVsN/RFzA5+KzXWiOvpQAYkv692ZF6cRmBMrdM1CexqBKmu1cUbj3732KbllMGbcsNHyT0/HBH9kmq2L8wyLykOspgo8DIVqOBI1QbVBiaQqkdmri4y1MYxXz0YFAj/CP/gVDTFk07WM86XfWHbLODNDqgxT3Ld+sqogsYAQ=="
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01VjZV3DrLL8TLBcP1vhXzvn",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_019P79VtbpzkcUZXZH9NwqyY",
+              "name": "get_service_info",
+              "input": {
+                "category": "plumbing"
+              },
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 164,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 180,
+            "output_tokens_details": {
+              "thinking_tokens": 101
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "47c967487a0ec3c7a9121f3f3c883ce319e5dcf91a3d20d89c548db1e2c7e4a8",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLA2enZiU2sAqaEB6F4",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"urgent\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Existing customer Marta Velling reports no hot water since this morning (cold water works) and asks for a visit today or tomorrow. Hot water is an essential service, so this is urgent. Her open job is a scheduled cleaning, unrelated to this fault.\",\"draft_reply\":\"Hello Marta, thank you for getting in touch about the lack of hot water. We are sorry for the trouble. Our call-out fee for plumbing is USD 75, and the next available slot is Monday 28 December, morning. We are checking whether an earlier visit is possible for today or tomorrow and will confirm as soon as we can. Please let us know if anything changes at your end, such as a boiler warning light or a leak.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 584,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 272,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

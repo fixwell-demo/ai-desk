@@ -1,0 +1,52 @@
+{
+  "name": "plumb-slow-bath-drain",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "57665f2e35a45c6d0fb4db2b410ca3e3f1140d245c1350765309ccb3e4f6c513",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBNBpGL8MuJNM13Xip",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQSkgcKEAgkGAI4AUIIdGhpbmtpbmcSDBnr9wbdd43KoHW94BoM6oZEEI1PJ8lrfgdbIjDY5u43u0mtsosXl+liSEoLNVpq0s5FT7Rht9RTqcHIhbVrXkWBZWRJuUYiVGEiB2Qqrwat/6oGyJuiDLV6MaUvMs5f1wFpXw3ImyAn7KmhjYaJhWMT4AtbyeItuWWb6pVAyMEOqJCan9Erm766j2yDeyDL5pBrJ4gDz4XuJpapxtrsLKlKpMmgx51/gSRi2z1kubjFedC5FjY4pJhY4VFUm6BbtQe4AMMpjeopwjZdaMcs0ZpGxHBPQvF5iAOKDUEolaB/9aw8bOaCpsZedkJSQ2fmutiOhDEZZHahtWFGIrl6m3zbWtGCRS6VTDIXVd7Xc9mkRo+hJF1hFMOOUfbgIrGKRG+J2TDdla6SMd64k9UCGTKb3da7aos27UIxfrTINDd/jk/G3ImMcYOVdamgIv/fVWFAo1a/9Et6sMjrQxVo9584gCWj2jI6inoJU7bX7ICqrfimQuzdgddWSHK1qoKIluwH79Nkp5BQ3OTf0lZnK/IhWBYVFePv627Qwi17SeemI7BQbkZTXIQBDD0Czb5lS6RJzm8sQiICMsnE4kNwnjxqYpRbkBYRyTzGlx4vorc+Enqz75UlSrUZDwmqy6ZYpkbpz+Xumwg19Blp05Z8TgaEDQAq3HTSLdO7qWzSYV3hrAMr4BOyrGWiMyYJX76oJdOik7SrVg+LRXLWqnhvfuVHdXHb45o/LaSbQmAZTTmusiio77qAM4iFIFNTCI7ECxM1ieBTl6Zj1GiuojBZ7V3RpivSkDTfesA5cPzcDZ5ejWemsyHBSZ9PO7jsdnTDBxffxbOlTY8NENsdEVqcvQzlouDW0nzstlzj4wGA3LVJO+t6uA+BEmpNGATo2Gr2lXQ2jjj2XVYkDIH5cdGmF5eYaP6G9jhDBtUFLoXRJ721bwLt9RkMn4rk4QoOxGrBzjxxRRcz+3cSnsmk7I575UD+4h8MzkgfqQu/w2lvlYsdrwQcW5J7x2/+Jr84IHBNONJye7VazrF+oqQeKdk2zTCYDIeO7SA48PJw6huDe5MQEXtM7g+YGf/NDPQazQ5bybO/xX3bvEOvMfLFC4arHnipK25c0LKCJtJrZEwJbeeOIxFuED6/jYvDQTb3aXlHqTmu5M/CdHtgBew0hvkYHHhcr+f0Y2RbcTeY1SQJXBgB"
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"book_visit\",\"summary\":\"Bath drain has been slow to empty for a few weeks; shower use is fine. Customer asks for a visit sometime next month. No email was given, so no customer record was checked.\",\"draft_reply\":\"Hello, thank you for getting in touch about the slow bath drain. We can arrange a plumbing visit to look at it. Could you send us your name, address and a few days or times that suit you next month, and we will confirm what we can offer.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 156,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 268,
+            "output_tokens_details": {
+              "thinking_tokens": 87
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

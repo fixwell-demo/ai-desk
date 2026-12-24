@@ -81,7 +81,7 @@ def test_a_recorded_rep_ends_like_any_other(status: int, code: str) -> None:
 
 
 def test_the_cost_of_a_mismatched_answer_is_kept() -> None:
-    [interaction] = interactions("routine_quote")
+    [interaction] = interactions("routine_no_tools")
     interaction["response"]["body"]["model"] = "claude-other-model"
 
     result = run([case("a")], scripted({"a": [interaction]}))
@@ -140,7 +140,7 @@ BURST = case(
 @pytest.fixture
 def recorded(tmp_path: Path) -> Path:
     """A two-turn answer, recorded through the transport a live run records with."""
-    recorder = RecordingTransport(ReplayTransport(interactions("burst_pipe")))
+    recorder = RecordingTransport(ReplayTransport(interactions("parallel_tools")))
     result = run([BURST], shared(recorder))
     assert [row.row_class for row in result.rows] == ["scored"]
     save_recording(tmp_path, BURST, recorder.interactions, run_id="one")

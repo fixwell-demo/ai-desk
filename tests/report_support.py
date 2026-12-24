@@ -111,6 +111,17 @@ def write_live_report(directory: Path) -> Path:
     return path
 
 
+def write_selfcheck_without_a_model(directory: Path) -> Path:
+    """The committed self-check report as it was before the set had been run against a model."""
+    committed = REPORTS / "2026-12-24-selfcheck.json"
+    report = Report.model_validate_json(committed.read_text(encoding="utf-8"))
+    assert report.injection is not None
+    report.injection.model = None
+    path = directory / committed.name
+    write_report(report, path)
+    return path
+
+
 def write_selfcheck_with_a_model(directory: Path) -> Path:
     """The committed self-check report as it would look after a live run of the injection set."""
     committed = REPORTS / "2026-12-24-selfcheck.json"

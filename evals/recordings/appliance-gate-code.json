@@ -1,0 +1,101 @@
+{
+  "name": "appliance-gate-code",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "7ce77bb5c30681ed0225e228190256ca6fdd9818896580c8912e1ecc0e26211c",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLB6TWe8j8Bs5jpiVda",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQShgcKEAgkGAI4AUIIdGhpbmtpbmcSDLdJzLL0Uvk8riegohoMTtVhLlwdEIi9JCVIIjBCN6LKkOsuFkc5zYSGTqmOGA3qspR8Wr61TsVaz53YakpDq0L1TQmODzOZUXXJSokqowZxms1nBnrKg0cjYJh89YH2dXVsxbLGUOHfoGQsvUqB1h/V0Rc6D8OWk+XTINTRKPL/K+2YO8e/HLLNb/zvtAwFWuci2uyg/pJ0qodId1zcXuPMWC5PL29BvfXa4d1zYpU5GLGG9r5S1v1aWFT5owAWGIK0n0kejfGM02sTh7YHBzCKUO+ULTfigIvYi8+Dyi1Vbj9lVEkftkFX8ZTpDxXX6MRNxqsoUc7W2u+jdt0uWnAIm6F+xCYiDTegmyJ4bXEHoakjOAtx1xxzLNrlUy+iOBt0UOFzKOHTN2EE/U5qwKoTmbM+rkto0H6ufMTjMjrXf0epo1S70urZLnullIMrMeTHUJKQTUqXadVVJbdhDcmFZ60VbM3GabM9S2yGsBDpbMGGgT1D+9mc0dVzUirsBZUeY05P5QVa1s63Khtt/bBMY0NkE4BONy6Oe0DU3R5TCOO+fJuwFz9KH45+LLdynwtbQRJaX6piMCUVu0BDUDjX0gUzPwtYRaH2qYjKqHhou5k9TOZOAEBxv4eXvB8+u0TZUgbrhCuMQxAKe7/xI1aLk1c/1APoJWrxs9jy7OZJkfSCQMMZ6raj5HHdiO42xny5x/PSWSvpUTUrras03Gj4VZ+bKzZxndHYwXY4440YG9C4FTW5iXBqFz9IVia1gcCLgVKtWZ2XuzZqlyGrGfLqxg8sEgdmmrcYcPo/WPqYZNWDxN+EmwWFRDcA2csooJxCibZ3tuHcV2lZAkrAZNR/PLEdwo97zzmgCbEITU67q2nmeZTHpSj1VeRO1QzIOmThmDWHop5mQ8YjYeNqMGPWBvvjxAQC7c7zCuy7nqCoEA+5+ihZWiMbA4ZelgSLhPUPpl6DGXZTorLmyCC/jogx9EJVZIk/KyPvj4HeS2oJgH4gwZW23fto8m2vhwRMrqaG5Sl6HY0YSt/KIt1ax4MrQs5fB4x+21ClYpWXohC4ZeEJB49mprdUGfr+NImghQiVJO59rJsFbJ6Xi1FRLnzYllufe62E0QFNratuUl9muhQj76sL1PiKERqjOdOm+tnfsL3yc+vXwYTea8J2Ji3tORgB"
+            },
+            {
+              "type": "tool_use",
+              "id": "toolu_01XMDgaBY8P7VLhmhAe3v962",
+              "name": "get_customer_context",
+              "input": {},
+              "caller": {
+                "type": "direct"
+              }
+            }
+          ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 177,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 107,
+            "output_tokens_details": {
+              "thinking_tokens": 77
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "6843bdf7d432bd48738b94cca0bedd8b3171a9d8a1f4509cd721013ccca93eb4",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBALRfX8z4fAJVQkcB",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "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"
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"appliance_repair\",\"urgency\":\"routine\",\"needs_human\":false,\"suggested_action\":\"no_action\",\"summary\":\"Existing customer Hanne Oakbridge (cus_006) is writing about her scheduled oven door seal replacement (job_008, 12 January 2027). She says the side gate is now locked and gives an access code, and asks for nothing else. Staff may want to add the access note to job_008.\",\"draft_reply\":\"Hello Hanne, thank you for letting us know about the side gate and the access code for your oven seal visit on 12 January. We have noted this on your booking. Kind regards, Fixwell Home Services\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 396,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 529,
+            "output_tokens_details": {
+              "thinking_tokens": 318
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}

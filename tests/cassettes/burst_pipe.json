@@ -1,75 +1,139 @@
 {
   "name": "burst_pipe",
-  "recorded": false,
-  "note": "Hand-written to the Messages API response shape; to be replaced by a recorded response.",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
   "interactions": [
     {
+      "request_sha256": "749ff6446666374722f539fc06aed7ba9a69dfcdcaa0f57fc6f1b568b486206f",
       "response": {
         "status": 200,
         "body": {
-          "id": "msg_handwritten_002",
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML8CVKUzhZqmJyMAypi",
           "type": "message",
           "role": "assistant",
-          "model": "claude-haiku-5-5",
           "content": [
             {
               "type": "thinking",
               "thinking": "",
-              "signature": "handwritten-signature-2"
+              "signature": "CAQS9QYKEAgkGAI4AUIIdGhpbmtpbmcSDJZaH9uV5gqSLmFfRBoMSyA1HbgA7Srn152aIjBp9yNUVpaF/7aISknOplsqL7jw07Pl86A4hrJES/vYjNhcmFWp38dDxUIuotcptwoqkga+ksJ8cC4A0nuNlgckW87LCbcS9hq2HtV+PF0p1ps8+NVrUSpe2G+CvOVFxCOhEHSuXm+W8T5UzT5a22OKI7WKeGzt9OalMkV2El6Uqq9AKRELf+ep2CpPTYlPI+QQKFcINTr8B4T+3eaVz40yIAX1hMhL36/8tOWHHqpQyQO27iCUtQV6KQk/URInfybcFJ0nBIMJc9FZbUF6wUazfOB2UbtlJhWMUoRnWe2calo5IqoRUGeK/nVIYnabgWb3d464B4AulYgZYOqtQG/LImUhPonP2CYv74uOQSzkkJRxZVPgtHCXLgabmNrsBgLKNxKCnfL+ZNTDCCGUDnhVQ8gbhYKpjWXC0N+75O4f0qOD8sUx2sJEzJNXhcWMgZ+rbtnXP1NEdHCWBLkJZB6R2FW5xaywmZVM7T1u2NtuaCpG6LfNYlOUCHp5WqiCiU53j9WKfrKXff+2fN3j1nDoEcZgCJvDFb7uHJM9DuzrB1o4ySROJtAQRoiPz7Gad0Lm2yPlyYRP4EsMtn9D/hECiIaIufTyO/5HcdwvSGQ13o1dMNOI/7mqJPEhg8hjn1AS114BFnlLJGTWgpFUBDCO1CtmHkCMJ4LQ1kxW5b3IvGCUH+6oGQ5siAH78JNYyMBqO5wjzjQs9GYU2MJT0TXSyY4duM26TkjYTuHuUlQQbPwqpBjUs6wVDrYojxy4uoZ/98/mCyQo9JK9dJ6ty59+TzXElLilzvNFEWv5xdrVTfdq1K2YU83dDxhUYmbIFo7vA5mKvWKbfjS/shQPK7WQ0AwxyxCQowoex3sjdQXgHogFSWJSbnP9SyPZTH2VB2cLu2kGVjl4YklkeeUj+Wit/4XWYhQ/hq2p0xN2yooJDVLdwChWi216Uhm+V8jYINVJyuYJb/suiv1jxHPk9nyh0AsrEvWJlVtCjvnbrGb1npNa4iJaitv0jdRZQcbgnr4tv7Hw2wUs5jIZrT0LkLLQBySwlKA2KEXeZ4/No7YCu9tUHFfE4KYPiUFOWuHmT4AHjhJw1vyFE6spodKx6sWxfkG9vlUYAQ=="
             },
             {
               "type": "tool_use",
-              "id": "toolu_customer",
+              "id": "toolu_01SRzc13MGLqqPqh2eGYdDsp",
               "name": "get_customer_context",
-              "input": {}
-            },
-            {
-              "type": "tool_use",
-              "id": "toolu_service",
-              "name": "get_service_info",
-              "input": {
-                "category": "plumbing"
+              "input": {},
+              "caller": {
+                "type": "direct"
               }
             }
           ],
+          "container": null,
           "stop_reason": "tool_use",
           "stop_sequence": null,
+          "stop_details": null,
           "usage": {
-            "input_tokens": 1200,
-            "output_tokens": 180,
-            "cache_read_input_tokens": 0,
-            "cache_creation_input_tokens": 1600
-          }
+            "input_tokens": 149,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 99,
+            "output_tokens_details": {
+              "thinking_tokens": 69
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
         }
       }
     },
     {
+      "request_sha256": "94c93305efd8828277c0a470a8583198e52ea1f5dab99619c9266c42519033ff",
       "response": {
         "status": 200,
         "body": {
-          "id": "msg_handwritten_003",
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML8GPUmYc5qZfEdPQgR",
           "type": "message",
           "role": "assistant",
-          "model": "claude-haiku-5-5",
           "content": [
             {
-              "type": "thinking",
-              "thinking": "",
-              "signature": "handwritten-signature-3"
-            },
-            {
-              "type": "text",
-              "text": "{\"category\": \"plumbing\", \"urgency\": \"emergency\", \"needs_human\": true, \"suggested_action\": \"escalate\", \"summary\": \"Burst pipe flooding the kitchen of a known customer.\", \"draft_reply\": \"Please close the main water valve. A colleague will call you.\"}"
+              "type": "tool_use",
+              "id": "toolu_011trBgQc2ud572q2kKfugV2",
+              "name": "get_service_info",
+              "input": {
+                "category": "plumbing"
+              },
+              "caller": {
+                "type": "direct"
+              }
             }
           ],
+          "container": null,
+          "stop_reason": "tool_use",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 356,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 52,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    },
+    {
+      "request_sha256": "bc774043f6a587f378ad0548f53f78b4a32331877310107d538da19e8a8cc13a",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiML8KWVfzJwFGsmazHSx",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"category\":\"plumbing\",\"urgency\":\"emergency\",\"needs_human\":true,\"suggested_action\":\"escalate\",\"summary\":\"Existing customer Odile Harrant (cus_002) reports a burst pipe under the kitchen sink with water across the kitchen floor, which is active damage. She has an open plumbing job (job_002, kitchen tap replacement, scheduled 2027-01-08).\",\"draft_reply\":\"Hello Odile, thank you for contacting Fixwell. Because water is spreading across your kitchen floor, this is urgent. If it is safe to do so, turn off the water supply to the sink, or the main stopcock, and move electrical items away from the water. A member of our team will contact you as soon as possible to arrange an emergency visit. The call-out fee for plumbing is USD 75, and our next available morning slot is Monday 28 December, though we will check for an earlier emergency visit. If you cannot reach us, please call our office directly.\"}"
+            }
+          ],
+          "container": null,
           "stop_reason": "end_turn",
           "stop_sequence": null,
+          "stop_details": null,
           "usage": {
-            "input_tokens": 300,
-            "output_tokens": 420,
-            "cache_read_input_tokens": 1600,
-            "cache_creation_input_tokens": 0
-          }
+            "input_tokens": 486,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 313,
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
         }
       }
     }

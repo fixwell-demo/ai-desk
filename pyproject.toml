@@ -48,7 +48,7 @@ select = ["E", "F", "I", "UP", "B", "S", "ASYNC", "SIM"]
 [tool.pyright]
 include = ["src", "tests", "migrations", "scripts"]
 # scripts/ imports from tests/, as `make record` does. Setting this drops the implicit "src".
-extraPaths = ["src", "tests"]
+extraPaths = ["src", "tests", "scripts"]
 strict = ["src"]
 typeCheckingMode = "standard"
 pythonVersion = "3.12"
@@ -57,6 +57,8 @@ venv = ".venv"
 
 [tool.pytest]
 testpaths = ["tests"]
+# The recording scripts are tested too.
+pythonpath = ["scripts"]
 markers = [
     "integration: needs Postgres",
     "e2e: drives the app in a real browser",

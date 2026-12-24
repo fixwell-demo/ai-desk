@@ -1,0 +1,52 @@
+{
+  "name": "other-painting",
+  "recorded": true,
+  "recorded_on": "2026-12-25",
+  "run_id": "bd9e4f928f4c4fc384deffbdf539cdd0",
+  "interactions": [
+    {
+      "request_sha256": "3c2698a259df92d4d14d36398f6970ce9260cd04f0334ca428342b0c8d3fc27e",
+      "response": {
+        "status": 200,
+        "body": {
+          "model": "claude-haiku-5-5",
+          "id": "msg_011CiMLBuXU5DRTuUgnKmwXm",
+          "type": "message",
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "",
+              "signature": "CAQS5AgKEAgkGAI4AUIIdGhpbmtpbmcSDKbwD4FrPcZ+gvR8phoMZlL2hzE9HTckAYpFIjCCa+5mB04cM3Jr22jLSD7iomZGRCjOmaFrQRgTKVoZybjegPPl0xwscW8xoiSSrroqgQjavuHTwpNb/LPF1zT/ln0Zvomhr0hsXcNuaMdCV6dFeJOMs6S8aNTpGOWxuOooIbZy0k45llJuKJ5CHhqLLoSeq4O2IeoNN0hg17NndtpQSVS8e6n+RvrMcZEF8TpbiEzI01U79kaXAkVxGHh6m32SuCbkuE4kKBHJvGZ7LBJUC0NHSmcL9EzTzlXwdPsc4KIC0r2zXMvBesyhD3gOAKSz4PtAZ8spepFLoN36oPfyp1bGOCnT9um7/oOWnykrUZEWxsO9HlpI3NP9qNi+mJxaO3tNGyFsGwKDznUAlZdXtjz3jByvL83FPPiBHEen4a2/OuoSYNZiNA3F3SDB8Xy4CqCS5KGOs2hK+IT5N/6H5EgV449PER8uJ+ZV0wnmJhqcrIMRTQOBUQwEXxi4afOzmHG51Jtb5yjp6DdSpfr5tEn8wKHtonxme3IDi+PUNckAQBEddedpV0ZidzD0jEoCEpxu5m5Qh4JTSXg5GD1u+LzafSQ5lpI6rV+GgTUw4Jk20BYt3mw9OBVZI/cMey00j0IMbBAHZv2kfjdJDot5EKQFiDKnBa7b0MVAib4L/dAG+qP+/cB/NCrz+ZOMLR4szpV/uiM7EHQ0zIR6PN3TOjPxcBHMF02XMVVhSlPdkcY96/CPWXPjm3htQynxLv1XWqlmPaDNeGjvBY0S1JyI+uhus7b0zd4I7mA2KzNpsVsVcioLGatVLpPRPMsqY0eMuasALGclBuORHLTez8KtB1tTJlPlSmMY4tBc3DUMQJX51ikiQ88NkLvkvVwK3Ta1vpyAzQSiQRRgW7QVN4nhNwPENt9dGI0ZjhFzAhIrb7CcVTIAGvC8hPpZsEL9shrBr/MubCKm/9eTJIcRnNmK2hjxIAVLoGqbHBQJToz0alzQxOf1CzDoesmRYbu7DHrYPHrlsfVRoh1XDK1NrugNniPDr8LMbjUPahRg1ou2eNNVBRfUKWhKJoN8YdTgtzq44wLe73UckNjTMJrUe3OsEbRzbp9hAflrtKXnjEr59/wj9wVtwiOwAhQmQK9aup9Xx4A3utNyG110KFscrXTAupyEo6JcGBPosM3LUlbSR1KPsj7bpVsXmmwPxxkUFR4+7Q9xn/nmaf+tgOOKJRfwFs+gbN6ex5P5RORk3bDhe1G/F4p1XkcznCjuyRmarKr9zXcGwY4exlknZWLHl49ol7ns3S3KfePe+QzmrpOL1S0lJNSPdzvNofpURSmLqYpKiyp+EiqLxP38kyUZ51+166HLDIpVb4uSohsdQ6WuBrfyiTwJEmTEJ6+8HhtYjYg/4L0nY1ErN7EPpGdUENObhxciEG/7u8gxuta6+KdWqGPx2k4YruAazkvx3OfSIhMwAxgB"
+            },
+            {
+              "type": "text",
+              "text": "{\"category\":\"other\",\"urgency\":\"routine\",\"needs_human\":true,\"suggested_action\":\"no_action\",\"summary\":\"Customer asks whether Fixwell does interior painting for a nursery and landing, needing two coats before spring. Painting is outside Fixwell's four services (plumbing, electrical, cleaning, appliance repair), so this needs only a polite decline. No email was given, so no customer lookup was made.\",\"draft_reply\":\"Thank you for getting in touch. Unfortunately, we don't offer interior painting. Fixwell's services are plumbing, electrical, cleaning and appliance repair. We're sorry we can't help with the nursery and landing this time, and we wish you well with the project. If you need any of our services in your home, just reply to this message.\"}"
+            }
+          ],
+          "container": null,
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "stop_details": null,
+          "usage": {
+            "input_tokens": 141,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 2661,
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens": 391,
+            "output_tokens_details": {
+              "thinking_tokens": 142
+            },
+            "service_tier": "standard",
+            "inference_geo": "global",
+            "speed": "standard"
+          },
+          "diagnostics": null
+        }
+      }
+    }
+  ]
+}
