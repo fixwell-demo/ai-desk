@@ -33,12 +33,20 @@ MAX_MCP_BODY_BYTES = 64 * 1024
 MCP_REQUESTS_PER_MINUTE = 120
 
 
-def client_key(scope: Scope) -> str:
-    """What limits and hashes count a visitor by: an IPv4 address, or an IPv6 /64."""
-    # The peer as the server reports it. Proxy headers are the server's business, not ours.
-    client = scope.get("client")
+def client_key(scope: Scope, ip_header: str | None = None) -> str:
+    """What limits and hashes count a visitor by: an IPv4 address, or an IPv6 /64.
+
+    From the peer address, or from `ip_header` when a proxy in front names the visitor there.
+    """
+    if ip_header:
+        # No fallback to the peer: that is the proxy, and every visitor would silently share
+        # its address. "unknown" is one shared bucket too, but says what it is.
+        value = Headers(scope=scope).get(ip_header, "")
+    else:
+        client = scope.get("client")
+        value = client[0] if client else ""
     try:
-        address = ip_address(client[0] if client else "")
+        address = ip_address(value)
     except ValueError:
         return "unknown"
     if isinstance(address, IPv6Address):
@@ -113,9 +121,15 @@ class RequestGuardMiddleware:
     """
 
     def __init__(
-        self, app: ASGIApp, *, limiter: SlidingWindowLimiter, mcp_limiter: SlidingWindowLimiter
+        self,
+        app: ASGIApp,
+        *,
+        limiter: SlidingWindowLimiter,
+        mcp_limiter: SlidingWindowLimiter,
+        ip_header: str | None = None,
     ) -> None:
         self.app = app
+        self.ip_header = ip_header
         self.limiter = limiter
         self.mcp_limiter = mcp_limiter
 
@@ -131,7 +145,10 @@ class RequestGuardMiddleware:
         is_mcp = scope["path"] == MCP_PATH or scope["path"].startswith(f"{MCP_PATH}/")
         is_api_post = is_api and scope["method"] == "POST"
         limiter = self.mcp_limiter if is_mcp else self.limiter if is_api_post else None
-        if limiter is not None and (wait := limiter.hit(client_key(scope))) is not None:
+        if (
+            limiter is not None
+            and (wait := limiter.hit(client_key(scope, self.ip_header))) is not None
+        ):
             return JSONResponse(
                 {"detail": "Too many requests"}, 429, headers={"Retry-After": str(wait)}
             )

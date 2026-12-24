@@ -64,7 +64,9 @@ async def create_triage(payload: TriageRequest, request: Request) -> TriageRespo
     return await triage(
         inquiry,
         sample=sample,
-        ip_hash=hash_ip(state.ip_hash_secret, client_key(request.scope)),
+        ip_hash=hash_ip(
+            state.ip_hash_secret, client_key(request.scope, state.settings.client_ip_header)
+        ),
         settings=state.settings,
         client=state.claude_client,
         sessionmaker=state.sessionmaker,

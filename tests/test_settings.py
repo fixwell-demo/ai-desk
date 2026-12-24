@@ -17,6 +17,8 @@ VARIABLES = (
     "HMAC_SECRET_AUTOMATION",
     "HMAC_SECRET_OPS_APP",
     "MCP_DB_READONLY_URL",
+    "CLIENT_IP_HEADER",
+    "PUBLIC_BASE_URL",
 )
 
 
@@ -164,3 +166,63 @@ def test_the_read_only_url_is_kept_secret(monkeypatch: pytest.MonkeyPatch) -> No
     assert settings.mcp_db_readonly_url is not None
     assert settings.mcp_db_readonly_url.get_secret_value() == url
     assert "mcp-password-not-real" not in repr(settings)
+
+
+@pytest.mark.parametrize("name", ["CLIENT_IP_HEADER", "PUBLIC_BASE_URL"])
+def test_proxy_settings_are_unset_when_empty(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    monkeypatch.setenv(name, "")
+
+    assert _settings().client_ip_header is None
+    assert _settings().public_base_url is None
+
+
+def test_client_ip_header_is_lower_cased(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CLIENT_IP_HEADER", "Cf-Connecting-IP")
+
+    assert _settings().client_ip_header == "cf-connecting-ip"
+
+
+@pytest.mark.parametrize("value", ["two words", "name:", "a,b", "-leading", "naïve"])
+def test_client_ip_header_is_a_header_name(monkeypatch: pytest.MonkeyPatch, value: str) -> None:
+    monkeypatch.setenv("CLIENT_IP_HEADER", value)
+
+    with pytest.raises(ValidationError, match="CLIENT_IP_HEADER"):
+        _settings()
+
+
+@pytest.mark.parametrize(
+    ("environment", "value"),
+    [
+        ("production", "https://ai.example.com"),
+        ("production", "https://ai.example.com:8443"),
+        ("local", "http://localhost:8600"),
+    ],
+)
+def test_public_base_url(monkeypatch: pytest.MonkeyPatch, environment: str, value: str) -> None:
+    monkeypatch.setenv("APP_ENV", environment)
+    monkeypatch.setenv("IP_HASH_SECRET", "secret-not-real")
+    monkeypatch.setenv("PUBLIC_BASE_URL", value)
+
+    assert _settings().public_base_url == value
+
+
+@pytest.mark.parametrize(
+    ("environment", "value"),
+    [
+        ("production", "http://ai.example.com"),
+        ("local", "ai.example.com"),
+        ("local", "https://ai.example.com/"),
+        ("local", "https://ai.example.com/mcp"),
+        ("local", "https://user@ai.example.com"),
+        ("local", "ftp://ai.example.com"),
+    ],
+)
+def test_public_base_url_is_an_origin(
+    monkeypatch: pytest.MonkeyPatch, environment: str, value: str
+) -> None:
+    monkeypatch.setenv("APP_ENV", environment)
+    monkeypatch.setenv("IP_HASH_SECRET", "secret-not-real")
+    monkeypatch.setenv("PUBLIC_BASE_URL", value)
+
+    with pytest.raises(ValidationError, match="PUBLIC_BASE_URL"):
+        _settings()

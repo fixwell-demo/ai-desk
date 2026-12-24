@@ -245,6 +245,34 @@ def test_downgrading_extraction_runs_keeps_the_other_tables(database_url: str) -
         engine.dispose()
 
 
+LARGE_OBJECT_MAKERS = ("lo_create(oid)", "lo_creat(integer)", "lo_from_bytea(oid, bytea)")
+
+
+def _public_may_execute(engine: Engine) -> list[bool]:
+    query = text("SELECT has_function_privilege('public', :function, 'EXECUTE')")
+    with engine.connect() as connection:
+        return [
+            bool(connection.scalar(query, {"function": f"pg_catalog.{name}"}))
+            for name in LARGE_OBJECT_MAKERS
+        ]
+
+
+@pytest.mark.integration
+def test_large_objects_are_not_for_everyone_until_downgraded(database_url: str) -> None:
+    config = Config(ALEMBIC_INI)
+    engine = create_engine(database_url)
+    try:
+        command.upgrade(config, "head")
+        assert _public_may_execute(engine) == [False, False, False]
+        command.downgrade(config, "0004")
+        assert _public_may_execute(engine) == [True, True, True]
+        command.upgrade(config, "head")
+        assert _public_may_execute(engine) == [False, False, False]
+    finally:
+        command.upgrade(config, "head")
+        engine.dispose()
+
+
 MIGRATOR = "ai_desk_migrator_test"
 PASSWORD = "test-only-migrator-password"  # noqa: S105
 

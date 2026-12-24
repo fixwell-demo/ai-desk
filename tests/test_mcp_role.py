@@ -254,6 +254,19 @@ def test_the_login_cannot_copy_to_or_from_anything_but_its_own_output(
     refused(login, statement, error)
 
 
+@pytest.mark.parametrize(
+    "statement",
+    ["SELECT lo_create(0)", "SELECT lo_creat(-1)", "SELECT lo_from_bytea(0, 'x')"],
+)
+def test_the_login_cannot_make_a_large_object(
+    login: Engine, admin: Engine, database_url: str, statement: str
+) -> None:
+    refused(login, statement, errors.InsufficientPrivilege)
+
+    # Owning one, the login would be refused by the command at every later deploy.
+    assert ensure_login_role(admin, role_url(database_url)) == ROLE
+
+
 def test_copy_of_a_query_is_filtered_like_any_read(login: Engine) -> None:
     with login.begin() as connection:
         use_tenant(connection, FIXWELL_ID)
@@ -305,8 +318,6 @@ def test_granting_on_a_view_it_can_read_grants_nothing(login: Engine, admin: Eng
 @pytest.mark.parametrize(
     "statement",
     [
-        "SELECT lo_create(0)",
-        "SELECT lo_from_bytea(0, 'intruder')",
         f"ALTER ROLE {ROLE} SET statement_timeout = 0",
         "CREATE TABLE mcp.intruder (id int)",
     ],
@@ -324,7 +335,6 @@ def test_its_transactions_are_read_only_by_default(login: Engine, statement: str
 @pytest.mark.parametrize(
     "statement",
     [
-        "SELECT lo_create(0)",
         "SET statement_timeout = 0",
         f"ALTER ROLE {ROLE} SET statement_timeout = 0",
         f"ALTER ROLE {ROLE} PASSWORD 'test-only-changed-by-itself'",
