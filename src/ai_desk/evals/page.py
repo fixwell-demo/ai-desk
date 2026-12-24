@@ -32,6 +32,31 @@ SHORT_FIELD_LABELS = {
 }
 
 
+# Where the long words of table headings may break, when a phone's font leaves no room.
+_BREAKS = {
+    word.replace("|", ""): word.replace("|", "\N{SOFT HYPHEN}")
+    for word in (
+        "Accu|racy",
+        "Base|line",
+        "Cate|gory",
+        "Ur|gency",
+        "Per|son",
+        "Ac|tion",
+        "Preci|sion",
+        "Speci|ficity",
+        "Sug|gested",
+        "appli|ance",
+        "emer|gency",
+    )
+}
+
+
+def breakable(text: str) -> str:
+    for word, broken in _BREAKS.items():
+        text = text.replace(word, broken)
+    return text
+
+
 def _interval(got: Proportion) -> str:
     """Tighter than the Markdown's "a to b": it has to stay on one line in a narrow table."""
     if got.value is None:
@@ -168,6 +193,7 @@ def _section(run: EvalRun) -> dict[str, Any]:
 def page_context(reports: list[PublishedReport], shown: PublishedReport | None) -> dict[str, Any]:
     context: dict[str, Any] = {
         "width": VIEW_WIDTH,
+        "breakable": breakable,
         "readme_url": DATASET_README,
         "report": None,
         "dataset_size": None,

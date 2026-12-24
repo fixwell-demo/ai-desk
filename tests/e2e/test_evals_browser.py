@@ -48,19 +48,48 @@ def live_report_app(tmp_path: Path) -> Iterator[str]:
         yield url
 
 
+# The captions of the tables that do not fit their card.
+TOO_WIDE = """
+() => [...document.querySelectorAll('.table-wrap')]
+  .filter(wrap => wrap.scrollWidth > wrap.clientWidth)
+  .map(wrap => wrap.querySelector('caption').textContent)
+"""
+# Of those, the ones whose rest nobody can get to: the card does not scroll, or not by keyboard,
+# or does not say what it is.
+CUT_OFF = """
+() => [...document.querySelectorAll('.table-wrap')]
+  .filter(wrap => wrap.scrollWidth > wrap.clientWidth)
+  .filter(wrap => !(['auto', 'scroll'].includes(getComputedStyle(wrap).overflowX)
+    && wrap.getAttribute('tabindex') === '0' && wrap.getAttribute('role') === 'region'
+    && document.getElementById(wrap.getAttribute('aria-labelledby'))?.textContent))
+  .map(wrap => wrap.querySelector('caption').textContent)
+"""
+SPLIT_FIGURES = """
+() => [...document.querySelectorAll('.figure')]
+  .filter(figure => figure.getClientRects().length > 1).map(figure => figure.textContent)
+"""
+# Wider than the system font of the machine the tests are written on, as the fallback of
+# `system-ui` is on others (DejaVu Sans on Ubuntu). The spacing adds the margin that Verdana
+# alone leaves at 375 px.
+WIDE_FONT = "Verdana, 'DejaVu Sans', sans-serif"
+WIDE_SPACING = "0.03em"
+
+
+def use_wide_font(page: Page) -> None:
+    # Through the CSSOM, which the content security policy allows.
+    page.evaluate(
+        "([font, spacing]) => Object.assign(document.body.style,"
+        " { fontFamily: font, letterSpacing: spacing })",
+        [WIDE_FONT, WIDE_SPACING],
+    )
+
+
 def assert_readable(page: Page) -> None:
     assert page.viewport_size is not None
     width = page.evaluate("document.documentElement.scrollWidth")
     assert width <= page.viewport_size["width"]
     assert page.evaluate(CLIPPED_OR_COLLIDING) == []
-    # No table is cut off and left to be scrolled sideways.
-    assert (
-        page.evaluate(
-            "[...document.querySelectorAll('.table-wrap')]"
-            ".filter(wrap => wrap.scrollWidth > wrap.clientWidth).map(wrap => wrap.innerText)"
-        )
-        == []
-    )
+    assert page.evaluate(CUT_OFF) == []
 
 
 def test_selfcheck_page(page: Page, selfcheck_app: str, screenshot: Screenshot) -> None:
@@ -97,6 +126,43 @@ def test_narrowest_phone(page: Page, live_report_app: str) -> None:
     page.goto(f"{live_report_app}/evals")
 
     assert_readable(page)
+
+
+@pytest.mark.parametrize("narrow", [False, True], ids=["viewport", "320px"])
+@pytest.mark.parametrize("path", ["2026-12-25", "2026-12-24-selfcheck"], ids=["live", "selfcheck"])
+def test_wide_font(
+    page: Page, live_report_app: str, screenshot: Screenshot, path: str, narrow: bool
+) -> None:
+    if narrow:
+        page.set_viewport_size({"width": 320, "height": 640})
+    page.goto(f"{live_report_app}/evals/{path}")
+
+    use_wide_font(page)
+
+    assert_readable(page)
+    # With a font this wide everything still fits: scrolling is for wider ones.
+    assert page.evaluate(TOO_WIDE) == []
+    # Nor is a tile's figure broken in the middle of its number.
+    assert page.evaluate(SPLIT_FIGURES) == []
+    screenshot(f"evals-wide-{path}{'-320' if narrow else ''}")
+
+
+@pytest.mark.parametrize("viewport_name", ["phone"])
+def test_a_table_that_cannot_fit_scrolls_in_its_card(page: Page, live_report_app: str) -> None:
+    page.set_viewport_size({"width": 320, "height": 640})
+    page.goto(f"{live_report_app}/evals")
+
+    use_wide_font(page)
+    page.evaluate(
+        "document.querySelectorAll('table').forEach(t => { t.style.letterSpacing = '0.3em' })"
+    )
+
+    assert page.evaluate(TOO_WIDE) != []
+    assert_readable(page)
+    wrap = page.get_by_role("region", name="Accuracy by category (n: cases): Model run")
+    wrap.focus()
+    page.keyboard.press("ArrowRight")
+    page.wait_for_function("node => node.scrollLeft > 0", arg=wrap.element_handle())
 
 
 def test_keyboard_focus_shows_the_detail(

@@ -5,15 +5,16 @@
 {% block scripts %}<script src="/static/evals.js" defer></script>{% endblock %}
 
 {% macro data_table(id, caption, headers, rows) %}
-<div class="table-wrap">
+{# Should a font be too wide all the same, the table scrolls here and not the page. #}
+<div class="table-wrap" role="region" tabindex="0" aria-labelledby="{{ id }}-caption">
   <table id="{{ id }}">
-    <caption>{{ caption }}</caption>
+    <caption id="{{ id }}-caption">{{ caption }}</caption>
     <thead>
-      <tr>{% for header in headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr>
+      <tr>{% for header in headers %}<th scope="col">{{ breakable(header) }}</th>{% endfor %}</tr>
     </thead>
     <tbody>
       {% for row in rows %}
-      <tr><th scope="row">{{ row[0] }}</th>{% for cell in row[1:] %}<td>{{ cell }}</td>{% endfor %}</tr>
+      <tr><th scope="row">{{ breakable(row[0]) }}</th>{% for cell in row[1:] %}<td>{{ cell }}</td>{% endfor %}</tr>
       {% endfor %}
     </tbody>
   </table>

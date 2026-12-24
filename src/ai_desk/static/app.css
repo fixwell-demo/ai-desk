@@ -690,8 +690,20 @@ td {
   font-weight: 700;
 }
 
-/* Phones: the widest tables still fit without scrolling. */
+/* Phones: the widest tables and figures still fit, in fonts wider than ours too. */
 @media (max-width: 26rem) {
+  .tiles > div {
+    padding-inline: 0.5rem;
+  }
+
+  .figure {
+    font-size: 1.2rem;
+  }
+
+  .table-wrap {
+    padding: 0.5rem;
+  }
+
   table {
     font-size: 0.75rem;
   }
@@ -703,8 +715,12 @@ td {
 }
 
 @media (max-width: 22rem) {
+  .figure {
+    font-size: 1.05rem;
+  }
+
   .table-wrap {
-    padding: 0.5rem;
+    padding: 0.5rem 0.25rem;
   }
 
   table {
