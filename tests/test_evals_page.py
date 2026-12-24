@@ -9,8 +9,8 @@ from report_support import LIVE_DATE, write_live_report
 
 SELFCHECK = "2026-12-24-selfcheck"
 SELFCHECK_BANNER = (
-    "Pipeline self-check — no model was called. These figures prove the evaluation pipeline, "
-    "not the model. A live run replaces this report."
+    "Pipeline self-check — no model was called. Three synthetic systems were run to prove the "
+    "evaluation pipeline, not the model. A live run replaces this report."
 )
 
 
@@ -68,11 +68,15 @@ def test_selfcheck_page(client: TestClient) -> None:
     assert "Live run of" not in body
     assert "Reference answers (oracle)" in body
     assert "Majority-class answerer (null baseline)" in body
+    assert "Deliberately wrong answerer" in body
+    assert '<th scope="col">no answer</th>' in body
+    assert "no single constant answer" in body.lower()
+    assert "counted over cases" in body
     assert "Latency" not in body
     assert "Cost per case" not in body
-    assert "43 × 1" in body
+    assert "48 × 1" in body
     _no_inline_code(body)
-    _every_chart_has_a_table(body, 4)
+    _every_chart_has_a_table(body, 6)
     # A chart or a table seen on its own still says that no model answered.
     for label in re.findall(r'<svg[^>]*aria-label="([^"]*)"', body):
         assert "no model called" in label
@@ -83,10 +87,11 @@ def test_selfcheck_page(client: TestClient) -> None:
 def test_newest_report_is_the_live_one(client: TestClient) -> None:
     body = client.get("/evals").text
 
-    assert f"Live run of {LIVE_DATE}: claude-haiku-5-5, 43 cases × 1 repetition." in body
+    assert f"Live run of {LIVE_DATE}: claude-haiku-5-5, 48 cases × 1 repetition." in body
     assert "Incomplete run: 1 case runs ended in an error." in body
     assert "Model run" in body
     assert "Cost per case" in body
+    assert "Total cost" in body
     assert "Latency p50" in body
     assert "Latency p95" in body
     assert "no model was called" not in body

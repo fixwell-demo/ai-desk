@@ -5,7 +5,7 @@ RUN = $(UV) run --env-file .env
 
 # For eval-live. It sends nothing unless YES=1; RECORD=1 stores the responses.
 REPS ?= 1
-MAX_COST_USD ?= 0.50
+MAX_COST_USD ?= 0.60
 
 setup:
 	$(UV) sync

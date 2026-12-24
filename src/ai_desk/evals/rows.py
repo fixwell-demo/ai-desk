@@ -17,10 +17,19 @@ ErrorKind = Literal[
     "api_error",
     "rate_limited",
     "timeout",
+    "bad_response",
     "model_mismatch",
     "stale_recording",
     "missing_recording",
+    "unverifiable_recording",
 ]
+RecordingProblem = Literal["missing_recording", "unverifiable_recording"]
+
+
+class RecordingError(Exception):
+    def __init__(self, code: RecordingProblem, detail: str) -> None:
+        super().__init__(detail)
+        self.code: RecordingProblem = code
 
 
 class EvalRow(BaseModel):

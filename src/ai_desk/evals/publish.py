@@ -4,12 +4,13 @@ import json
 import logging
 from datetime import UTC, date
 from pathlib import Path
-from typing import Literal, NamedTuple, Self
+from typing import Literal, NamedTuple, Self, get_args
 
 from pydantic import BaseModel, ValidationError, model_validator
 
-from ai_desk.evals.metrics import FIELDS, INVALID_CLASSES, Metrics, Proportion
+from ai_desk.evals.metrics import FIELDS, INVALID_CLASSES, NO_ANSWER, Metrics, Proportion
 from ai_desk.evals.report import EvalRun, RunKind
+from ai_desk.triage.schemas import Urgency
 
 logger = logging.getLogger(__name__)
 
@@ -17,12 +18,13 @@ ReportKind = Literal["selfcheck", "live"]
 
 # What a report of each kind holds, so that synthetic answers cannot be published as a model's.
 RUN_KINDS: dict[ReportKind, tuple[RunKind, ...]] = {
-    "selfcheck": ("oracle", "null"),
+    "selfcheck": ("oracle", "null", "wrong"),
     "live": ("live",),
 }
 RUN_TITLES: dict[RunKind, str] = {
     "oracle": "Reference answers (oracle)",
     "null": "Majority-class answerer (null baseline)",
+    "wrong": "Deliberately wrong answerer",
     "replay": "Replayed model run",
     "live": "Model run",
 }
@@ -34,9 +36,17 @@ FIELD_LABELS: dict[str, str] = {
     "all_correct": "All four labels",
 }
 SELFCHECK_NOTE = (
-    "Pipeline self-check: no model was called. The reference answers and a majority-class "
-    "answerer were sent through the full pipeline."
+    "Pipeline self-check: no model was called. Three synthetic answerers were sent through "
+    "the full pipeline: the reference answers, a majority-class one and a deliberately "
+    "wrong one."
 )
+ALL_CORRECT_NOTE = (
+    "No majority baseline for all four labels together: no single constant answer is a "
+    "sensible baseline for all of them at once."
+)
+# The columns of the urgency matrix, and what they are called where there is room.
+MATRIX_COLUMNS = (*get_args(Urgency), NO_ANSWER)
+COLUMN_LABELS = {name: name.replace("_", " ") for name in MATRIX_COLUMNS}
 
 
 class ReportDataset(BaseModel):
@@ -131,7 +141,10 @@ def _table(headers: list[str], rows: list[list[str]]) -> list[str]:
 
 
 def _cost_lines(metrics: Metrics) -> list[str]:
-    lines: list[str] = []
+    total = f"- Total cost: USD {metrics.cost_total_usd:.6f}"
+    if metrics.cost_errors_usd:
+        total += f" (USD {metrics.cost_errors_usd:.6f} of it on attempts that ended as errors)"
+    lines = [total]
     if metrics.cost_mean_usd is not None:
         lines.append(f"- Cost per case: USD {metrics.cost_mean_usd:.6f}")
         tokens = metrics.tokens_per_case
@@ -145,7 +158,7 @@ def _cost_lines(metrics: Metrics) -> list[str]:
         lines.append(
             f"- Latency: p50 {metrics.latency_p50_ms:.0f} ms, p95 {metrics.latency_p95_ms:.0f} ms"
         )
-    return [*lines, ""] if lines else []
+    return [*lines, ""]
 
 
 def render_markdown(report: Report) -> str:
@@ -160,10 +173,33 @@ def render_markdown(report: Report) -> str:
     for run in report.runs:
         lines += [f"## {RUN_TITLES[run.kind]}", ""]
         lines += _table(
-            ["Label", "Accuracy", "Correct", "95% interval", "Majority baseline"],
             [
-                [name, percent(got.value), f"{got.correct}/{got.n}", interval(got), percent(base)]
+                "Label",
+                "Accuracy",
+                "Correct",
+                "Cases",
+                "95% interval over cases",
+                "Majority baseline",
+            ],
+            [
+                [
+                    name,
+                    percent(got.value),
+                    f"{got.correct}/{got.n}",
+                    str(got.cases),
+                    interval(got),
+                    percent(base),
+                ]
                 for name, got, base in proportions(run.metrics)
+            ],
+        )
+        lines += [ALL_CORRECT_NOTE, ""]
+        confusion = run.metrics.urgency_confusion
+        lines += _table(
+            ["Expected urgency \\ answered", *COLUMN_LABELS.values()],
+            [
+                [expected, *(str(confusion[expected][name]) for name in MATRIX_COLUMNS)]
+                for expected in get_args(Urgency)
             ],
         )
         lines += _table(

@@ -16,9 +16,9 @@ _BAR_HEIGHT = 16
 _ROW_HEIGHT = 46
 
 HEAT_LEVELS = 5
-_ROW_HEADER = 92
+_ROW_HEADER = 72
 _HEADER_HEIGHT = 42
-_CELL_WIDTH = 74
+_CELL_WIDTH = 62
 _CELL_HEIGHT = 44
 # The surface showing between neighbouring cells.
 _GAP = 2
@@ -118,9 +118,11 @@ def heat_level(count: int, maximum: int) -> int:
     return 0 if count <= 0 else math.ceil(count * HEAT_LEVELS / maximum)
 
 
-def confusion_matrix(confusion: Mapping[str, Mapping[str, int]], keys: Sequence[str]) -> Matrix:
+def confusion_matrix(
+    confusion: Mapping[str, Mapping[str, int]], rows: Sequence[str], columns: Sequence[str]
+) -> Matrix:
     """Expected answers in rows, given ones in columns, row by row."""
-    counts = {(e, a): confusion.get(e, {}).get(a, 0) for e in keys for a in keys}
+    counts = {(e, a): confusion.get(e, {}).get(a, 0) for e in rows for a in columns}
     maximum = max(counts.values(), default=0)
     cells = [
         Cell(
@@ -131,7 +133,7 @@ def confusion_matrix(confusion: Mapping[str, Mapping[str, int]], keys: Sequence[
             x=_ROW_HEADER + column * _CELL_WIDTH,
             y=_HEADER_HEIGHT + row * _CELL_HEIGHT,
         )
-        for row, expected in enumerate(keys)
-        for column, answered in enumerate(keys)
+        for row, expected in enumerate(rows)
+        for column, answered in enumerate(columns)
     ]
-    return Matrix(cells=cells, height=_HEADER_HEIGHT + len(keys) * _CELL_HEIGHT)
+    return Matrix(cells=cells, height=_HEADER_HEIGHT + len(rows) * _CELL_HEIGHT)

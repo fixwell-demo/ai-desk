@@ -13,10 +13,9 @@ from anthropic import AsyncAnthropic
 from ai_desk.evals.dataset import EvalCase, dataset_digest
 from ai_desk.evals.grader import CaseGrade, grade, labels_of
 from ai_desk.evals.metrics import compute_metrics
-from ai_desk.evals.recordings import RecordingError, prompt_fingerprint
 from ai_desk.evals.report import EvalRun, RunKind
-from ai_desk.evals.rows import EvalRow, RowClass, RunError
-from ai_desk.replay import ModelWatchTransport
+from ai_desk.evals.rows import ErrorKind, EvalRow, RecordingError, RowClass, RunError
+from ai_desk.replay import ModelWatchTransport, ReplayTransport
 from ai_desk.triage.agent import MAX_TOKENS, OUTPUT_CONFIG, TriageOutcome, run_triage
 from ai_desk.triage.directory import Directory
 
@@ -24,8 +23,9 @@ from ai_desk.triage.directory import Directory
 @dataclass(frozen=True)
 class CaseClient:
     client: AsyncAnthropic
-    # Filled as answers arrive: the outcome of a run only names the model that was asked for.
-    served_models: list[str | None]
+    # Filled as requests go and answers arrive: the outcome of a run does not say what was
+    # sent, which model answered or whether the answer was one.
+    watch: ModelWatchTransport
 
 
 ClientFor = Callable[[EvalCase, int], AbstractAsyncContextManager[CaseClient]]
@@ -39,7 +39,7 @@ async def observed_client(
     """A client over `transport` whose answers are watched for the model they name."""
     watch = ModelWatchTransport(transport)
     async with build(watch) as client:
-        yield CaseClient(client, watch.served_models)
+        yield CaseClient(client, watch)
 
 
 def utc_now() -> datetime:
@@ -100,6 +100,7 @@ async def run_eval(
     started = now()
     slots = asyncio.Semaphore(concurrency)
     spent = Decimal(0)
+    prompts: dict[tuple[str, int], str] = {}
 
     async def one(case: EvalCase, rep: int) -> EvalRow | RunError | None:
         nonlocal spent
@@ -120,15 +121,23 @@ async def run_eval(
                     cost_usd=Decimal(0),
                 )
             spent += outcome.cost_usd
-            others = [served for served in observed.served_models if served != model]
+            watch = observed.watch
+            if watch.prompt_digest:
+                prompts[case.id, rep] = watch.prompt_digest
+
+            def failed(code: ErrorKind, detail: str, cost: Decimal) -> RunError:
+                return RunError(case_id=case.id, rep=rep, code=code, detail=detail, cost_usd=cost)
+
+            if isinstance(watch.inner, ReplayTransport) and watch.inner.stale:
+                detail = "the request changed since it was recorded: a live run is needed"
+                return failed("stale_recording", detail, Decimal(0))
+            if watch.not_messages:
+                detail = "answered with status 200 by something other than the Messages API"
+                return failed("bad_response", detail, outcome.cost_usd)
+            others = [served for served in watch.served_models if served != model]
             if others:
-                return RunError(
-                    case_id=case.id,
-                    rep=rep,
-                    code="model_mismatch",
-                    detail=f"asked for {model}, answered by {others[0]}",
-                    cost_usd=outcome.cost_usd,
-                )
+                detail = f"asked for {model}, answered by {others[0]}"
+                return failed("model_mismatch", detail, outcome.cost_usd)
             return _classify(case, rep, outcome, keep_latency=kind == "live")
 
     results = await asyncio.gather(
@@ -154,7 +163,7 @@ async def run_eval(
         max_tokens=MAX_TOKENS,
         dataset_digest=dataset_digest(cases),
         dataset_size=len(cases),
-        prompt_fingerprint=prompt_fingerprint(),
+        prompt_fingerprint=next((prompts[key] for key in sorted(prompts)), None),
         reps=reps,
         started_at=started,
         finished_at=now(),

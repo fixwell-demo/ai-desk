@@ -87,3 +87,20 @@ def test_heating_and_electric_heaters_are_told_apart() -> None:
     for phrase in ("central heating, boilers", "lighting and electric heaters"):
         assert phrase in SYSTEM_PROMPT
         assert phrase in described
+
+
+@pytest.mark.parametrize(
+    ("field", "phrase"),
+    [
+        ("category", "leaks, does not work or has a fault"),
+        ("urgency", "Food at risk in a failed fridge or freezer"),
+        ("suggested_action", "reports a fault or asks for a repair or a visit"),
+        ("suggested_action", "even if a price is asked"),
+        ("suggested_action", "wins over the others"),
+    ],
+)
+def test_prompt_and_schema_state_the_same_rule(field: str, phrase: str) -> None:
+    described = TriageResult.model_fields[field].description or ""
+
+    assert phrase in SYSTEM_PROMPT
+    assert phrase in described

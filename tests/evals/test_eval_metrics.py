@@ -111,9 +111,9 @@ def test_breakdowns_group_by_the_expected_label() -> None:
 
 def test_urgency_confusion_matrix() -> None:
     assert metrics().urgency_confusion == {
-        "emergency": {"emergency": 2, "urgent": 0, "routine": 0},
-        "urgent": {"emergency": 0, "urgent": 0, "routine": 1},
-        "routine": {"emergency": 0, "urgent": 0, "routine": 2},
+        "emergency": {"emergency": 2, "urgent": 0, "routine": 0, "no_answer": 0},
+        "urgent": {"emergency": 0, "urgent": 0, "routine": 1, "no_answer": 1},
+        "routine": {"emergency": 0, "urgent": 0, "routine": 2, "no_answer": 0},
     }
 
 
@@ -122,7 +122,8 @@ def test_needs_human_precision_recall_specificity() -> None:
 
     assert (got["precision"].correct, got["precision"].n) == (2, 3)
     assert (got["recall"].correct, got["recall"].n) == (2, 3)
-    assert (got["specificity"].correct, got["specificity"].n) == (1, 2)
+    # r6 wants no person and got no answer: that is not a true negative.
+    assert (got["specificity"].correct, got["specificity"].n) == (1, 3)
 
 
 def test_rates_cost_tokens_and_latency() -> None:
@@ -139,8 +140,8 @@ def test_rates_cost_tokens_and_latency() -> None:
     assert (result.refused_rate, result.invalid_rate, result.truncated_rate) == (0.125,) * 3
     assert result.error_count == 1
     assert result.complete is False
-    # Errors are not cases: their cost is not part of the cost per case.
-    assert result.cost_total_usd == Decimal("0.000036")
+    # Errors are not cases: their cost is in the total and not in the cost per case.
+    assert result.cost_total_usd == Decimal("1.000036")
     assert result.cost_mean_usd == Decimal("0.0000045")
     assert result.tokens_per_case["input_tokens"] == 450.0
     assert result.tokens_per_case["output_tokens"] == 10.0
@@ -159,7 +160,7 @@ def test_majority_baseline_comes_from_the_labels() -> None:
         "urgency": 0.5,
         "needs_human": 0.625,
         "suggested_action": 0.5,
-        "all_correct": 0.0,
+        "all_correct": None,
     }
 
 
@@ -189,3 +190,37 @@ def test_amounts_are_written_without_an_exponent() -> None:
 
     assert data["cost_mean_usd"] == "0.000000000"
     assert data["cost_total_usd"] == "0.000000"
+
+
+def repeated(subject: EvalCase, rep: int, right: bool) -> EvalRow:
+    category = subject.expected.category if right else "other"
+    predicted = (category, "routine", False, "send_quote")
+    return row(1, subject, predicted).model_copy(update={"rep": rep})
+
+
+def test_the_interval_is_over_cases_not_rows() -> None:
+    rows = [repeated(CASES[2], rep, True) for rep in (1, 2, 3)]
+    rows += [repeated(CASES[6], rep, rep == 1) for rep in (1, 2, 3)]
+
+    result = compute_metrics(rows, [], CASES, complete=True)
+
+    for got in (
+        result.accuracy["category"],
+        result.by_category["cleaning"]["category"],
+        result.by_urgency["routine"]["category"],
+        result.needs_human["specificity"],
+    ):
+        assert (got.n, got.cases) == (6, 2)
+    category = result.accuracy["category"]
+    assert (category.correct, category.value) == (4, round(4 / 6, 6))
+    # The interval of 2/3 of the way, from two observations, not six.
+    assert category.low is not None and category.high is not None
+    assert (round(category.low, 4), round(category.high, 4)) == (0.1594, 0.9547)
+
+
+def test_money_spent_on_errors_is_in_the_total_and_shown() -> None:
+    result = metrics()
+
+    assert result.cost_errors_usd == Decimal("1")
+    assert result.cost_total_usd == Decimal("1.000036")
+    assert result.cost_mean_usd == Decimal("0.0000045")

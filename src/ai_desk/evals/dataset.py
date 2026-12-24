@@ -1,13 +1,12 @@
 """The labelled inquiries."""
 
-import hashlib
-import json
 import os
 from pathlib import Path
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from ai_desk.replay import canonical_digest
 from ai_desk.triage.schemas import Action, Category, Inquiry, Urgency
 
 
@@ -62,11 +61,6 @@ def load_dataset(path: Path) -> list[EvalCase]:
     if len({case.id for case in cases}) != len(cases):
         raise ValueError(f"duplicate case id in {path.name}")
     return cases
-
-
-def canonical_digest(value: object) -> str:
-    text = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    return hashlib.sha256(text.encode()).hexdigest()
 
 
 def dataset_digest(cases: list[EvalCase]) -> str:

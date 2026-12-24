@@ -2,25 +2,27 @@
 
 import json
 import shutil
+from collections.abc import Callable
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+import httpx2
 import pytest
-from eval_support import MODEL, STARTED, case, interactions, run
+from eval_support import MODEL, STARTED, AnsweringTransport, answer, case, interactions, run
 
-from ai_desk.evals import cli, recordings
-from ai_desk.evals.baselines import null_client_for, oracle_client_for, oracle_interactions
+from ai_desk.evals import cli, grader
+from ai_desk.evals.baselines import (
+    null_client_for,
+    oracle_client_for,
+    wrong_client_for,
+    wrong_labels,
+)
 from ai_desk.evals.dataset import EvalCase, load_dataset
 from ai_desk.evals.gate import Baseline, baseline_from, check, load_baseline
+from ai_desk.evals.grader import CaseGrade
 from ai_desk.evals.metrics import FIELDS, Metrics
 from ai_desk.evals.publish import Report
-from ai_desk.evals.recordings import (
-    RecordingError,
-    load_recording,
-    request_fingerprint,
-    save_recording,
-)
 from ai_desk.evals.report import EvalRun
 from ai_desk.replay import ReplayTransport
 
@@ -75,8 +77,18 @@ def test_null_scores_exactly_the_majority_baseline(
 
     for field in FIELDS:
         assert result.metrics.accuracy[field].value == result.metrics.majority_baseline[field]
-    assert result.metrics.all_correct.value == result.metrics.majority_baseline["all_correct"]
+    assert result.metrics.majority_baseline["all_correct"] is None
     assert len(transport_calls) == len(cases)
+
+
+def test_the_wrong_answerer_scores_nothing(cases: list[EvalCase]) -> None:
+    result = run(cases, wrong_client_for(MODEL), kind="wrong")
+
+    assert result.complete is True
+    for field in FIELDS:
+        got = result.metrics.accuracy[field]
+        assert (got.value, got.n) == (0.0, len(cases)), field
+    assert result.metrics.all_correct.value == 0.0
 
 
 def good_metrics() -> Metrics:
@@ -167,67 +179,6 @@ def test_a_live_baseline_needs_its_figures(tmp_path: Path) -> None:
         load_baseline(path)
 
 
-def test_fingerprint_covers_the_model_and_the_message() -> None:
-    first = request_fingerprint(case("a"), MODEL)
-
-    assert first == request_fingerprint(case("b"), MODEL)
-    assert first != request_fingerprint(case("a", body="Something else"), MODEL)
-    assert first != request_fingerprint(case("a"), "claude-other")
-
-
-def test_recording_round_trip_and_staleness(tmp_path: Path) -> None:
-    subject = case("a")
-    save_recording(tmp_path, subject, MODEL, interactions("routine_quote"))
-
-    assert load_recording(tmp_path, subject, MODEL) == interactions("routine_quote")
-    with pytest.raises(RecordingError) as stale:
-        load_recording(tmp_path, case("a", body="Changed since"), MODEL)
-    assert stale.value.code == "stale_recording"
-    with pytest.raises(RecordingError) as missing:
-        load_recording(tmp_path, case("b"), MODEL)
-    assert missing.value.code == "missing_recording"
-
-
-def test_hand_written_recording_skips_the_fingerprint(tmp_path: Path) -> None:
-    data = {"name": "a", "recorded": False, "interactions": interactions("routine_quote")}
-    (tmp_path / "a.json").write_text(json.dumps(data), encoding="utf-8")
-
-    assert load_recording(tmp_path, case("a"), MODEL) == data["interactions"]
-
-
-def test_edited_fixture_data_makes_a_recording_stale(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    subject = case("a")
-    save_recording(tmp_path, subject, MODEL, interactions("routine_quote"))
-    before = request_fingerprint(subject, MODEL)
-    data = json.loads(recordings.DIRECTORY_PATH.read_text(encoding="utf-8"))
-    data["services"][0]["call_out_fee"] = "USD 99"
-    edited = tmp_path / "directory-edited.data"
-    edited.write_text(json.dumps(data), encoding="utf-8")
-    monkeypatch.setattr(recordings, "DIRECTORY_PATH", edited)
-
-    assert request_fingerprint(subject, MODEL) != before
-    with pytest.raises(RecordingError) as stale:
-        load_recording(tmp_path, subject, MODEL)
-    assert stale.value.code == "stale_recording"
-
-
-def write_recordings(root: Path, cases: list[EvalCase], wrong: int = 0) -> None:
-    """Oracle answers as hand-written recordings; the first `wrong` have another category."""
-    directory = root / "recordings"
-    directory.mkdir()
-    for number, subject in enumerate(cases):
-        answers = oracle_interactions(subject, MODEL)
-        if number < wrong:
-            block = answers[0]["response"]["body"]["content"][0]
-            result = json.loads(block["text"])
-            result["category"] = "other" if result["category"] != "other" else "billing"
-            block["text"] = json.dumps(result)
-        data = {"name": subject.id, "recorded": False, "interactions": answers}
-        (directory / f"{subject.id}.json").write_text(json.dumps(data), encoding="utf-8")
-
-
 def write_live_baseline(root: Path) -> None:
     baseline = {
         "kind": "live",
@@ -253,47 +204,229 @@ def test_check_on_the_repository_as_committed(
     assert "No live baseline exists" in capsys.readouterr().out
 
 
+@pytest.fixture
+def record(
+    fake_key: str, evals_copy: Path, cases: list[EvalCase], tmp_path: Path
+) -> Callable[..., None]:
+    """Recordings made the only way the gate takes them: by a live run of the command line."""
+
+    def make(wrong: int = 0) -> None:
+        mistaken = {c.id for c in cases[:wrong]}
+
+        def respond(asking: EvalCase, rep: int) -> httpx2.Response:
+            if asking.id not in mistaken:
+                return answer(asking)
+            labels = wrong_labels(asking.expected)
+            right = asking.expected.model_dump(exclude={"category", "suggested_action"})
+            action = asking.expected.suggested_action[0]
+            return answer(asking, labels.model_copy(update=right | {"suggested_action": action}))
+
+        out = str(tmp_path / "recorded-run.json")
+        args = ["live", "--max-cost-usd", "1", "--out", out, "--record", "--yes"]
+        assert cli.main(args, live_transport=AnsweringTransport(cases, respond)) == 0
+
+    return make
+
+
+def recording_files(root: Path) -> list[Path]:
+    return sorted((root / "recordings").glob("*.json"))
+
+
+def rewrite(path: Path, **changes: Any) -> None:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    path.write_text(json.dumps(data | changes), encoding="utf-8")
+
+
+def checked(capsys: pytest.CaptureFixture[str]) -> tuple[int, str]:
+    capsys.readouterr()
+    code = cli.main(["check"])
+    return code, capsys.readouterr().out
+
+
 def test_check_passes_good_recordings(
-    evals_copy: Path, cases: list[EvalCase], capsys: pytest.CaptureFixture[str]
+    evals_copy: Path, record: Callable[..., None], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    write_recordings(evals_copy, cases)
+    record()
     write_live_baseline(evals_copy)
 
-    assert cli.main(["check"]) == 0
-    assert "No regression" in capsys.readouterr().out
+    code, out = checked(capsys)
+
+    assert code == 0
+    assert "No regression" in out
 
 
 def test_check_fails_wrong_recordings_and_names_the_field(
-    evals_copy: Path, cases: list[EvalCase], capsys: pytest.CaptureFixture[str]
+    evals_copy: Path, record: Callable[..., None], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    write_recordings(evals_copy, cases, wrong=3)
+    record(wrong=3)
     write_live_baseline(evals_copy)
 
-    assert cli.main(["check"]) == 1
-    out = capsys.readouterr().out
+    code, out = checked(capsys)
+
+    assert code == 1
     assert "REGRESSION category" in out
     assert "REGRESSION urgency" not in out
+
+
+def test_recordings_without_a_baseline_fail(
+    evals_copy: Path, record: Callable[..., None], capsys: pytest.CaptureFixture[str]
+) -> None:
+    record()
+
+    code, out = checked(capsys)
+
+    assert code == 1
+    assert "a baseline must be committed with the recordings" in out
+    assert "No regression" not in out
 
 
 @pytest.mark.parametrize("baseline", ["none", "live"])
 def test_check_fails_a_stale_recording(
     evals_copy: Path,
     cases: list[EvalCase],
+    record: Callable[..., None],
     capsys: pytest.CaptureFixture[str],
     baseline: str,
 ) -> None:
-    write_recordings(evals_copy, cases)
+    record()
     if baseline == "live":
         write_live_baseline(evals_copy)
-    save_recording(
-        evals_copy / "recordings",
-        cases[0].model_copy(update={"inquiry": cases[1].inquiry}),
-        MODEL,
-        oracle_interactions(cases[0], MODEL),
+    path = evals_copy / "recordings" / f"{cases[0].id}.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["interactions"][0]["request_sha256"] = "0" * 64
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    code, out = checked(capsys)
+
+    assert code == 1
+    assert f"{cases[0].id}: stale_recording" in out
+    assert "No regression" not in out
+
+
+@pytest.mark.parametrize("damage", ["hand_written", "no_digest", "no_run_id"])
+def test_check_takes_only_recordings_of_real_requests(
+    evals_copy: Path,
+    record: Callable[..., None],
+    capsys: pytest.CaptureFixture[str],
+    damage: str,
+) -> None:
+    record()
+    write_live_baseline(evals_copy)
+    path = recording_files(evals_copy)[0]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if damage == "hand_written":
+        data["recorded"] = False
+    elif damage == "no_digest":
+        del data["interactions"][0]["request_sha256"]
+    else:
+        del data["run_id"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+
+    code, out = checked(capsys)
+
+    assert code == 1
+    assert path.name in out
+    assert "No regression" not in out
+
+
+def test_recordings_of_one_pass_share_a_run_id(
+    evals_copy: Path, record: Callable[..., None], capsys: pytest.CaptureFixture[str]
+) -> None:
+    record()
+    write_live_baseline(evals_copy)
+    files = recording_files(evals_copy)
+    first = {json.loads(p.read_text(encoding="utf-8"))["run_id"] for p in files}
+    assert len(first) == 1
+
+    record()
+    assert {json.loads(p.read_text(encoding="utf-8"))["run_id"] for p in files} != first
+    rewrite(files[0], run_id=first.pop())
+
+    code, out = checked(capsys)
+
+    assert code == 1
+    assert "more than one recording run" in out
+
+
+def test_a_recording_pass_leaves_no_older_file(
+    evals_copy: Path, record: Callable[..., None]
+) -> None:
+    (evals_copy / "recordings").mkdir()
+    (evals_copy / "recordings" / "renamed-since.json").write_text("{}", encoding="utf-8")
+
+    record()
+
+    assert "renamed-since.json" not in [path.name for path in recording_files(evals_copy)]
+
+
+def test_an_incomplete_run_records_nothing(
+    fake_key: str,
+    evals_copy: Path,
+    cases: list[EvalCase],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def respond(asking: EvalCase, rep: int) -> httpx2.Response:
+        if asking.id == cases[0].id:
+            return httpx2.Response(500, json={"type": "error"})
+        return answer(asking)
+
+    out = str(tmp_path / "run.json")
+    code = cli.main(
+        ["live", "--max-cost-usd", "1", "--out", out, "--record", "--yes"],
+        live_transport=AnsweringTransport(cases, respond),
     )
 
-    assert cli.main(["check"]) == 1
-    assert f"{cases[0].id}: stale_recording" in capsys.readouterr().out
+    assert code == 1
+    assert recording_files(evals_copy) == []
+    assert "Nothing recorded" in capsys.readouterr().out
+
+
+def test_the_printed_baseline_is_of_the_first_rep_only(
+    fake_key: str,
+    evals_copy: Path,
+    cases: list[EvalCase],
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    def respond(asking: EvalCase, rep: int) -> httpx2.Response:
+        return answer(asking, None if rep == 1 else wrong_labels(asking.expected))
+
+    out = tmp_path / "run.json"
+    code = cli.main(
+        ["live", "--reps", "2", "--max-cost-usd", "1", "--out", str(out), "--yes"],
+        live_transport=AnsweringTransport(cases, respond),
+    )
+
+    assert code == 0
+    [live] = Report.model_validate_json(out.read_text(encoding="utf-8")).runs
+    assert live.metrics.accuracy["category"].value == 0.5
+    printed = capsys.readouterr().out
+    block = json.loads(printed[printed.index("{") : printed.rindex("}") + 1])
+    assert set(block["accuracy"].values()) == {1.0}
+    assert block["all_correct"] == 1.0
+
+
+def test_a_broken_grader_fails_the_self_check(
+    evals_copy: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def lenient(expected: object, labels: object) -> CaseGrade:
+        return CaseGrade(
+            category=True,
+            urgency=True,
+            needs_human=True,
+            suggested_action=True,
+            all_correct=True,
+        )
+
+    monkeypatch.setattr(grader, "grade_labels", lenient)
+
+    code, out = checked(capsys)
+
+    assert code == 1
+    assert "Self-check failed" in out
+    assert "wrong category" in out
+    assert "null category" in out
 
 
 def test_check_fails_a_live_baseline_without_recordings(
@@ -341,8 +474,8 @@ def test_live_without_yes_does_not_start(
     )
 
     assert code == 2
-    # 43 cases x 2 reps x USD 0.010496.
-    assert "USD 0.902656" in capsys.readouterr().out
+    # 48 cases x 2 reps x USD 0.010496.
+    assert "USD 1.007616" in capsys.readouterr().out
     assert transport.requests == []
     assert not out.exists()
 
@@ -368,12 +501,12 @@ def test_live_run_writes_report_and_recordings(
     assert code == 0
     report = Report.model_validate_json(out.read_text(encoding="utf-8"))
     [live] = report.runs
-    assert (report.kind, len(live.rows), live.complete) == ("live", 86, True)
+    assert (report.kind, len(live.rows), live.complete) == ("live", 96, True)
     markdown = out.with_suffix(".md").read_text(encoding="utf-8")
     assert markdown.startswith("Live run of ")
     assert fake_key not in markdown
     recordings = sorted((evals_copy / "recordings").glob("*.json"))
-    assert len(recordings) == 43
+    assert len(recordings) == 48
     text = recordings[0].read_text(encoding="utf-8")
     assert json.loads(text)["recorded"] is True
     assert fake_key not in text + out.read_text(encoding="utf-8")
@@ -402,7 +535,7 @@ def test_failed_live_run_records_nothing_and_offers_no_baseline(
     assert out.exists()
 
 
-@pytest.mark.parametrize("kind", ["oracle", "null"])
+@pytest.mark.parametrize("kind", ["oracle", "null", "wrong"])
 def test_run_is_byte_stable(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, kind: str) -> None:
     monkeypatch.delenv("EVALS_DIR", raising=False)
     monkeypatch.setattr(cli, "utc_now", lambda: STARTED)
@@ -415,7 +548,7 @@ def test_run_is_byte_stable(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, kin
     text = first.read_text(encoding="utf-8")
     report = EvalRun.model_validate_json(text)
     assert report.kind == kind
-    assert report.dataset_size == 43
+    assert report.dataset_size == 48
     assert report.started_at == STARTED
     assert str(REPOSITORY) not in text
 

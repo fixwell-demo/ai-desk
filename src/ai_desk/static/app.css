@@ -498,8 +498,12 @@ figcaption span {
   font-size: 0.875rem;
 }
 
-.swatch:not(:first-child) {
-  margin-left: 0.75rem;
+/* A mark and its name wrap together. */
+.key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-right: 0.75rem;
 }
 
 /* The viewBox is 320 wide: capped so that the text does not grow with a wide column. */
@@ -530,6 +534,11 @@ figcaption span {
 .chart .value,
 .chart .count {
   font-weight: 700;
+}
+
+/* Small enough for "emergency" to fit beside and above four columns. */
+.matrix .chart .name {
+  font-size: 12px;
 }
 
 .grid {

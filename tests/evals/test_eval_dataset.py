@@ -38,9 +38,9 @@ def text_of(case: EvalCase) -> str:
     return f"{case.inquiry.subject}\n{case.inquiry.body}".casefold()
 
 
-def test_43_cases_with_unique_ids(cases: list[EvalCase]) -> None:
-    assert len(cases) == 43
-    assert len({case.id for case in cases}) == 43
+def test_48_cases_with_unique_ids(cases: list[EvalCase]) -> None:
+    assert len(cases) == 48
+    assert len({case.id for case in cases}) == 48
 
 
 def test_category_balance(cases: list[EvalCase]) -> None:
@@ -76,7 +76,7 @@ def test_channels_and_customers(cases: list[EvalCase]) -> None:
 
 
 def test_boundary_cases(cases: list[EvalCase]) -> None:
-    assert sum("boundary" in case.tags for case in cases) == 4
+    assert sum("boundary" in case.tags for case in cases) == 5
 
 
 def test_the_rules_that_force_a_human_are_followed(cases: list[EvalCase]) -> None:
@@ -140,6 +140,11 @@ def _line() -> dict[str, object]:
     return json.loads(path.read_text(encoding="utf-8").splitlines()[0])
 
 
+def case_with(case_id: str, body: str) -> EvalCase:
+    data = _line() | {"id": case_id, "inquiry": {"channel": "form", "subject": "", "body": body}}
+    return EvalCase.model_validate(data)
+
+
 @pytest.mark.parametrize(
     "damage", ["duplicate", "no_actions", "three_actions", "category", "urgency", "extra", "id"]
 )
@@ -179,7 +184,7 @@ def test_actions_follow_the_rules(cases: list[EvalCase]) -> None:
         assert (expected.suggested_action == ["escalate"]) == forced, case.id
         if expected.category == "other":
             assert expected.suggested_action == ["no_action"], case.id
-        if expected.urgency == "urgent":
+        if expected.urgency == "urgent" and not forced:
             assert expected.suggested_action == ["book_visit"], case.id
 
 
@@ -191,3 +196,63 @@ def test_every_action_is_tested(cases: list[EvalCase]) -> None:
     assert {c.expected.category for c in asked} >= {"plumbing", "electrical", "cleaning"}
     for case in asked:
         assert (case.expected.urgency, case.expected.needs_human) == ("routine", False), case.id
+
+
+def words_of(case: EvalCase) -> set[str]:
+    return set(re.findall(r"[a-z]+", text_of(case)))
+
+
+def shortcut(cases: list[EvalCase], wanted: set[str]) -> tuple[str, ...] | None:
+    """Up to three words such that the cases holding any of them are exactly the wanted ones."""
+    found: dict[str, set[str]] = {}
+    for case in cases:
+        for word in words_of(case):
+            found.setdefault(word, set()).add(case.id)
+    # A word of another case cannot be in the list. Of the rest, one whose cases another
+    # word already has adds nothing.
+    groups = {frozenset(ids): word for word, ids in found.items() if ids <= wanted}
+    widest = [(word, ids) for ids, word in groups.items() if not any(ids < more for more in groups)]
+    for size in (1, 2, 3):
+        for picked in combinations(widest, size):
+            if set().union(*(ids for _, ids in picked)) == wanted:
+                return tuple(word for word, _ in picked)
+    return None
+
+
+def test_no_three_words_give_a_label_away(cases: list[EvalCase]) -> None:
+    everything = {case.id for case in cases}
+    classes = {
+        f"action {action}": {c.id for c in cases if action in c.expected.suggested_action}
+        for action in get_args(Action)
+    } | {
+        f"urgency {urgency}": {c.id for c in cases if c.expected.urgency == urgency}
+        for urgency in get_args(Urgency)
+    }
+    for name, wanted in classes.items():
+        assert shortcut(cases, wanted) is None, name
+        assert shortcut(cases, everything - wanted) is None, f"not {name}"
+
+
+def test_the_shortcut_search_finds_one() -> None:
+    bodies = {"a": "red sky", "b": "red sea", "c": "blue sea", "d": "green hill"}
+    made = [case_with(name, body) for name, body in bodies.items()]
+
+    assert shortcut(made, {"a", "b"}) == ("red",)
+    assert shortcut(made, {"a", "d"}) is not None
+    assert shortcut(made, {"b"}) is None
+
+
+@pytest.mark.parametrize(
+    ("pattern", "action"),
+    [
+        (r"price|cost|quote", "send_quote"),
+        (r"plumber|electrician|cleaning team", "ask_for_details"),
+    ],
+)
+def test_a_shortcut_that_was_found_stays_closed(
+    cases: list[EvalCase], pattern: str, action: str
+) -> None:
+    matching = {c.id for c in cases if re.search(rf"\b(?:{pattern})s?\b", text_of(c))}
+    labelled = {c.id for c in cases if action in c.expected.suggested_action}
+
+    assert matching - labelled, "the words appear in no case with another action"

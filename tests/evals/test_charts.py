@@ -15,7 +15,7 @@ SPAN = PLOT_RIGHT - PLOT_LEFT
 
 
 def _value(value: float, low: float, high: float) -> Proportion:
-    return Proportion(correct=0, n=10, value=value, low=low, high=high)
+    return Proportion(correct=0, n=10, cases=10, value=value, low=low, high=high)
 
 
 @pytest.mark.parametrize("value", [0.0, 0.25, 0.5, 0.977, 1.0])
@@ -53,7 +53,7 @@ def test_bar_path() -> None:
 
 
 def test_rows_do_not_overlap() -> None:
-    chart = accuracy_chart([(proportion([True, False]), 0.5)] * 4)
+    chart = accuracy_chart([(proportion([("a", True), ("b", False)]), 0.5)] * 4)
 
     tops = [bar.label_y for bar in chart.bars]
     assert all(b - a >= 40 for a, b in zip(tops, tops[1:], strict=False))
@@ -80,16 +80,19 @@ def test_heat_level_is_monotonic() -> None:
 
 
 def test_matrix_handles_empty_rows_and_an_empty_matrix() -> None:
-    keys: tuple[str, ...] = ("emergency", "urgent", "routine")
-    confusion: dict[str, dict[str, int]] = {e: dict.fromkeys(keys, 0) for e in keys}
+    rows: tuple[str, ...] = ("emergency", "urgent", "routine")
+    columns = (*rows, "no_answer")
+    confusion: dict[str, dict[str, int]] = {e: dict.fromkeys(columns, 0) for e in rows}
 
-    empty = confusion_matrix(confusion, keys)
+    empty = confusion_matrix(confusion, rows, columns)
     confusion["routine"]["urgent"] = 4
-    some = confusion_matrix(confusion, keys)
+    some = confusion_matrix(confusion, rows, columns)
 
-    assert [cell.level for cell in empty.cells] == [0] * 9
-    assert [cell.count for cell in some.cells] == [0] * 7 + [4, 0]
-    assert some.cells[7].level == 5
+    assert [cell.level for cell in empty.cells] == [0] * 12
+    assert [cell.count for cell in some.cells] == [0] * 9 + [4, 0, 0]
+    assert some.cells[9].level == 5
     for cell in some.cells:
         assert cell.x + some.cell_width <= VIEW_WIDTH
         assert cell.y + some.cell_height <= some.height
+    # A column is wide enough to be tapped.
+    assert some.cell_width >= 44

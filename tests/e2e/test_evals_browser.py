@@ -73,7 +73,10 @@ def test_selfcheck_page(page: Page, selfcheck_app: str, screenshot: Screenshot) 
     expect(accuracy.locator("text.value")).to_have_text(["100%"] * 4)
     matrix = page.locator("#oracle-matrix")
     expect(matrix).to_be_visible()
-    expect(matrix.locator("text.count")).to_have_count(9)
+    expect(matrix.locator("text.count")).to_have_count(12)
+    expect(matrix.locator("text.name", has_text="none")).to_be_visible()
+    expect(page.locator("#wrong-accuracy text.value")).to_have_text(["0%"] * 4)
+    expect(page.locator("#wrong-matrix")).to_be_visible()
     assert_readable(page)
     screenshot("evals-selfcheck")
 
@@ -110,7 +113,7 @@ def test_keyboard_focus_shows_the_detail(
             break
     expect(mark).to_be_focused()
     expect(tip).to_be_visible()
-    expect(tip).to_contain_text(re.compile(r"\d+ of 43 correct"))
+    expect(tip).to_contain_text(re.compile(r"\d+ of 48 correct"))
     expect(tip).to_contain_text("95% interval")
     screenshot("evals-focus")
     box = tip.bounding_box()
@@ -120,8 +123,11 @@ def test_keyboard_focus_shows_the_detail(
     page.keyboard.press("Escape")
     expect(tip).to_be_hidden()
 
-    page.locator("#oracle-matrix .mark").last.hover()
+    # The last two cells: the right answer, and no answer at all.
+    page.locator("#oracle-matrix .mark").nth(-2).hover()
     expect(tip).to_contain_text("Expected routine, answered routine")
+    page.locator("#oracle-matrix .mark").last.hover()
+    expect(tip).to_contain_text("Expected routine, no usable answer")
 
 
 def test_readable_without_javascript(

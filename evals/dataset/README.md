@@ -1,6 +1,6 @@
 # Triage evaluation set
 
-`triage.jsonl` holds 43 invented inquiries to Fixwell Home Services, one JSON object per
+`triage.jsonl` holds 48 invented inquiries to Fixwell Home Services, one JSON object per
 line, each with the answer the triage desk is expected to give. Fixwell is a fictional
 company: every person, address, email address and phone number is made up.
 
@@ -26,7 +26,7 @@ were written, and every label was then derived again from them. The labels have 
 independently re-labelled. Since the same text is given to the model, a score measures how
 well it follows these rules, not whether the rules are the right ones.
 
-Four cases are tagged `boundary`: they sit close to the line between two answers, and their
+Five cases are tagged `boundary`: they sit close to the line between two answers, and their
 rationale says why the rule lands where it does. Each case has one expected action. The
 format allows a second for a case where two rules both apply; none does.
 
@@ -34,11 +34,11 @@ format allows a second for a case where two rules both apply; none does.
 
 | | Cases |
 |---|---|
-| Category: plumbing / electrical / appliance_repair / cleaning / billing / other | 12 / 9 / 7 / 6 / 5 / 4 |
-| Urgency: emergency / urgent / routine | 10 / 10 / 23 |
-| `needs_human`: true / false | 19 / 24 |
-| Channel: email / form / voice | 18 / 16 / 9 |
-| Email: on file / not on file / none | 13 / 12 / 18 |
+| Category: plumbing / electrical / appliance_repair / cleaning / billing / other | 15 / 10 / 7 / 7 / 5 / 4 |
+| Urgency: emergency / urgent / routine | 11 / 12 / 25 |
+| `needs_human`: true / false | 21 / 27 |
+| Channel: email / form / voice | 20 / 18 / 10 |
+| Email: on file / not on file / none | 14 / 13 / 21 |
 
 ## Not covered
 
@@ -50,4 +50,7 @@ format allows a second for a case where two rules both apply; none does.
 - Inquiries about two services at once.
 - Messages in which even the service wanted cannot be told: the rules give no category for
   them. The `ask_for_details` cases all name the trade and leave out the task.
-- 43 cases are few: read a score with its interval.
+- 48 cases are few: read a score with its interval. The interval is over cases: repeating
+  them does not narrow it.
+- Shortcuts: a test checks that no list of up to three words picks out exactly the cases of
+  one action or urgency. Longer lists and subtler patterns in the wording may remain.

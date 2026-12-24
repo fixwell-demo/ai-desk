@@ -201,7 +201,8 @@ def test_reps_make_a_row_each() -> None:
         ("b", 3),
     ]
     assert result.reps == 3
-    assert result.metrics.accuracy["category"].n == 6
+    got = result.metrics.accuracy["category"]
+    assert (got.n, got.cases) == (6, 2)
 
 
 @pytest.fixture

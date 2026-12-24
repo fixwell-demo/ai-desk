@@ -3,8 +3,12 @@
 from typing import Any, get_args
 
 from ai_desk.evals.charts import VIEW_WIDTH, accuracy_chart, confusion_matrix
-from ai_desk.evals.metrics import FIELDS, Proportion
+from ai_desk.evals.metrics import FIELDS, NO_ANSWER, Proportion
 from ai_desk.evals.publish import (
+    ALL_CORRECT_NOTE,
+    COLUMN_LABELS,
+    MATRIX_COLUMNS,
+    RUN_KINDS,
     RUN_TITLES,
     PublishedReport,
     failure_counts,
@@ -37,7 +41,7 @@ def _interval(got: Proportion) -> str:
 
 def _answerer(run: EvalRun) -> str:
     """Said on every chart and table, so that one seen on its own cannot pass for a model."""
-    if run.kind in ("oracle", "null"):
+    if run.kind in RUN_KINDS["selfcheck"]:
         return f"{RUN_TITLES[run.kind]}, no model called"
     return f"{RUN_TITLES[run.kind]}, {run.model}"
 
@@ -57,6 +61,10 @@ def _tiles(run: EvalRun) -> list[dict[str, str]]:
     tiles.append({"label": "Cases × repetitions", "value": f"{run.dataset_size} × {run.reps}"})
     if run.kind != "live":
         return tiles
+    total = {"label": "Total cost", "value": f"${metrics.cost_total_usd:.6f}"}
+    if metrics.cost_errors_usd:
+        total["detail"] = f"${metrics.cost_errors_usd:.6f} of it on errors"
+    tiles.append(total)
     if metrics.cost_mean_usd is not None:
         tiles.append({"label": "Cost per case", "value": f"${metrics.cost_mean_usd:.6f}"})
     for label, value in (
@@ -78,7 +86,8 @@ def _accuracy(run: EvalRun) -> dict[str, Any]:
             "label": label,
             "value": percent(got.value),
             "detail": (
-                f"{got.correct} of {got.n} correct · 95% interval {_interval(got)} · "
+                f"{got.correct} of {got.n} correct · 95% interval over {got.cases} cases "
+                f"{_interval(got)} · "
                 f"majority baseline {percent(baseline)}"
             ),
         }
@@ -97,20 +106,24 @@ def _accuracy(run: EvalRun) -> dict[str, Any]:
 
 def _matrix(run: EvalRun) -> dict[str, Any]:
     keys = get_args(Urgency)
-    matrix = confusion_matrix(run.metrics.urgency_confusion, keys)
+    matrix = confusion_matrix(run.metrics.urgency_confusion, keys, MATRIX_COLUMNS)
     total = sum(cell.count for cell in matrix.cells)
     agreeing = sum(cell.count for cell in matrix.cells if cell.expected == cell.answered)
+    unanswered = sum(cell.count for cell in matrix.cells if cell.answered == NO_ANSWER)
     return {
         "chart": matrix,
         "urgencies": keys,
+        # "no answer" is wider than a column: the chart says "none" and its key explains it.
+        "columns": [(name, "none" if name == NO_ANSWER else name) for name in MATRIX_COLUMNS],
+        "headers": [COLUMN_LABELS[name] for name in MATRIX_COLUMNS],
         "rows": [
             [expected, *(str(c.count) for c in matrix.cells if c.expected == expected)]
             for expected in keys
         ],
         "total": total,
         "summary": (
-            f"Urgency confusion matrix. {_answerer(run)}: {agreeing} of {total} answered case "
-            "runs have the expected urgency."
+            f"Urgency confusion matrix. {_answerer(run)}: {agreeing} of {total} case runs "
+            f"have the expected urgency and {unanswered} got no usable answer."
         ),
     }
 
@@ -126,7 +139,7 @@ def _tables(run: EvalRun) -> dict[str, Any]:
         "categories": [
             [
                 category.replace("_", " "),
-                str(metrics.by_category[category][FIELDS[0]].n),
+                str(metrics.by_category[category][FIELDS[0]].cases),
                 *(percent(metrics.by_category[category][name].value) for name in FIELDS),
             ]
             for category in get_args(Category)
@@ -178,4 +191,5 @@ def page_context(reports: list[PublishedReport], shown: PublishedReport | None) 
         "headline": live_headline(report.date, first, "×") if live else None,
         "incomplete": first.incomplete_reason if live and not first.complete else None,
         "sections": [_section(run) for run in report.runs],
+        "all_correct_note": ALL_CORRECT_NOTE,
     }

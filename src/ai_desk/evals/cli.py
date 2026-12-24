@@ -4,41 +4,48 @@ import argparse
 import asyncio
 import os
 import sys
-from collections.abc import AsyncGenerator, Callable
-from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from collections.abc import Callable
+from contextlib import AbstractAsyncContextManager
 from datetime import UTC, date, datetime, time
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from uuid import uuid4
 
 import httpx2
 from anthropic import AsyncAnthropic
 
 from ai_desk.claude import create_client
 from ai_desk.config import Settings
-from ai_desk.evals.baselines import null_client_for, oracle_client_for
+from ai_desk.evals.baselines import (
+    null_client_for,
+    oracle_client_for,
+    recorded_client_for,
+    wrong_client_for,
+)
 from ai_desk.evals.dataset import EvalCase, dataset_path, evals_dir, load_dataset
 from ai_desk.evals.gate import baseline_from, check, load_baseline
-from ai_desk.evals.metrics import FIELDS, Metrics, compute_metrics
-from ai_desk.evals.publish import build_report, write_report
-from ai_desk.evals.recordings import has_recordings, load_recording, save_recording
+from ai_desk.evals.metrics import (
+    FIELDS,
+    Metrics,
+    compute_metrics,
+    majority_baseline,
+    majority_labels,
+)
+from ai_desk.evals.publish import RUN_KINDS, build_report, write_report
+from ai_desk.evals.recordings import (
+    audit,
+    has_recordings,
+    remove_other_recordings,
+    save_recording,
+)
 from ai_desk.evals.report import EvalRun, RunKind, write_run
 from ai_desk.evals.runner import CaseClient, ClientFor, observed_client, run_eval, utc_now
-from ai_desk.replay import RecordingTransport, ReplayTransport, replay_client
+from ai_desk.replay import RecordingTransport
 from ai_desk.triage.agent import reservation_usd
 from ai_desk.triage.directory import FixtureDirectory
 
 # Replayed and synthetic runs have no settings to read: they use the service's default.
 DEFAULT_MODEL: str = Settings.model_fields["anthropic_model"].default
-
-
-def _replay_client_for(recordings: Path, model: str) -> ClientFor:
-    @asynccontextmanager
-    async def client_for(case: EvalCase, rep: int) -> AsyncGenerator[CaseClient]:
-        transport = ReplayTransport(load_recording(recordings, case, model))
-        async with observed_client(transport, replay_client) as observed:
-            yield observed
-
-    return client_for
 
 
 def _run(
@@ -71,8 +78,10 @@ def _offline_run(
         client_for = oracle_client_for(DEFAULT_MODEL)
     elif kind == "null":
         client_for = null_client_for(cases, DEFAULT_MODEL)
+    elif kind == "wrong":
+        client_for = wrong_client_for(DEFAULT_MODEL)
     else:
-        client_for = _replay_client_for(evals_dir() / "recordings", DEFAULT_MODEL)
+        client_for = recorded_client_for(evals_dir() / "recordings")
     return _run(cases, kind, client_for, now=now)
 
 
@@ -103,17 +112,33 @@ def _print_errors(run: EvalRun) -> None:
         print(f"  {error.case_id}: {error.code} ({error.detail})")
 
 
+def _known_scores(cases: list[EvalCase]) -> dict[RunKind, dict[str, float | None]]:
+    """What each synthetic system has to score, without asking the grader."""
+    names = (*FIELDS, "all_correct")
+    answer = majority_labels(cases)
+    matching = sum(
+        c.expected.category == answer.category
+        and c.expected.urgency == answer.urgency
+        and c.expected.needs_human == answer.needs_human
+        and answer.suggested_action in c.expected.suggested_action
+        for c in cases
+    )
+    return {
+        "oracle": dict.fromkeys(names, 1.0),
+        "null": majority_baseline(cases) | {"all_correct": round(matching / len(cases), 6)},
+        "wrong": dict.fromkeys(names, 0.0),
+    }
+
+
 def _self_check(cases: list[EvalCase]) -> list[str]:
     failures: list[str] = []
-    oracle = _offline_run(cases, "oracle")
-    null = _offline_run(cases, "null")
-    for name in (*FIELDS, "all_correct"):
-        for run, expected in ((oracle, 1.0), (null, null.metrics.majority_baseline[name])):
-            metrics = run.metrics
+    for kind, scores in _known_scores(cases).items():
+        metrics = _offline_run(cases, kind).metrics
+        for name, expected in scores.items():
             got = metrics.all_correct if name == "all_correct" else metrics.accuracy[name]
             if got.value != expected or got.n != len(cases):
                 failures.append(
-                    f"{run.kind} {name}: {got.value} over {got.n} cases, expected {expected}"
+                    f"{kind} {name}: {got.value} over {got.n} cases, expected {expected}"
                 )
     return failures
 
@@ -126,25 +151,36 @@ def _check() -> int:
         print("Self-check failed:", *failures, sep="\n  ")
         return 1
     print(
-        f"Self-check passed on {len(cases)} cases: oracle scores 1.0 and null scores the "
-        "majority-class baseline."
+        f"Self-check passed on {len(cases)} cases: oracle scores 1.0, null scores the "
+        "majority-class baseline and the deliberately wrong answerer scores 0."
     )
 
     baseline = load_baseline(evals_dir() / "baseline.json")
     if baseline.kind == "none":
         print("No live baseline exists: self-check only, no accuracy or cost is compared.")
-    if not has_recordings(evals_dir() / "recordings"):
+    directory = evals_dir() / "recordings"
+    if not has_recordings(directory):
         if baseline.kind == "live":
             print("FAIL: there is a live baseline but no recordings to hold against it.")
             return 1
         return 0
 
+    problems = audit(directory)
+    if problems:
+        print("FAIL: the recordings cannot be used:", *problems, sep="\n  ")
+        return 1
     replay = _offline_run(cases, "replay")
     print("Replay of the recordings:", _summary(replay.metrics), sep="\n")
     _print_errors(replay)
     regressions = check(replay.metrics, baseline)
     for regression in regressions:
         print(f"REGRESSION {regression.metric}: {regression.message}")
+    if baseline.kind == "none":
+        print(
+            "FAIL: there are recordings and evals/baseline.json is of kind none: a baseline "
+            "must be committed with the recordings."
+        )
+        return 1
     if regressions:
         return 1
     print("No regression.")
@@ -166,7 +202,8 @@ def _write_selfcheck(on: date, out: Path) -> int:
     cases = load_dataset(dataset_path())
     # Stamped from the date, so that the same inputs give the same bytes.
     midnight = datetime.combine(on, time(), UTC)
-    runs = [_offline_run(cases, kind, lambda: midnight) for kind in ("oracle", "null")]
+    kinds = RUN_KINDS["selfcheck"]
+    runs = [_offline_run(cases, kind, lambda: midnight) for kind in kinds]
     if not all(run.complete for run in runs):
         for run in runs:
             _print_errors(run)
@@ -215,6 +252,20 @@ async def _live_run(
     return run, recorders
 
 
+def _record(cases: list[EvalCase], run: EvalRun, recorders: dict[str, RecordingTransport]) -> None:
+    """All of the cases or none: a partial pass would sit beside files of an older one."""
+    if not run.complete:
+        print("Nothing recorded: the run is incomplete.")
+        return
+    directory = evals_dir() / "recordings"
+    run_id = uuid4().hex
+    for case in cases:
+        save_recording(directory, case, recorders[case.id].interactions, run_id=run_id)
+    for name in remove_other_recordings(directory, cases):
+        print(f"Removed {name}: no such case.")
+    print(f"Recorded {len(cases)} cases.")
+
+
 def _live(args: argparse.Namespace, live_transport: httpx2.AsyncBaseTransport | None) -> int:
     if not os.environ.get("ANTHROPIC_API_KEY"):
         print("ANTHROPIC_API_KEY is not set: a live run needs it.", file=sys.stderr)
@@ -250,12 +301,7 @@ def _live(args: argparse.Namespace, live_transport: httpx2.AsyncBaseTransport | 
     # The recordings replay the first rep, so the baseline is made of that rep alone.
     first = [row for row in run.rows if row.rep == 1]
     if args.record:
-        for case in cases:
-            if any(row.case_id == case.id for row in first):
-                save_recording(
-                    evals_dir() / "recordings", case, model, recorders[case.id].interactions
-                )
-        print(f"Recorded {len(first)} of {len(cases)} cases.")
+        _record(cases, run, recorders)
     if not run.complete:
         print(f"The run is incomplete ({run.incomplete_reason}): do not use it as a baseline.")
         return 1
@@ -289,7 +335,7 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check", help="the CI gate: no network, no key")
     run = commands.add_parser("run", help="write a run without calling the API")
-    run.add_argument("--kind", choices=("oracle", "null", "replay"), required=True)
+    run.add_argument("--kind", choices=("oracle", "null", "wrong", "replay"), required=True)
     run.add_argument("--out", type=Path, required=True)
     report = commands.add_parser("report", help="write a report to publish, without the API")
     report.add_argument("--kind", choices=("selfcheck",), required=True)

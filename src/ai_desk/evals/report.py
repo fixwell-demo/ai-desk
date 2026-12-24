@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from ai_desk.evals.metrics import Metrics
 from ai_desk.evals.rows import EvalRow, RunError
 
-RunKind = Literal["live", "replay", "oracle", "null"]
+RunKind = Literal["live", "replay", "oracle", "null", "wrong"]
 
 
 class EvalRun(BaseModel):
@@ -20,7 +20,7 @@ class EvalRun(BaseModel):
     max_tokens: int
     dataset_digest: str
     dataset_size: int
-    prompt_fingerprint: str
+    prompt_fingerprint: str | None
     reps: int
     started_at: datetime
     finished_at: datetime

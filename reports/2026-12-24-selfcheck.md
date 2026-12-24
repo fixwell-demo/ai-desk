@@ -1,22 +1,30 @@
-Pipeline self-check: no model was called. The reference answers and a majority-class answerer were sent through the full pipeline.
+Pipeline self-check: no model was called. Three synthetic answerers were sent through the full pipeline: the reference answers, a majority-class one and a deliberately wrong one.
 
 # Triage evaluation, 2026-12-24
 
-Dataset: 43 cases, digest `2cdc6861ab3cbb5d11e336da021a1b3069809714c42364e0f88229f61d3dbc29`.
+Dataset: 48 cases, digest `93ae61f39b27023a644d79be568a0c841065710be9266c447ac124e28a0324d8`.
 
 ## Reference answers (oracle)
 
-| Label | Accuracy | Correct | 95% interval | Majority baseline |
+| Label | Accuracy | Correct | Cases | 95% interval over cases | Majority baseline |
+| --- | --- | --- | --- | --- | --- |
+| Category | 100% | 48/48 | 48 | 92.6% to 100% | 31.2% |
+| Urgency | 100% | 48/48 | 48 | 92.6% to 100% | 52.1% |
+| Needs a person | 100% | 48/48 | 48 | 92.6% to 100% | 56.2% |
+| Suggested action | 100% | 48/48 | 48 | 92.6% to 100% | 35.4% |
+| All four labels | 100% | 48/48 | 48 | 92.6% to 100% | n/a |
+
+No majority baseline for all four labels together: no single constant answer is a sensible baseline for all of them at once.
+
+| Expected urgency \ answered | emergency | urgent | routine | no answer |
 | --- | --- | --- | --- | --- |
-| Category | 100% | 43/43 | 91.8% to 100% | 27.9% |
-| Urgency | 100% | 43/43 | 91.8% to 100% | 53.5% |
-| Needs a person | 100% | 43/43 | 91.8% to 100% | 55.8% |
-| Suggested action | 100% | 43/43 | 91.8% to 100% | 34.9% |
-| All four labels | 100% | 43/43 | 91.8% to 100% | 0% |
+| emergency | 11 | 0 | 0 | 0 |
+| urgent | 0 | 12 | 0 | 0 |
+| routine | 0 | 0 | 25 | 0 |
 
 | Row class | Count |
 | --- | --- |
-| Scored | 43 |
+| Scored | 48 |
 | Invalid output | 0 |
 | Too many turns | 0 |
 | Schema failed | 0 |
@@ -26,17 +34,53 @@ Dataset: 43 cases, digest `2cdc6861ab3cbb5d11e336da021a1b3069809714c42364e0f8822
 
 ## Majority-class answerer (null baseline)
 
-| Label | Accuracy | Correct | 95% interval | Majority baseline |
+| Label | Accuracy | Correct | Cases | 95% interval over cases | Majority baseline |
+| --- | --- | --- | --- | --- | --- |
+| Category | 31.2% | 15/48 | 48 | 19.9% to 45.3% | 31.2% |
+| Urgency | 52.1% | 25/48 | 48 | 38.3% to 65.5% | 52.1% |
+| Needs a person | 56.2% | 27/48 | 48 | 42.3% to 69.3% | 56.2% |
+| Suggested action | 35.4% | 17/48 | 48 | 23.4% to 49.6% | 35.4% |
+| All four labels | 0% | 0/48 | 48 | 0% to 7.4% | n/a |
+
+No majority baseline for all four labels together: no single constant answer is a sensible baseline for all of them at once.
+
+| Expected urgency \ answered | emergency | urgent | routine | no answer |
 | --- | --- | --- | --- | --- |
-| Category | 27.9% | 12/43 | 16.7% to 42.7% | 27.9% |
-| Urgency | 53.5% | 23/43 | 38.9% to 67.5% | 53.5% |
-| Needs a person | 55.8% | 24/43 | 41.1% to 69.6% | 55.8% |
-| Suggested action | 34.9% | 15/43 | 22.4% to 49.8% | 34.9% |
-| All four labels | 0% | 0/43 | 0% to 8.2% | 0% |
+| emergency | 0 | 0 | 11 | 0 |
+| urgent | 0 | 0 | 12 | 0 |
+| routine | 0 | 0 | 25 | 0 |
 
 | Row class | Count |
 | --- | --- |
-| Scored | 43 |
+| Scored | 48 |
+| Invalid output | 0 |
+| Too many turns | 0 |
+| Schema failed | 0 |
+| Refused | 0 |
+| Truncated | 0 |
+| Infrastructure errors | 0 |
+
+## Deliberately wrong answerer
+
+| Label | Accuracy | Correct | Cases | 95% interval over cases | Majority baseline |
+| --- | --- | --- | --- | --- | --- |
+| Category | 0% | 0/48 | 48 | 0% to 7.4% | 31.2% |
+| Urgency | 0% | 0/48 | 48 | 0% to 7.4% | 52.1% |
+| Needs a person | 0% | 0/48 | 48 | 0% to 7.4% | 56.2% |
+| Suggested action | 0% | 0/48 | 48 | 0% to 7.4% | 35.4% |
+| All four labels | 0% | 0/48 | 48 | 0% to 7.4% | n/a |
+
+No majority baseline for all four labels together: no single constant answer is a sensible baseline for all of them at once.
+
+| Expected urgency \ answered | emergency | urgent | routine | no answer |
+| --- | --- | --- | --- | --- |
+| emergency | 0 | 11 | 0 | 0 |
+| urgent | 12 | 0 | 0 | 0 |
+| routine | 25 | 0 | 0 | 0 |
+
+| Row class | Count |
+| --- | --- |
+| Scored | 48 |
 | Invalid output | 0 |
 | Too many turns | 0 |
 | Schema failed | 0 |
