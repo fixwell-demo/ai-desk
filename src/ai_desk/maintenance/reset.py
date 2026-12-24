@@ -3,6 +3,7 @@
 import logging
 import os
 import re
+import time
 from dataclasses import dataclass
 from datetime import timedelta
 from pathlib import Path
@@ -24,6 +25,10 @@ logger = logging.getLogger(__name__)
 DEFAULT_KEEP_DAYS = 30
 # A younger pending run may still be in flight.
 IN_FLIGHT = timedelta(days=1)
+# An upload's file is written before its row is committed, so one this young may have no row
+# yet. It is never removed, nor is the run of an upload that young stamped as removed: the
+# next night takes both.
+JUST_WRITTEN = timedelta(minutes=10)
 # Only names the app gives to what it stores. Anything else is left alone, so that a wrong
 # UPLOAD_DIR cannot cost somebody their files.
 _ID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
@@ -63,6 +68,7 @@ def _remove_uploads(engine: Engine, directory: Path) -> int:
                 ExtractionRun.file_id.is_not(None),
                 ExtractionRun.file_deleted_at.is_(None),
                 ~_in_flight(ExtractionRun),
+                ExtractionRun.created_at <= func.now() - JUST_WRITTEN,
             )
             .values(file_deleted_at=func.now())
         )
@@ -75,12 +81,15 @@ def _remove_uploads(engine: Engine, directory: Path) -> int:
             )
         )
     removed = failed = 0
+    written_before = time.time() - JUST_WRITTEN.total_seconds()
     with os.scandir(directory) as entries:
         for entry in entries:
             name = _OWN_NAME.fullmatch(entry.name)
             if not name or (name["id"] and UUID(name["id"]) in kept):
                 continue
             try:
+                if entry.stat(follow_symlinks=False).st_mtime > written_before:
+                    continue
                 # Removes a link itself, never what it points at.
                 Path(entry.path).unlink(missing_ok=True)
                 removed += 1

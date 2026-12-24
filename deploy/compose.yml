@@ -24,7 +24,8 @@ services:
         condition: service_completed_successfully
     # Listed one by one, so that the container gets these from .env and nothing else.
     # Empty means not set: that feature is off, or has its default. The database passwords
-    # and IP_HASH_SECRET are required: the deploy fails and names the one that is missing.
+    # and IP_HASH_SECRET are required: without one the deploy fails. `migrate` prints which,
+    # but its output is gone once the server has rolled back: see README.md beside this file.
     environment:
       APP_ENV: production
       PUBLIC_HOSTS: ai.fixwelldemo.com
@@ -107,6 +108,8 @@ services:
       # The logins to make, with their passwords.
       DATABASE_URL: postgresql+psycopg://ai_desk_app:${APP_DB_PASSWORD:-}@db:5432/ai_desk
       MCP_DB_READONLY_URL: postgresql+psycopg://ai_desk_mcp:${MCP_DB_PASSWORD:-}@db:5432/ai_desk
+      # "yes" or empty, never the secret: so that a missing one fails here with the others.
+      IP_HASH_SECRET_SET: ${IP_HASH_SECRET:+yes}
     # The image's check asks the web server, which this service does not run.
     healthcheck:
       disable: true

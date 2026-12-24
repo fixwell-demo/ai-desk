@@ -18,6 +18,8 @@ if [ -n "$admin_url" ]; then
     case "$admin_url" in *:@*) missing POSTGRES_PASSWORD ;; esac
     case "${DATABASE_URL:-}" in *:@*) missing APP_DB_PASSWORD ;; esac
     case "${MCP_DB_READONLY_URL:-}" in *:@*) missing MCP_DB_PASSWORD ;; esac
+    # The app's secret, which these steps do not get: only whether it has a value.
+    [ -n "${IP_HASH_SECRET_SET:-}" ] || missing IP_HASH_SECRET
 fi
 
 as_admin() {

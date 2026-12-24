@@ -23,18 +23,34 @@ Before the app starts, `migrate` applies the migrations, seeds the examples and 
 database logins (`docker/migrate.sh`), all as the database admin. The app starts only when it
 has succeeded, and only ever holds a login that may read and change rows: the admin's password
 reaches `db`, `migrate` and `reset`, never `ai-desk`. A step that fails, the MCP login
-included, fails the deploy, and `docker compose logs migrate` says which.
+included, fails the deploy.
 
-One step on GitHub is manual and needed once: after the first push of the image, set the
-package `ai-desk` to **public** (package settings, "Change visibility"). The server pulls
-without credentials, so the first deploy fails until then; run the job again afterwards.
+`migrate` prints what failed (for a required variable without a value, its name) while it runs.
+That output is gone after the rollback, which removes the failed containers: the job log and the
+server's journal only say that `migrate` did not complete, or that the app did not turn healthy.
+
+## Before the first deploy
+
+1. Give the four required variables a value in `/opt/fixwell/ai-desk/.env`:
+   `POSTGRES_PASSWORD`, `APP_DB_PASSWORD`, `MCP_DB_PASSWORD`, `IP_HASH_SECRET`
+   (see [the table](#variables-on-the-server)).
+2. Check that all four have one, without printing them. The answer is `4`:
+
+   ```sh
+   sudo grep -cE '^(POSTGRES_PASSWORD|APP_DB_PASSWORD|MCP_DB_PASSWORD|IP_HASH_SECRET)=.+' /opt/fixwell/ai-desk/.env
+   ```
+3. After the first push of the image, set the package `ai-desk` to **public** (package settings,
+   "Change visibility"). The server pulls without credentials, so the deploy fails until then.
+4. Run the deploy job again: on the run of the last push to `main`, "Re-run failed jobs", or
+   `gh run rerun <run id> --failed`.
 
 ## Rollback
 
 The server's rollback puts the previous image and `compose.yml` back. It does not undo what the
 failed version did to the database: the schema stays at the newer revision, as does any data
 written under it. `migrate` of the older image sees a revision it does not know, says so, and
-leaves the schema alone. The older code then has to work with the newer schema, so migrations
+leaves the schema alone, provided every table and column the image expects is there. If one is
+not, it fails and names it. The older code then has to work with the newer schema, so migrations
 must be additive to be rolled back safely (new tables, and new columns that are optional or have
 a default); drop or rename only once no version that could be rolled back to still uses the old
 shape. The other steps of `migrate` still run, and one that cannot work with the newer schema
@@ -65,7 +81,8 @@ The three database passwords go into URLs, so they may hold only letters, digits
 
 ## Nightly reset
 
-At 03:00 UTC the server runs the `reset` service. It deletes every uploaded file, removes the
+At 03:00 UTC the server runs the `reset` service. It deletes the uploaded files (one written in
+the last ten minutes may still be being stored, and waits for the next night), removes the
 approval items that are not examples, puts the examples and both fictional companies back, and
 deletes runs older than 30 days. Newer runs stay, because the daily budget and the
 per-visitor limit are counted from them. A pending run less than a day old is left alone.

@@ -73,7 +73,7 @@ def test_a_database_at_head_is_left_as_it_is(
 def test_a_database_that_is_behind_is_upgraded(engine: Engine) -> None:
     main(["migrate"])
     with engine.begin() as connection:
-        # As migration 0003 left it: 0004 added this table and nothing else.
+        # As before 0004, which added this table. 0005 only revokes: running it again is harmless.
         connection.execute(text("DROP TABLE extraction_runs"))
     stamp(engine, "0003")
 
@@ -99,3 +99,34 @@ def test_a_database_that_is_ahead_is_not_touched(
     assert capsys.readouterr().out == (
         f"The database is at revision {NEWER}, which this version does not know: not migrating.\n"
     )
+
+
+@pytest.mark.parametrize(
+    ("statement", "named"),
+    [
+        ("DROP TABLE extraction_runs", "table extraction_runs"),
+        ("ALTER TABLE tenants DROP COLUMN slug", "column tenants.slug"),
+    ],
+)
+def test_an_unknown_revision_does_not_hide_a_missing_part(
+    engine: Engine, capsys: pytest.CaptureFixture[str], statement: str, named: str
+) -> None:
+    """A migration reverted and replaced: the revision is unknown, and the schema is behind."""
+    main(["migrate"])
+    with engine.begin() as connection:
+        connection.execute(text(statement))
+    stamp(engine, NEWER)
+    capsys.readouterr()
+
+    with pytest.raises(SystemExit) as raised:
+        main(["migrate"])
+
+    assert raised.value.code == 1
+    out, err = capsys.readouterr()
+    assert out == ""
+    # Alembic logs to stderr too, once something in this process has configured logging.
+    assert [line for line in err.splitlines() if not line.startswith("INFO ")] == [
+        f"Not migrated: the database is at revision {NEWER}, which this version does not know, "
+        f"and it lacks {named}."
+    ]
+    assert revision(engine) == NEWER

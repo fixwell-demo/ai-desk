@@ -54,6 +54,8 @@ TRAEFIK_LABELS = (
 )
 SECRET_NAME = re.compile(r"SECRET|PASSWORD|TOKEN|KEY")
 FROM_ENV = re.compile(r"\$\{[A-Z_]+:-\}")
+# "yes" when the variable has a value, so never the value.
+PRESENCE = re.compile(r"\$\{[A-Z_]+:\+yes\}")
 URL_PASSWORD = re.compile(r"://[^:/@]+:(?P<password>[^@]*)@")
 
 
@@ -152,7 +154,10 @@ def test_the_database_is_prepared_once_before_the_app(compose: dict[str, Any]) -
         "ADMIN_DATABASE_URL",
         "DATABASE_URL",
         "MCP_DB_READONLY_URL",
+        "IP_HASH_SECRET_SET",
     }
+    # Told that the app's secret is there, without being given it.
+    assert migrate["environment"]["IP_HASH_SECRET_SET"] == "${IP_HASH_SECRET:+yes}"  # noqa: S105
     # The image's check asks the web server, which this service does not run: a slow
     # migration must not be reported as unhealthy while it works.
     assert migrate["healthcheck"] == {"disable": True}
@@ -176,7 +181,7 @@ def test_no_value_in_the_file_is_a_secret(compose: dict[str, Any]) -> None:
         for name, value in service.get("environment", {}).items():
             if url := URL_PASSWORD.search(value):
                 assert FROM_ENV.fullmatch(url["password"]), name
-            elif SECRET_NAME.search(name):
+            elif SECRET_NAME.search(name) and not PRESENCE.fullmatch(value):
                 assert FROM_ENV.fullmatch(value), name
 
 
@@ -186,6 +191,15 @@ def test_only_the_tag_is_required_to_resolve_the_file() -> None:
         "IMAGE_TAG",
         "IMAGE_TAG",
     ]
+
+
+def test_every_action_is_pinned_to_a_commit() -> None:
+    workflow = (COMPOSE.parents[1] / ".github" / "workflows" / "ci.yml").read_text("utf-8")
+    used = re.findall(r"uses: (.+)", workflow)
+
+    assert used
+    for action in used:
+        assert re.fullmatch(r"[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+", action), action
 
 
 def test_only_the_publishing_job_may_write_packages() -> None:

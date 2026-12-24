@@ -1,5 +1,6 @@
 """The nightly reset: what it puts back, what it removes and what it must keep."""
 
+import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -18,6 +19,8 @@ from ai_desk.models import ApprovalItem, Customer, ExtractionRun, Tenant, Triage
 pytestmark = pytest.mark.integration
 
 OLD = timedelta(days=31)
+# Older than the reset's grace for files being written.
+SETTLED = timedelta(hours=1)
 RECENT = timedelta(days=29)
 
 
@@ -32,6 +35,13 @@ def uploads(tmp_path: Path) -> Path:
     directory = tmp_path / "uploads"
     directory.mkdir()
     return directory
+
+
+def make_file(path: Path, age: timedelta, content: bytes = b"made up") -> Path:
+    path.write_bytes(content)
+    written = (datetime.now(UTC) - age).timestamp()
+    os.utime(path, (written, written))
+    return path
 
 
 def add_triage(engine: Engine, age: timedelta, status: str = "error") -> UUID:
@@ -56,7 +66,7 @@ def add_extraction(
     file_id = uuid4() if directory else None
     path = directory / f"{file_id}.png" if directory else None
     if path:
-        path.write_bytes(b"made up")
+        make_file(path, age)
     run = ExtractionRun(
         created_at=datetime.now(UTC) - age,
         file_id=file_id,
@@ -101,12 +111,12 @@ def stamped(engine: Engine, run_id: UUID) -> bool:
 
 
 def test_uploads_are_removed_and_their_rows_stamped(engine: Engine, uploads: Path) -> None:
-    run_id, path = add_extraction(engine, timedelta(minutes=1), directory=uploads)
+    run_id, path = add_extraction(engine, SETTLED, directory=uploads)
     orphan = uploads / f"{uuid4()}.pdf"
     half_written = uploads / f".{uuid4()}.tmp"
     foreign = uploads / "notes.txt"
     for file in (orphan, half_written, foreign):
-        file.write_bytes(b"x")
+        make_file(file, SETTLED, b"x")
 
     done = reset(engine, uploads)
 
@@ -115,6 +125,22 @@ def test_uploads_are_removed_and_their_rows_stamped(engine: Engine, uploads: Pat
     assert ids(engine, ExtractionRun) == {run_id}
     assert [entry.name for entry in uploads.iterdir()] == ["notes.txt"]
     assert done.uploads == 3
+
+
+def test_a_file_just_written_is_left_for_the_next_night(engine: Engine, uploads: Path) -> None:
+    # An upload being stored: its file is there, its row may not be yet.
+    fresh = make_file(uploads / f"{uuid4()}.png", timedelta(minutes=9))
+    half_written = make_file(uploads / f".{uuid4()}.tmp", timedelta())
+    old = make_file(uploads / f"{uuid4()}.png", timedelta(minutes=11))
+    run_id, kept = add_extraction(engine, timedelta(minutes=1), directory=uploads)
+
+    done = reset(engine, uploads)
+
+    assert kept and kept.exists()
+    assert not stamped(engine, run_id)
+    assert fresh.exists() and half_written.exists()
+    assert not old.exists()
+    assert done.uploads == 1
 
 
 def test_queue_and_companies_are_the_fixtures_again(engine: Engine, uploads: Path) -> None:

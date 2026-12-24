@@ -172,6 +172,10 @@ def test_it_is_an_ordinary_login(admin: Engine, url: str) -> None:
         ("COPY tenants TO PROGRAM 'cat'", errors.InsufficientPrivilege),
         ("CREATE ROLE ai_desk_app_test_other", errors.InsufficientPrivilege),
         ("CREATE DATABASE ai_desk_app_test_other", errors.InsufficientPrivilege),
+        # A large object would make the login an owner, which the command then refuses.
+        ("SELECT lo_create(0)", errors.InsufficientPrivilege),
+        ("SELECT lo_creat(-1)", errors.InsufficientPrivilege),
+        ("SELECT lo_from_bytea(0, 'x')", errors.InsufficientPrivilege),
     ],
 )
 def test_the_login_is_refused(login: Engine, statement: str, error: type[psycopg.Error]) -> None:
@@ -179,6 +183,14 @@ def test_the_login_is_refused(login: Engine, statement: str, error: type[psycopg
 
 
 # 2. Running the command again
+
+
+def test_after_trying_for_a_large_object_it_is_still_accepted(
+    admin: Engine, url: str, login: Engine
+) -> None:
+    refused(login, "SELECT lo_create(0)", errors.InsufficientPrivilege)
+
+    assert ensure_app_role(admin, url) == ROLE
 
 
 def test_again_changes_nothing(admin: Engine, url: str) -> None:

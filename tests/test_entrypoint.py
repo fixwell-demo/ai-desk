@@ -90,7 +90,13 @@ ADMIN = "postgresql+psycopg://admin:admin-pw@db/d"
 APP = "postgresql+psycopg://app:app-pw@db/d"
 MCP = "postgresql+psycopg://mcp:mcp-pw@db/d"
 # All that the `migrate` service is given.
-PRODUCTION = {"ADMIN_DATABASE_URL": ADMIN, "DATABASE_URL": APP, "MCP_DB_READONLY_URL": MCP}
+PRODUCTION = {
+    "ADMIN_DATABASE_URL": ADMIN,
+    "DATABASE_URL": APP,
+    "MCP_DB_READONLY_URL": MCP,
+    # Whether the app's secret has a value, not the value.
+    "IP_HASH_SECRET_SET": "yes",
+}
 PRODUCTION_STEPS = [*STEPS[:4], "python -m ai_desk.dbroles ensure-app-role"]
 
 
@@ -151,9 +157,10 @@ def test_in_production_any_failed_step_fails_the_migration(
         ("ADMIN_DATABASE_URL", "postgresql+psycopg://admin:@db/d", "POSTGRES_PASSWORD"),
         ("DATABASE_URL", "postgresql+psycopg://app:@db/d", "APP_DB_PASSWORD"),
         ("MCP_DB_READONLY_URL", "postgresql+psycopg://mcp:@db/d", "MCP_DB_PASSWORD"),
+        ("IP_HASH_SECRET_SET", "", "IP_HASH_SECRET"),
     ],
 )
-def test_in_production_a_missing_password_is_named_and_nothing_else(
+def test_in_production_a_missing_secret_is_named_and_nothing_else(
     tmp_path: Path, variable: str, value: str, named: str
 ) -> None:
     done, calls = migrate(tmp_path, **(PRODUCTION | {variable: value}))

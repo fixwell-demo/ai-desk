@@ -1,5 +1,5 @@
 """`python -m ai_desk.maintenance migrate` and `python -m ai_desk.maintenance reset
-[--keep-days 30]`, which exits 1 when it cannot."""
+[--keep-days 30]`. Both exit 1 when they cannot."""
 
 import argparse
 import sys
@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from sqlalchemy import create_engine
 
 from ai_desk.config import get_settings
-from ai_desk.maintenance.migrate import migrate
+from ai_desk.maintenance.migrate import SchemaIncomplete, migrate
 from ai_desk.maintenance.reset import DEFAULT_KEEP_DAYS, ResetError, reset
 
 
@@ -24,7 +24,11 @@ def main(argv: Sequence[str] | None = None) -> None:
         parser.error("--keep-days must not be negative")
     settings = get_settings()
     if args.command == "migrate":
-        migrate(settings.database_url)
+        try:
+            migrate(settings.database_url)
+        except SchemaIncomplete as error:
+            print(f"Not migrated: {error}.", file=sys.stderr)
+            raise SystemExit(1) from None
         return
     engine = create_engine(settings.database_url)
     try:
