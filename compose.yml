@@ -1,0 +1,35 @@
+# Local development only.
+name: fixwell-ai-desk
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ai_desk
+      POSTGRES_DB: ai_desk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${DB_PORT:-54360}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP, so the temporary server used during first initialisation does not count.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ai_desk", "-d", "ai_desk"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    command: ["/app/docker/entrypoint.sh"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://ai_desk:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/ai_desk
+      APP_ENV: local
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-8600}:8000"
+
+volumes:
+  db-data:

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% set features = [
+  "LLM evaluation suite: accuracy, cost per task, regression gate",
+  "Triage agent with tools and a human approval step",
+  "MCP server with a read-only, least-privilege database role",
+  "Prompt-injection test set and its results",
+  "Photos and PDFs extracted into validated JSON",
+  "Voice receptionist in the browser with barge-in",
+  "Per-visitor and daily spend caps with replay fallback",
+] %}
+
+{% block content %}
+<h1>Fixwell AI desk</h1>
+<p>AI features for the fictional Fixwell Home Services: inquiry triage with human approval, an evaluation suite, an MCP server, document extraction and a voice receptionist.</p>
+
+<h2>Features</h2>
+<ul class="features">
+  {% for feature in features %}
+  <li><span>{{ feature }}</span> <span class="status">planned</span></li>
+  {% endfor %}
+</ul>
+{% endblock %}

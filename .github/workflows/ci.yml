@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ai_desk
+          POSTGRES_DB: ai_desk
+          # Throwaway database that lives only for this job.
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U ai_desk -d ai_desk"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://ai_desk:ci-only-password@localhost:5432/ai_desk
+      APP_ENV: test
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pyright
+      - run: uv run alembic upgrade head
+      - run: uv run pytest
+      - name: Dependency audit
+        run: |
+          uv export --frozen --all-groups --no-emit-project --quiet -o "$RUNNER_TEMP/requirements.txt"
+          uv run pip-audit --require-hashes --disable-pip -r "$RUNNER_TEMP/requirements.txt"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: docker build -t ai-desk:ci .
+      - name: Start the image and wait for its health check
+        run: |
+          docker run -d --name ai-desk -e APP_ENV=test \
+            -e DATABASE_URL=postgresql+psycopg://ci:ci@127.0.0.1:1/ci ai-desk:ci
+          for attempt in $(seq 1 30); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' ai-desk)
+            [ "$status" = healthy ] && exit 0
+            sleep 2
+          done
+          docker logs ai-desk
+          exit 1
