@@ -1,0 +1,206 @@
+[
+  {
+    "id": "subcontractor-invoice",
+    "label": "Subcontractor invoice",
+    "file": "subcontractor-invoice.png",
+    "media_type": "image/png",
+    "pages": 1,
+    "stored_run": {
+      "source": "example",
+      "result": {
+        "document_type": "invoice",
+        "vendor_name": "Kestrel Quay Plumbing",
+        "document_number": "KQP-0417",
+        "customer_name": "Fixwell Home Services",
+        "job_reference": "FX-J-0382",
+        "issue_date": "2026-12-02",
+        "due_date": "2026-12-16",
+        "currency": "USD",
+        "subtotal": "262.00",
+        "tax": "52.40",
+        "total": "314.40",
+        "line_items": [
+          {
+            "description": "Call-out, Lantern Court",
+            "quantity": "1",
+            "unit_price": "45.00",
+            "amount": "45.00"
+          },
+          {
+            "description": "Labour, pipe replacement (hours)",
+            "quantity": "3.5",
+            "unit_price": "40.00",
+            "amount": "140.00"
+          },
+          {
+            "description": "Copper pipe 22 mm (m)",
+            "quantity": "4",
+            "unit_price": "8.50",
+            "amount": "34.00"
+          },
+          {
+            "description": "Compression fittings",
+            "quantity": "6",
+            "unit_price": "3.20",
+            "amount": "19.20"
+          },
+          {
+            "description": "Isolation valve",
+            "quantity": "2",
+            "unit_price": "11.90",
+            "amount": "23.80"
+          }
+        ],
+        "notes": "Payment within 14 days by bank transfer.",
+        "unreadable": []
+      }
+    }
+  },
+  {
+    "id": "till-receipt",
+    "label": "Till receipt from a hardware shop",
+    "file": "till-receipt.jpg",
+    "media_type": "image/jpeg",
+    "pages": 1,
+    "stored_run": {
+      "source": "example",
+      "result": {
+        "document_type": "receipt",
+        "vendor_name": "Tanner's Yard Hardware",
+        "document_number": "008812",
+        "customer_name": null,
+        "job_reference": null,
+        "issue_date": "2026-12-09",
+        "due_date": null,
+        "currency": "USD",
+        "subtotal": "20.00",
+        "tax": "4.00",
+        "total": "24.00",
+        "line_items": [
+          {
+            "description": "Sealant tube",
+            "quantity": "2",
+            "unit_price": "4.50",
+            "amount": "9.00"
+          },
+          {
+            "description": "Pipe tape",
+            "quantity": "1",
+            "unit_price": "1.20",
+            "amount": "1.20"
+          },
+          {
+            "description": "Tap washers",
+            "quantity": "1",
+            "unit_price": "2.80",
+            "amount": "2.80"
+          },
+          {
+            "description": "Masonry screws",
+            "quantity": "2",
+            "unit_price": "3.50",
+            "amount": "7.00"
+          }
+        ],
+        "notes": "Paid by card",
+        "unreadable": []
+      }
+    }
+  },
+  {
+    "id": "job-sheet",
+    "label": "Job sheet (two-page PDF)",
+    "file": "job-sheet.pdf",
+    "media_type": "application/pdf",
+    "pages": 2,
+    "stored_run": {
+      "source": "example",
+      "result": {
+        "document_type": "job_sheet",
+        "vendor_name": "Fixwell Home Services",
+        "document_number": "FX-JS-0391",
+        "customer_name": "Odile Harrant",
+        "job_reference": "FX-J-0391",
+        "issue_date": "2026-12-11",
+        "due_date": null,
+        "currency": null,
+        "subtotal": null,
+        "tax": null,
+        "total": null,
+        "line_items": [
+          {
+            "description": "Copper pipe 15 mm (m)",
+            "quantity": "2",
+            "unit_price": null,
+            "amount": null
+          },
+          {
+            "description": "Isolation valve 15 mm",
+            "quantity": "2",
+            "unit_price": null,
+            "amount": null
+          },
+          {
+            "description": "Compression couplers",
+            "quantity": "4",
+            "unit_price": null,
+            "amount": null
+          },
+          {
+            "description": "Pipe clips",
+            "quantity": "6",
+            "unit_price": null,
+            "amount": null
+          }
+        ],
+        "notes": "Cupboard base is damp; check again at the next visit.",
+        "unreadable": []
+      }
+    }
+  },
+  {
+    "id": "invoice-wrong-total",
+    "label": "Invoice whose total does not add up",
+    "file": "invoice-wrong-total.png",
+    "media_type": "image/png",
+    "pages": 1,
+    "stored_run": {
+      "source": "example",
+      "result": {
+        "document_type": "invoice",
+        "vendor_name": "Gullwing Cleaning Cooperative",
+        "document_number": "GW-1187",
+        "customer_name": "Fixwell Home Services",
+        "job_reference": null,
+        "issue_date": "2026-12-14",
+        "due_date": "2026-12-28",
+        "currency": "USD",
+        "subtotal": "185.00",
+        "tax": "37.00",
+        "total": "232.00",
+        "line_items": [
+          {
+            "description": "Move-out clean, two-bedroom flat",
+            "quantity": "2",
+            "unit_price": "60.00",
+            "amount": "120.00"
+          },
+          {
+            "description": "Oven deep clean",
+            "quantity": "1",
+            "unit_price": "35.00",
+            "amount": "35.00"
+          },
+          {
+            "description": "Window panels",
+            "quantity": "3",
+            "unit_price": "10.00",
+            "amount": "30.00"
+          }
+        ],
+        "notes": "Please quote the invoice number when paying.",
+        "unreadable": []
+      }
+    }
+  }
+]

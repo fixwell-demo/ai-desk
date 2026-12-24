@@ -22,6 +22,12 @@ MAX_BODY_BYTES = 16 * 1024
 MAX_SIGNED_BODY_BYTES = 64 * 1024
 SIGNED_PREFIX = "/api/v1/"
 MCP_PATH = "/mcp"
+UPLOAD_PATH = "/api/extract"
+# A 5 MB file and what multipart wraps around it.
+MAX_UPLOAD_BODY_BYTES = 5 * 1024 * 1024 + 64 * 1024
+# Uploaded files are served as inert: no script, no load, no origin of their own.
+DOCUMENT_PREFIX = "/documents/"
+DOCUMENT_CSP = "default-src 'none'; sandbox"
 MAX_MCP_BODY_BYTES = 64 * 1024
 # One MCP session is several requests, so it is counted apart from the other POSTs.
 MCP_REQUESTS_PER_MINUTE = 120
@@ -51,7 +57,14 @@ def _same_origin(origin: str, host: str) -> bool:
     return netloc.lower() == host.lower()
 
 
-def _body_cap(path: str, is_mcp: bool) -> int:
+def is_multipart(content_type: str) -> bool:
+    return content_type.partition(";")[0].strip().lower() == "multipart/form-data"
+
+
+def _body_cap(path: str, is_mcp: bool, content_type: str) -> int:
+    # Only a file upload is large: JSON sent to the same path keeps the small cap.
+    if path == UPLOAD_PATH and is_multipart(content_type):
+        return MAX_UPLOAD_BODY_BYTES
     if is_mcp:
         return MAX_MCP_BODY_BYTES
     return MAX_SIGNED_BODY_BYTES if path.startswith(SIGNED_PREFIX) else MAX_BODY_BYTES
@@ -75,7 +88,10 @@ class SecurityHeadersMiddleware:
             nonlocal started
             if message["type"] == "http.response.start":
                 started = True
-                MutableHeaders(scope=message).update(self.headers)
+                headers = MutableHeaders(scope=message)
+                headers.update(self.headers)
+                if scope["path"].startswith(DOCUMENT_PREFIX):
+                    headers["Content-Security-Policy"] = DOCUMENT_CSP
             await send(message)
 
         try:
@@ -134,6 +150,6 @@ class RequestGuardMiddleware:
         if length is not None:
             if not (length.isascii() and length.isdigit()):
                 return JSONResponse({"detail": "Invalid Content-Length"}, 400)
-            if int(length) > _body_cap(scope["path"], is_mcp):
+            if int(length) > _body_cap(scope["path"], is_mcp, headers.get("content-type", "")):
                 return JSONResponse({"detail": "Request body too large"}, 413)
         return None

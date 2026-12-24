@@ -16,6 +16,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 FROM python:3.12-slim
 RUN useradd --system --uid 10001 --no-create-home app
+# Uploaded documents: outside the application, and writable by nobody else.
+RUN install -d -m 0700 -o app /data/uploads
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY alembic.ini ./
@@ -23,7 +25,7 @@ COPY migrations ./migrations
 COPY evals ./evals
 COPY reports ./reports
 COPY --chmod=755 docker/entrypoint.sh ./docker/entrypoint.sh
-ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 EVALS_DIR=/app/evals REPORTS_DIR=/app/reports
+ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 EVALS_DIR=/app/evals REPORTS_DIR=/app/reports UPLOAD_DIR=/data/uploads
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=3 \

@@ -20,6 +20,7 @@ BEARER_TOKEN = re.compile(r"[A-Za-z0-9._~+/-]+=*")
 # A host name or address, with or without a port. No scheme, path or wildcard.
 HOST = re.compile(r"(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(?::[0-9]{1,5})?")
 DEFAULT_PUBLIC_HOSTS = "localhost,127.0.0.1"
+PACKAGE_DIR = Path(__file__).resolve().parent
 REPOSITORY_REPORTS = Path(__file__).resolve().parents[2] / "reports"
 
 
@@ -66,12 +67,16 @@ class Settings(BaseSettings):
     # Published evaluation reports, read at startup.
     reports_dir: Path = Field(default=REPOSITORY_REPORTS, validation_alias="REPORTS_DIR")
 
+    # Where uploaded documents are kept until they are purged.
+    upload_dir: Path = Field(default=Path("uploads"), validation_alias="UPLOAD_DIR")
+
     @field_validator(
         "anthropic_model",
         "daily_budget_usd",
         "live_runs_per_hour",
         "requests_per_minute",
         "reports_dir",
+        "upload_dir",
         "public_hosts",
         mode="before",
     )
@@ -126,6 +131,14 @@ class Settings(BaseSettings):
     @property
     def public_host_list(self) -> list[str]:
         return self.public_hosts.split(",")
+
+    @field_validator("upload_dir")
+    @classmethod
+    def _outside_the_package(cls, directory: Path) -> Path:
+        # Nothing uploaded may land where code is imported or static files are served from.
+        if directory.resolve().is_relative_to(PACKAGE_DIR):
+            raise ValueError("UPLOAD_DIR must be outside the application package")
+        return directory
 
     @field_validator("anthropic_model")
     @classmethod

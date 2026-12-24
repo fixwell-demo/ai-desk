@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Document extraction - Fixwell AI desk{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block scripts %}<script src="/static/extract.js" defer></script>{% endblock %}
+
+{% block content %}
+<p class="nav"><a class="tap" href="/">Back to Fixwell AI desk</a> <a class="tap" href="/triage">Inquiry triage</a></p>
+<h1>Document extraction</h1>
+<p class="intro">A scanned invoice, receipt or job sheet is read into named fields: who sent it, dates, amounts and lines. The answer is validated against a schema and then checked arithmetically, so a total that does not add up is pointed out. An upload is private to its link and is deleted within a day.</p>
+<noscript><p class="banner banner-error">This demo needs JavaScript to read a document.</p></noscript>
+
+<form id="extract-form" class="card">
+  <fieldset>
+    <legend>Document</legend>
+    <div class="documents">
+      {% for sample in samples %}
+      <label class="choice doc-choice" for="sample-{{ sample.id }}">
+        <input type="radio" name="sample" id="sample-{{ sample.id }}" value="{{ sample.id }}"{% if loop.first %} checked{% endif %}>
+        {% if sample.media_type == "application/pdf" %}
+        <span class="thumb page-icon" aria-hidden="true">PDF</span>
+        {% else %}
+        <img class="thumb" src="/sample-documents/{{ sample.id }}" width="56" height="72" alt="Thumbnail: {{ sample.label | lower }}">
+        {% endif %}
+        <span>{{ sample.label }}</span>
+      </label>
+      {% endfor %}
+      <label class="choice doc-choice" for="sample-own">
+        <input type="radio" name="sample" id="sample-own" value="">
+        <span class="thumb page-icon" aria-hidden="true">+</span>
+        <span>Upload my own</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset id="own-fields" hidden disabled>
+    <label for="file">Your document</label>
+    <input type="file" id="file" accept="image/png,image/jpeg,application/pdf" aria-describedby="file-hint">
+    <p class="hint" id="file-hint">PNG, JPEG or PDF, up to 5 MB. Images from 50 to 8000 pixels a side; PDFs up to 5 pages, without a password or scripts. Use made-up documents only.</p>
+  </fieldset>
+
+  <!-- Disabled until the script takes over, so the form is never submitted as a plain GET. -->
+  <button type="submit" id="run" disabled>Extract fields</button>
+</form>
+
+<section id="result" class="extraction" aria-live="polite" aria-label="Result"></section>
+{% endblock %}

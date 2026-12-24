@@ -16,6 +16,8 @@ dependencies = [
     "sqlalchemy[asyncio]>=2.1.10",
     "uvicorn[standard]>=0.58.0",
     "mcp>=2.4.1",
+    "pypdf>=7.4.2",
+    "python-multipart>=0.0.37",
 ]
 
 [dependency-groups]

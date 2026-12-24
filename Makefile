@@ -1,7 +1,7 @@
 UV ?= uv
 RUN = $(UV) run --env-file .env
 
-.PHONY: setup lint format typecheck db test eval eval-live audit check record seed mcp-role up down
+.PHONY: setup lint format typecheck db test eval eval-live audit check record seed mcp-role purge-uploads up down
 
 # For eval-live. It sends nothing unless YES=1; RECORD=1 stores the responses.
 REPS ?= 1
@@ -70,6 +70,10 @@ seed: db
 # The login of the MCP server, from MCP_DB_READONLY_URL.
 mcp-role: db
 	$(RUN) sh -c 'alembic upgrade head && python -m ai_desk.tenants ensure-login-role'
+
+# Deletes uploaded documents older than a day, and files without a run. Meant for a nightly job.
+purge-uploads: db
+	$(RUN) python -m ai_desk.documents purge
 
 up:
 	docker compose up --build

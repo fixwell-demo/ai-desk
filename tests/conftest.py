@@ -1,6 +1,7 @@
 import ipaddress
 import os
 import socket
+import tempfile
 import time
 from collections.abc import Callable, Iterator
 from decimal import Decimal
@@ -31,6 +32,9 @@ MCP_ROLE_PASSWORD = "test-only-mcp-password"  # noqa: S105
 UNREACHABLE_DATABASE_URL = "postgresql+psycopg://x:x@127.0.0.1:1/x"
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
 REPORTS_DIR = Path(__file__).resolve().parents[1] / "reports"
+
+# Outside the checkout. Tests that store a file give a directory of their own.
+UNUSED_UPLOAD_DIR = Path(tempfile.gettempdir()) / "ai-desk-test-uploads"
 
 ClientFactory = Callable[..., TestClient]
 
@@ -106,6 +110,7 @@ def build_settings(
     mcp_token_fixwell: str | None = None,
     mcp_token_harbourside: str | None = None,
     public_hosts: str = "localhost,127.0.0.1",
+    upload_dir: Path = UNUSED_UPLOAD_DIR,
 ) -> Settings:
     secrets = {name: SecretStr(value) for name, value in (hmac_secrets or {}).items()}
     # Every value that .env could supply is pinned. Above all the key: no test may
@@ -124,13 +129,14 @@ def build_settings(
         requests_per_minute=requests_per_minute,
         ip_hash_secret=SecretStr("test-ip-hash-secret-not-real"),
         reports_dir=reports_dir,
+        upload_dir=upload_dir,
         hmac_secret_automation=secrets.get("automation"),
         hmac_secret_ops_app=secrets.get("ops-app"),
     )
 
 
 @pytest.fixture
-def make_client() -> Iterator[ClientFactory]:
+def make_client(tmp_path: Path) -> Iterator[ClientFactory]:
     clients: list[TestClient] = []
 
     def factory(
@@ -145,6 +151,7 @@ def make_client() -> Iterator[ClientFactory]:
         reports_dir: Path = REPORTS_DIR,
         hmac_secrets: dict[str, str] | None = None,
         clock: Callable[[], float] = time.time,
+        upload_dir: Path = tmp_path / "uploads",
         **mcp: str | None,
     ) -> TestClient:
         settings = build_settings(
@@ -155,6 +162,7 @@ def make_client() -> Iterator[ClientFactory]:
             requests_per_minute=requests_per_minute,
             reports_dir=reports_dir,
             hmac_secrets=hmac_secrets,
+            upload_dir=upload_dir,
             **mcp,  # pyright: ignore[reportArgumentType]
         )
         client = TestClient(

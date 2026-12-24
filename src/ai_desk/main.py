@@ -19,6 +19,8 @@ from ai_desk.approvals.service import list_items
 from ai_desk.claude import create_client
 from ai_desk.config import Settings, get_settings
 from ai_desk.db import check_database, create_engine, create_sessionmaker
+from ai_desk.documents.routes import router as documents_router
+from ai_desk.documents.samples import load_document_samples
 from ai_desk.evals.page import page_context
 from ai_desk.evals.publish import PublishedReport, load_reports
 from ai_desk.mcp_server import demo as mcp_demo
@@ -85,6 +87,7 @@ def create_app(
         }
         app.state.directory = FixtureDirectory()
         app.state.samples = load_samples()
+        app.state.document_samples = load_document_samples()
         app.state.reports = load_reports(settings.reports_dir)
         app.state.limiter = limiter
         app.state.live_slots = LiveSlots(MAX_CONCURRENT_LIVE)
@@ -126,6 +129,7 @@ def create_app(
     # Jinja2Templates autoescapes .html templates.
     templates = Jinja2Templates(directory=PACKAGE_DIR / "templates")
     app.include_router(triage_router)
+    app.include_router(documents_router)
     app.include_router(approvals_router)
     app.include_router(mcp_demo.router)
     # A route and not a mount: exactly this path, with every method.
@@ -150,6 +154,11 @@ def create_app(
     async def triage_page(request: Request) -> HTMLResponse:
         samples = list(request.app.state.samples.values())
         return templates.TemplateResponse(request, "triage.html", {"samples": samples})
+
+    @app.get("/extract", response_class=HTMLResponse)
+    async def extract_page(request: Request) -> HTMLResponse:
+        samples = list(request.app.state.document_samples.values())
+        return templates.TemplateResponse(request, "extract.html", {"samples": samples})
 
     @app.get("/approvals", response_class=HTMLResponse)
     async def approvals_page(request: Request) -> HTMLResponse:

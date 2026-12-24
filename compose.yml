@@ -38,6 +38,9 @@ services:
       IP_HASH_SECRET: ${IP_HASH_SECRET:-}
       HMAC_SECRET_AUTOMATION: ${HMAC_SECRET_AUTOMATION:-}
       HMAC_SECRET_OPS_APP: ${HMAC_SECRET_OPS_APP:-}
+    volumes:
+      # Uploaded documents, at the image's UPLOAD_DIR.
+      - uploads:/data/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -46,3 +49,4 @@ services:
 
 volumes:
   db-data:
+  uploads:
