@@ -1,5 +1,6 @@
 import json
 import re
+from datetime import date
 from pathlib import Path
 from typing import get_args
 
@@ -7,7 +8,6 @@ import pytest
 from pydantic import ValidationError
 
 from ai_desk.triage.directory import FixtureDirectory
-from ai_desk.triage.pricing import cost_usd
 from ai_desk.triage.samples import SAMPLES_PATH, Sample, load_samples
 from ai_desk.triage.schemas import Category, Urgency
 
@@ -41,7 +41,50 @@ def test_stored_runs_agree_with_directory_and_prices(samples: list[Sample]) -> N
         email = sample.inquiry.customer_email
         known = bool(email and directory.find_customer_by_email(email))
         assert run.customer_known == known, sample.id
-        assert run.cost_usd == cost_usd(run.model, run.usage), sample.id
+
+
+def test_examples_carry_no_measurements(samples: list[Sample]) -> None:
+    for sample in samples:
+        run = sample.stored_run
+        measured = (run.model, run.usage, run.cost_usd, run.latency_ms, run.recorded_on)
+        assert measured == (None,) * 5, sample.id
+
+
+MEASURED: dict[str, object] = {
+    "model": "claude-haiku-5-5",
+    "usage": {"input_tokens": 1, "output_tokens": 1},
+    "cost_usd": "0.000001",
+    "latency_ms": 5,
+    "recorded_on": "2026-12-24",
+}
+
+
+def _load_with(tmp_path: Path, **stored: object) -> Sample:
+    data = json.loads(SAMPLES_PATH.read_text(encoding="utf-8"))[:1]
+    data[0]["stored_run"].update(stored)
+    path = tmp_path / "samples.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    [sample] = load_samples(path).values()
+    return sample
+
+
+def test_recorded_run_with_all_measurements(tmp_path: Path) -> None:
+    run = _load_with(tmp_path, source="live", **MEASURED).stored_run
+
+    assert run.recorded_on == date(2026, 12, 24)
+    assert run.latency_ms == 5
+
+
+@pytest.mark.parametrize("name", list(MEASURED))
+def test_recorded_run_needs_every_measurement(tmp_path: Path, name: str) -> None:
+    with pytest.raises(ValidationError):
+        _load_with(tmp_path, source="live", **(MEASURED | {name: None}))
+
+
+@pytest.mark.parametrize("name", list(MEASURED))
+def test_example_may_not_carry_a_measurement(tmp_path: Path, name: str) -> None:
+    with pytest.raises(ValidationError):
+        _load_with(tmp_path, **{name: MEASURED[name]})
 
 
 def test_quoted_prices_and_slots_come_from_the_directory(samples: list[Sample]) -> None:

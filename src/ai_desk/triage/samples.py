@@ -1,10 +1,18 @@
 """The bundled sample inquiries, each with a stored run to replay when a live one is not allowed."""
 
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    TypeAdapter,
+    model_validator,
+)
 
 from ai_desk.triage.pricing import TokenUsage
 from ai_desk.triage.schemas import Inquiry, TriageResult
@@ -31,10 +39,21 @@ class StoredRun(BaseModel):
     result: TriageResult
     customer_known: bool
     tool_calls: list[ToolCallSummary]
-    model: str
-    usage: TokenUsage
-    cost_usd: Annotated[Decimal, Field(ge=0)]
-    latency_ms: Annotated[int, Field(ge=0)]
+    # Measurements of a recorded run. A hand-written example was never run and has none.
+    model: str | None = None
+    usage: TokenUsage | None = None
+    cost_usd: Annotated[Decimal, Field(ge=0)] | None = None
+    latency_ms: Annotated[int, Field(ge=0)] | None = None
+    recorded_on: date | None = None
+
+    @model_validator(mode="after")
+    def _measured_only_if_recorded(self) -> Self:
+        measured = (self.model, self.usage, self.cost_usd, self.latency_ms, self.recorded_on)
+        if self.source == "example" and any(value is not None for value in measured):
+            raise ValueError("an example was never run: it may not carry measurements")
+        if self.source == "live" and any(value is None for value in measured):
+            raise ValueError("a recorded run needs all its measurements and its date")
+        return self
 
 
 class Sample(BaseModel):

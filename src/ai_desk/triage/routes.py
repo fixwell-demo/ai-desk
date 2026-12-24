@@ -5,7 +5,7 @@ from typing import Self, cast
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from ai_desk.security import client_ip
+from ai_desk.security import client_key
 from ai_desk.triage.samples import Sample
 from ai_desk.triage.schemas import Inquiry
 from ai_desk.triage.service import TriageResponse, has_unstorable_text, hash_ip, triage
@@ -64,7 +64,7 @@ async def create_triage(payload: TriageRequest, request: Request) -> TriageRespo
     return await triage(
         inquiry,
         sample=sample,
-        ip_hash=hash_ip(state.ip_hash_secret, client_ip(request.scope)),
+        ip_hash=hash_ip(state.ip_hash_secret, client_key(request.scope)),
         settings=state.settings,
         client=state.claude_client,
         sessionmaker=state.sessionmaker,

@@ -3,8 +3,9 @@ from anthropic import AsyncAnthropic
 
 from ai_desk.config import Settings
 
-TIMEOUT_SECONDS = 20.0
-MAX_RETRIES = 1
+TIMEOUT_SECONDS = 30.0
+# One turn is one request: a retry would be spend that no usage block reports.
+MAX_RETRIES = 0
 
 
 def create_client(

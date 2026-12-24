@@ -1,0 +1,30 @@
+{
+  "name": "null_counts",
+  "recorded": false,
+  "note": "Hand-written: a response the API should never send.",
+  "interactions": [
+    {
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "msg_handwritten_bad",
+          "type": "message",
+          "role": "assistant",
+          "model": "claude-haiku-5-5",
+          "content": [
+            {
+              "type": "text",
+              "text": "{}"
+            }
+          ],
+          "stop_reason": "end_turn",
+          "stop_sequence": null,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null
+          }
+        }
+      }
+    }
+  ]
+}

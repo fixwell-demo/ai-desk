@@ -22,7 +22,7 @@ from ai_desk.main import create_app
 from ai_desk.models import TriageRun
 from ai_desk.security import SECURITY_HEADERS
 from ai_desk.triage import service
-from ai_desk.triage.samples import load_samples
+from ai_desk.triage.samples import StoredRun, load_samples
 
 pytestmark = pytest.mark.integration
 
@@ -114,11 +114,12 @@ def test_no_key_replays_a_sample(api: Api) -> None:
         "result": stored.result.model_dump(),
         "customer_known": stored.customer_known,
         "tool_calls": [call.model_dump() for call in stored.tool_calls],
-        "model": stored.model,
-        "usage": stored.usage.model_dump(),
-        "cost_usd": f"{stored.cost_usd:.6f}",
-        "latency_ms": stored.latency_ms,
+        "model": None,
+        "usage": None,
+        "cost_usd": None,
+        "latency_ms": None,
         "run_id": None,
+        "stored_run_recorded_on": None,
     }
     assert api.rows() == []
 
@@ -141,8 +142,33 @@ def test_no_key_and_own_text_is_unavailable(api: Api) -> None:
         "cost_usd": None,
         "latency_ms": None,
         "run_id": None,
+        "stored_run_recorded_on": None,
     }
     assert api.rows() == []
+
+
+def test_recorded_stored_run_is_replayed_with_its_figures(api: Api) -> None:
+    client = api.client()
+    samples = app_of(client).state.samples
+    stored = StoredRun.model_validate(
+        samples[SAMPLE_ID].stored_run.model_dump()
+        | {
+            "source": "live",
+            "model": "claude-haiku-5-5",
+            "usage": {"input_tokens": 10, "output_tokens": 2},
+            "cost_usd": "0.000002",
+            "latency_ms": 900,
+            "recorded_on": "2026-12-24",
+        }
+    )
+    samples[SAMPLE_ID] = samples[SAMPLE_ID].model_copy(update={"stored_run": stored})
+
+    body = post(client, {"sample_id": SAMPLE_ID}).json()
+
+    assert body["stored_run_source"] == "live"
+    assert body["stored_run_recorded_on"] == "2026-12-24"
+    assert (body["cost_usd"], body["latency_ms"]) == ("0.000002", 900)
+    assert body["usage"]["input_tokens"] == 10
 
 
 # Live
@@ -236,13 +262,61 @@ def test_runs_without_a_result_are_stored(
     assert app_of(client).state.live_slots.in_flight == 0
 
 
-def test_failure_to_store_fails_the_request(
+def break_commit(monkeypatch: pytest.MonkeyPatch, *, after: int) -> None:
+    """Commits fail once `after` of them have gone through."""
+    real = AsyncSession.commit
+    done = 0
+
+    async def commit(self: AsyncSession) -> None:
+        nonlocal done
+        if done >= after:
+            raise OperationalError("SQL", {"secret": "parameter"}, Exception("driver detail"))
+        done += 1
+        await real(self)
+
+    monkeypatch.setattr(AsyncSession, "commit", commit)
+
+
+def test_the_cost_is_reserved_before_claude_is_called(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    real = service.run_triage
+    seen: list[tuple[str, Decimal]] = []
+
+    async def look_first(*args: Any, **kwargs: Any) -> Any:
+        seen.extend((row.status, row.cost_usd) for row in api.rows())
+        return await real(*args, **kwargs)
+
+    monkeypatch.setattr(service, "run_triage", look_first)
+
+    post(api.client("routine_quote"), OWN)
+
+    assert seen == [("pending", Decimal("0.010496"))]
+    [row] = api.rows()
+    assert row.status == "ok"
+    assert row.cost_usd == Decimal("0.000215")
+
+
+@pytest.mark.parametrize(
+    ("payload", "mode"), [({"sample_id": SAMPLE_ID}, "replay"), (OWN, "unavailable")]
+)
+def test_no_live_run_without_a_reservation(
+    api: Api, monkeypatch: pytest.MonkeyPatch, payload: object, mode: str
+) -> None:
+    break_commit(monkeypatch, after=0)
+    client = api.client("routine_quote")
+
+    body = post(client, payload).json()
+
+    assert (body["mode"], body["reason"]) == (mode, "store_unavailable")
+    assert api.claude_requests == 0
+    assert app_of(client).state.live_slots.in_flight == 0
+
+
+def test_failure_to_record_a_paid_run_fails_the_request(
     api: Api, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    async def fail(self: AsyncSession) -> None:
-        raise OperationalError("INSERT", {"secret": "parameter"}, Exception("driver detail"))
-
-    monkeypatch.setattr(AsyncSession, "commit", fail)
+    break_commit(monkeypatch, after=1)
     client = api.client("routine_quote")
 
     response = post(client, OWN)
@@ -254,6 +328,60 @@ def test_failure_to_store_fails_the_request(
     assert "driver detail" not in caplog.text
     assert "parameter" not in caplog.text
     assert app_of(client).state.live_slots.in_flight == 0
+    [row] = api.rows()
+    assert (row.status, row.cost_usd) == ("pending", Decimal("0.010496"))
+
+
+def test_pending_rows_count_toward_both_caps(api: Api) -> None:
+    api.add_run(status="pending", cost_usd=Decimal("0.25"))
+    assert post(api.client("routine_quote"), OWN).json()["reason"] == "daily_budget_reached"
+
+    client = api.client("routine_quote", live_runs_per_hour=1, daily_budget_usd=Decimal(1))
+    state = app_of(client).state
+    ip_hash = service.hash_ip(state.ip_hash_secret, "203.0.113.7")
+    api.add_run(status="pending", ip_hash=ip_hash)
+
+    assert post(client, OWN).json()["reason"] == "visitor_limit_reached"
+
+
+@pytest.mark.parametrize(
+    ("payload", "mode"), [({"sample_id": SAMPLE_ID}, "replay"), (OWN, "unavailable")]
+)
+def test_database_down_means_not_live(
+    make_client: ClientFactory, payload: object, mode: str
+) -> None:
+    transport = ReplayTransport("routine_quote")
+    client = make_client(claude_client=replay_client(transport))
+
+    response = post(client, payload)
+
+    assert response.status_code == 200
+    assert (response.json()["mode"], response.json()["reason"]) == (mode, "store_unavailable")
+    assert transport.requests == []
+
+
+@pytest.mark.parametrize(
+    ("cassette", "error_code"),
+    [("server_error", "api_error"), ("rate_limited", "rate_limited"), ("timeout", "timeout")],
+)
+def test_failed_live_run_of_a_sample_replays_the_stored_one(
+    api: Api, cassette: str, error_code: str
+) -> None:
+    body = post(api.client(cassette), {"sample_id": SAMPLE_ID}).json()
+
+    assert (body["mode"], body["reason"]) == ("replay", "live_run_failed")
+    assert body["status"] == "ok"
+    assert body["result"] == SAMPLES[SAMPLE_ID].stored_run.result.model_dump()
+    [row] = api.rows()
+    assert (row.status, row.error_code) == ("error", error_code)
+    assert UUID(body["run_id"]) == row.id
+    assert (row.cost_usd > 0) == (error_code == "timeout")
+
+
+def test_refused_live_run_of_a_sample_is_shown_as_such(api: Api) -> None:
+    body = post(api.client("refusal"), {"sample_id": SAMPLE_ID}).json()
+
+    assert (body["mode"], body["status"]) == ("live", "refused")
 
 
 def test_slot_is_released_when_the_run_raises(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -372,6 +500,49 @@ def test_requests_per_minute(api: Api) -> None:
     assert client.get("/api/triage/samples").status_code == 200
     other = api.client(requests_per_minute=2, client_ip="198.51.100.9")
     assert post(other, payload).status_code == 200
+
+
+# Visitors are told apart by network
+
+
+def visitor(app: FastAPI, address: str) -> TestClient:
+    # The same running app, seen from another address.
+    return TestClient(app, client=(address, 50000))
+
+
+@pytest.mark.parametrize(
+    "addresses",
+    [
+        [f"2001:db8:1:2:{n}::{n}" for n in range(1, 6)],
+        ["198.51.100.9", "::ffff:198.51.100.9", "::ffff:c633:6409"],
+        ["not-an-address", "also-not"],
+    ],
+    ids=["one-slash-64", "ipv4-mapped", "unparseable"],
+)
+def test_addresses_of_one_visitor_share_a_limit(api: Api, addresses: list[str]) -> None:
+    app = app_of(api.client(requests_per_minute=1))
+    payload = {"sample_id": SAMPLE_ID}
+
+    codes = [post(visitor(app, address), payload).status_code for address in addresses]
+
+    assert codes == [200] + [429] * (len(addresses) - 1)
+
+
+def test_two_networks_have_their_own_limits(api: Api) -> None:
+    app = app_of(api.client(requests_per_minute=1))
+
+    for address in ("2001:db8:1:2::1", "2001:db8:1:3::1", "198.51.100.1", "198.51.100.2"):
+        assert post(visitor(app, address), {"sample_id": SAMPLE_ID}).status_code == 200
+
+
+def test_the_stored_hash_is_of_the_network(api: Api) -> None:
+    client = api.client("routine_quote", client_ip="2001:db8:1:2:3:4:5:6")
+
+    post(client, OWN)
+
+    [row] = api.rows()
+    secret = app_of(client).state.ip_hash_secret
+    assert row.ip_hash == service.hash_ip(secret, "2001:db8:1:2::/64")
 
 
 # Validation

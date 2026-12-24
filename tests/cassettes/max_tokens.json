@@ -26,7 +26,7 @@
           "stop_sequence": null,
           "usage": {
             "input_tokens": 900,
-            "output_tokens": 4096,
+            "output_tokens": 2048,
             "cache_read_input_tokens": 0,
             "cache_creation_input_tokens": 0
           }

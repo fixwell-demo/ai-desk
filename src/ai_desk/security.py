@@ -1,3 +1,4 @@
+from ipaddress import IPv6Address, IPv6Network, ip_address
 from urllib.parse import urlsplit
 
 from starlette.datastructures import Headers, MutableHeaders
@@ -19,10 +20,20 @@ HSTS = "max-age=31536000; includeSubDomains"
 MAX_BODY_BYTES = 16 * 1024
 
 
-def client_ip(scope: Scope) -> str:
+def client_key(scope: Scope) -> str:
+    """What limits and hashes count a visitor by: an IPv4 address, or an IPv6 /64."""
     # The peer as the server reports it. Proxy headers are the server's business, not ours.
     client = scope.get("client")
-    return client[0] if client else "unknown"
+    try:
+        address = ip_address(client[0] if client else "")
+    except ValueError:
+        return "unknown"
+    if isinstance(address, IPv6Address):
+        if address.ipv4_mapped:
+            return str(address.ipv4_mapped)
+        # A subscriber holds a whole /64 and can pick a new address in it at will.
+        return str(IPv6Network((int(address) >> 64 << 64, 64)))
+    return str(address)
 
 
 def _same_origin(origin: str, host: str) -> bool:
@@ -86,7 +97,7 @@ class RequestGuardMiddleware:
         headers = Headers(scope=scope)
         is_api = scope["path"].startswith("/api/")
         is_api_post = is_api and scope["method"] == "POST"
-        if is_api_post and (wait := self.limiter.hit(client_ip(scope))) is not None:
+        if is_api_post and (wait := self.limiter.hit(client_key(scope))) is not None:
             return JSONResponse(
                 {"detail": "Too many requests"}, 429, headers={"Retry-After": str(wait)}
             )

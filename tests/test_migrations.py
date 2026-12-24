@@ -142,3 +142,17 @@ def test_constraint_rejects_row(
     session.add(_run(**overrides))
     with pytest.raises(IntegrityError, match=f"ck_triage_runs_{constraint}"):
         session.flush()
+
+
+@pytest.mark.integration
+def test_pending_run_without_result_is_accepted(session: Session) -> None:
+    session.add(_run(status="pending", cost_usd=Decimal("0.010496")))
+    session.flush()
+
+
+@pytest.mark.integration
+def test_pending_run_may_not_have_a_result(session: Session) -> None:
+    session.add(_run(status="pending", result={"category": "plumbing"}))
+
+    with pytest.raises(IntegrityError, match="ck_triage_runs_result_iff_ok"):
+        session.flush()

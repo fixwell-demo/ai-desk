@@ -61,6 +61,11 @@ SERVER_ERROR = _synthetic("server_error", "The bathroom tap drips.")
 OVERLOADED = _synthetic("overloaded", "The bathroom tap drips.")
 RATE_LIMITED = _synthetic("rate_limited", "The bathroom tap drips.")
 TIMEOUT = _synthetic("timeout", "The bathroom tap drips.")
+EMPTY_BODY = _synthetic("empty_body", "The bathroom tap drips.")
+NO_USAGE = _synthetic("no_usage", "The bathroom tap drips.")
+NULL_COUNTS = _synthetic("null_counts", "The bathroom tap drips.")
+NULL_CONTENT = _synthetic("null_content", "The bathroom tap drips.")
+NULL_TOOL_NAME = _synthetic("null_tool_name", "The bathroom tap drips.")
 
 SCENARIOS = (
     ROUTINE_QUOTE,
@@ -76,4 +81,9 @@ SCENARIOS = (
     OVERLOADED,
     RATE_LIMITED,
     TIMEOUT,
+    EMPTY_BODY,
+    NO_USAGE,
+    NULL_COUNTS,
+    NULL_CONTENT,
+    NULL_TOOL_NAME,
 )

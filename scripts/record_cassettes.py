@@ -27,7 +27,7 @@ async def record(settings: Settings, scenario: Scenario) -> bool:
         )
     failed = any(item["response"]["status"] != 200 for item in transport.interactions)
     if outcome.status != "ok" or failed:
-        print(f"{scenario.name}: not saved ({outcome.error_code or 'a request was retried'})")
+        print(f"{scenario.name}: not saved ({outcome.error_code or 'a request failed'})")
         return False
     write_cassette(CASSETTE_DIR / f"{scenario.name}.json", scenario.name, transport.interactions)
     print(f"{scenario.name}: saved, {outcome.turns} turns, USD {outcome.cost_usd}")

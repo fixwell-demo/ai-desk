@@ -55,7 +55,7 @@ def upgrade() -> None:
         sa.Column("latency_ms", sa.Integer(), nullable=False),
         sa.Column("ip_hash", sa.Text(), nullable=False),
         sa.CheckConstraint(
-            "status IN ('ok', 'refused', 'error')",
+            "status IN ('pending', 'ok', 'refused', 'error')",
             name=op.f("ck_triage_runs_status_valid"),
         ),
         sa.CheckConstraint(

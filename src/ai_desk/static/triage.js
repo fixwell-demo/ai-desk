@@ -8,8 +8,10 @@
       "The demo's daily spending cap has been reached; live runs resume tomorrow (UTC).",
     visitor_limit_reached: "You have used your live runs for this hour.",
     busy: "Too many live runs are in progress; try again in a moment.",
+    store_unavailable: "The run log cannot be reached, so live runs are paused.",
+    live_run_failed: "The live run failed, so this is the stored run for this sample.",
   };
-  const GENERIC_ERROR = "Something went wrong. Nothing was sent.";
+  const GENERIC_ERROR = "Something went wrong. Please try again.";
   const FIELDS = {
     channel: "Channel",
     subject: "Subject",
@@ -115,8 +117,10 @@
   function figures(data) {
     let title = "Figures for this run";
     if (data.mode === "replay") {
-      title = "Figures of the stored run";
-      if (data.stored_run_source === "example") title += " (illustrative, not measured)";
+      if (data.stored_run_source === "example") {
+        return [el("p", "No figures: this example was not run.")];
+      }
+      title = `Figures of the stored run, recorded ${data.stored_run_recorded_on}`;
     }
     const usage = data.usage ?? {};
     const pairs = [

@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from ai_desk.triage.masking import mask_inquiry, mask_text
@@ -11,6 +13,9 @@ from ai_desk.triage.schemas import Inquiry
         ("Write to a+tag@mail.example.com.", "Write to a***@mail.example.com."),
         ("<o'brien@example.com>", "<o***@example.com>"),
         ("x@example.com and y@example.com", "x***@example.com and y***@example.com"),
+        ("jane.doe @example.com", "j***@example.com"),
+        ("jane.doe@ example.com", "j***@example.com"),
+        ("jane.doe @ example.com", "j***@example.com"),
     ],
 )
 def test_emails(text: str, masked: str) -> None:
@@ -34,6 +39,11 @@ def test_emails(text: str, masked: str) -> None:
         "020 7946 0942",
         "07700 900142",
         "555\u20110142",
+        "555  0142",
+        "555--0142",
+        "555\t0142",
+        "555\n0142",
+        "555\u22120142",
     ],
 )
 def test_phone_numbers(phone: str) -> None:
@@ -62,10 +72,25 @@ def test_already_masked_text_is_unchanged(text: str) -> None:
     assert mask_text(mask_text(text)) == text
 
 
-def test_long_text_without_matches_is_quick() -> None:
-    text = "a" * 100_000 + " " + "1 " * 10_000
+def test_currency_marker_does_not_reach_across_a_line() -> None:
+    assert mask_text("USD\n555-0142") == "USD\n***-**42"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "a" * 100_000 + " " + "1 " * 10_000,
+        "a " * 50_000 + " " * 50_000 + "@",
+        "12  " * 25_000,
+        "+" + " " * 100_000,
+    ],
+    ids=["letters", "spaces", "digit-pairs", "plus"],
+)
+def test_long_text_without_matches_is_quick(text: str) -> None:
+    started = time.perf_counter()
 
     assert mask_text(text) == text
+    assert time.perf_counter() - started < 1.0
 
 
 def test_mask_inquiry() -> None:

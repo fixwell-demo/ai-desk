@@ -10,6 +10,7 @@ from scenarios import SCENARIOS
 
 from ai_desk.claude import create_client
 from ai_desk.config import Settings
+from ai_desk.triage.pricing import PRICES_PER_MTOK
 
 
 def make_settings(**kwargs: str) -> Settings:
@@ -31,6 +32,7 @@ def test_settings_defaults() -> None:
 
 def test_settings_read_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ANTHROPIC_API_KEY", DUMMY_API_KEY)
+    monkeypatch.setitem(PRICES_PER_MTOK, "another-model", PRICES_PER_MTOK["claude-haiku-5-5"])
     monkeypatch.setenv("ANTHROPIC_MODEL", "another-model")
     settings = make_settings()
 
@@ -49,8 +51,8 @@ def test_client_with_key() -> None:
 
     assert client is not None
     assert client.api_key == DUMMY_API_KEY
-    assert client.timeout == 20.0
-    assert client.max_retries == 1
+    assert client.timeout == 30.0
+    assert client.max_retries == 0
 
 
 def test_client_uses_the_given_http_client() -> None:

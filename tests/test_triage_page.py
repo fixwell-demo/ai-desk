@@ -1,5 +1,6 @@
 import re
 
+import pytest
 from fastapi.testclient import TestClient
 
 from ai_desk.triage.samples import load_samples
@@ -50,3 +51,19 @@ def test_script_served_as_javascript(client: TestClient) -> None:
 
 def test_landing_page_links_to_triage(client: TestClient) -> None:
     assert 'href="/triage"' in client.get("/").text
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "The run log cannot be reached, so live runs are paused.",
+        "The live run failed, so this is the stored run for this sample.",
+        "No figures: this example was not run.",
+        "Something went wrong. Please try again.",
+    ],
+)
+def test_script_has_the_wording(client: TestClient, sentence: str) -> None:
+    script = client.get("/static/triage.js").text
+
+    assert sentence in script
+    assert "innerHTML" not in script

@@ -13,20 +13,21 @@ from ai_desk.triage.schemas import Inquiry
 # The characters an address may hold before the "@". The look-behind makes a match start only
 # where such a run starts, which keeps the search linear in long text.
 _LOCAL = r"[\w.!#$%&'*+/=?^`{|}~-]"
-_EMAIL = re.compile(rf"(?<!{_LOCAL})({_LOCAL}+)@([\w-]+(?:\.[\w-]+)+)")
+_EMAIL = re.compile(rf"(?<!{_LOCAL})({_LOCAL}+)[ \t]{{0,3}}@[ \t]{{0,3}}([\w-]+(?:\.[\w-]+)+)")
 
-_SEP = r"[ .\-\u00a0\u2010-\u2015]"
+# Any white space, dot, hyphen, dash or minus sign; up to three between two groups.
+_SEP = r"[\s.\-\u2010-\u2015\u2212]"
 _PHONE = re.compile(
     rf"""(?<!\d)(?:
-        \+{_SEP}?\d (?:{_SEP}{{0,2}}\(?\d\)?){{6,14}}
-      | \(\d{{3,5}}\) {_SEP}? \d{{3,4}} (?:{_SEP}?\d{{2,4}}){{0,3}}
-      | (?=(?:{_SEP}?\d){{9}}) 0\d{{1,4}} (?:{_SEP}?\d{{2,4}}){{2,4}}
-      | (?P<local> (?:\d{{3}}{_SEP})? \d{{3}}{_SEP}\d{{4}})
+        \+{_SEP}{{0,3}}\d (?:{_SEP}{{0,3}}\(?\d\)?){{6,14}}
+      | \(\d{{3,5}}\) {_SEP}{{0,3}} \d{{3,4}} (?:{_SEP}{{0,3}}\d{{2,4}}){{0,3}}
+      | (?=(?:{_SEP}{{0,3}}\d){{9}}) 0\d{{1,4}} (?:{_SEP}{{0,3}}\d{{2,4}}){{2,4}}
+      | (?P<local> (?:\d{{3}}{_SEP}{{1,3}})? \d{{3}}{_SEP}{{1,3}}\d{{4}})
       | \d{{7,15}}
     )(?!\d)""",
     re.VERBOSE,
 )
-_CURRENCY_BEFORE = re.compile(r"(?:[$€£]|\b(?:USD|EUR|GBP))\s?(?:\d+\s?-\s?)?$", re.IGNORECASE)
+_CURRENCY_BEFORE = re.compile(r"(?:[$€£]|\b(?:USD|EUR|GBP))[ ]?(?:\d+[ ]?-[ ]?)?\Z", re.IGNORECASE)
 
 
 def _mask_phone(match: re.Match[str]) -> str:

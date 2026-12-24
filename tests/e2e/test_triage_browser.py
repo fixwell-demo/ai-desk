@@ -51,7 +51,9 @@ def test_replay_of_a_sample(page: Page, replay_app: str, screenshot: Screenshot)
     expect(result.get_by_text("plumbing", exact=True)).to_be_visible()
     expect(result.get_by_text("emergency", exact=True)).to_be_visible()
     expect(result.get_by_role("heading", name="waiting for approval, not sent")).to_be_visible()
-    expect(result.get_by_role("heading", name="Figures of the stored run")).to_be_visible()
+    expect(result.get_by_text("No figures: this example was not run.")).to_be_visible()
+    expect(result.get_by_role("heading", name="Figures")).to_have_count(0)
+    expect(result.locator(".figures")).to_have_count(0)
     assert_no_horizontal_overflow(page)
     screenshot("replay")
 
@@ -121,6 +123,67 @@ def test_model_text_is_never_markup(page: Page, replay_app: str) -> None:
     assert_no_horizontal_overflow(page)
 
 
+def stored_run(source: str, reason: str) -> dict[str, Any]:
+    recorded = source == "live"
+    return {
+        "mode": "replay",
+        "reason": reason,
+        "stored_run_source": source,
+        "stored_run_recorded_on": "2026-12-24" if recorded else None,
+        "status": "ok",
+        "error_code": None,
+        "result": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": False,
+            "suggested_action": "book_visit",
+            "summary": "A dripping tap.",
+            "draft_reply": "Thank you.",
+        },
+        "customer_known": False,
+        "tool_calls": [],
+        "model": "claude-haiku-5-5" if recorded else None,
+        "usage": {"input_tokens": 10, "output_tokens": 2} if recorded else None,
+        "cost_usd": "0.000002" if recorded else None,
+        "latency_ms": 900 if recorded else None,
+        "run_id": None,
+    }
+
+
+def test_recorded_stored_run_shows_its_date_and_figures(page: Page, replay_app: str) -> None:
+    page.route(
+        "**/api/triage",
+        lambda route: route.fulfill(json=stored_run("live", "store_unavailable")),
+    )
+    page.goto(f"{replay_app}/triage")
+    run_triage(page)
+
+    result = page.locator("#result")
+    expect(result.locator(".banner")).to_contain_text(
+        "The run log cannot be reached, so live runs are paused."
+    )
+    heading = result.get_by_role("heading", name="Figures of the stored run, recorded 2026-12-24")
+    expect(heading).to_be_visible()
+    expect(result.get_by_text("$0.000002", exact=True)).to_be_visible()
+    assert_no_horizontal_overflow(page)
+
+
+def test_failed_live_run_says_so(page: Page, replay_app: str) -> None:
+    page.route(
+        "**/api/triage",
+        lambda route: route.fulfill(json=stored_run("example", "live_run_failed")),
+    )
+    page.goto(f"{replay_app}/triage")
+    run_triage(page)
+
+    result = page.locator("#result")
+    expect(result.locator(".banner")).to_contain_text(
+        "The live run failed, so this is the stored run for this sample."
+    )
+    expect(result.get_by_text("No figures: this example was not run.")).to_be_visible()
+    assert_no_horizontal_overflow(page)
+
+
 def _json_answer(status: int, body: Any, headers: dict[str, str] | None = None) -> Any:
     def answer(route: Route) -> None:
         route.fulfill(
@@ -155,7 +218,7 @@ def _json_answer(status: int, body: Any, headers: dict[str, str] | None = None) 
             ),
             "Message: String should have at least 1 character",
         ),
-        (_json_answer(500, {}), "Something went wrong. Nothing was sent."),
+        (_json_answer(500, {}), "Something went wrong. Please try again."),
         (
             lambda route: route.abort(),
             "Could not reach the server. Check your connection and try again.",

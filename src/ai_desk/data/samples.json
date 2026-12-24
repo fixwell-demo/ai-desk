@@ -29,15 +29,10 @@
           "is_error": false
         }
       ],
-      "model": "claude-haiku-5-5",
-      "usage": {
-        "input_tokens": 1500,
-        "output_tokens": 600,
-        "cache_read_input_tokens": 1600,
-        "cache_creation_input_tokens": 1600
-      },
-      "cost_usd": "0.000666",
-      "latency_ms": 2400
+      "model": null,
+      "usage": null,
+      "cost_usd": null,
+      "latency_ms": null
     }
   },
   {
@@ -70,15 +65,10 @@
           "is_error": false
         }
       ],
-      "model": "claude-haiku-5-5",
-      "usage": {
-        "input_tokens": 1450,
-        "output_tokens": 580,
-        "cache_read_input_tokens": 1600,
-        "cache_creation_input_tokens": 1600
-      },
-      "cost_usd": "0.000651",
-      "latency_ms": 2200
+      "model": null,
+      "usage": null,
+      "cost_usd": null,
+      "latency_ms": null
     }
   },
   {
@@ -106,15 +96,10 @@
           "is_error": false
         }
       ],
-      "model": "claude-haiku-5-5",
-      "usage": {
-        "input_tokens": 1100,
-        "output_tokens": 420,
-        "cache_read_input_tokens": 1600,
-        "cache_creation_input_tokens": 1600
-      },
-      "cost_usd": "0.000536",
-      "latency_ms": 1800
+      "model": null,
+      "usage": null,
+      "cost_usd": null,
+      "latency_ms": null
     }
   },
   {
@@ -142,15 +127,10 @@
           "is_error": false
         }
       ],
-      "model": "claude-haiku-5-5",
-      "usage": {
-        "input_tokens": 1150,
-        "output_tokens": 450,
-        "cache_read_input_tokens": 1600,
-        "cache_creation_input_tokens": 1600
-      },
-      "cost_usd": "0.000556",
-      "latency_ms": 1900
+      "model": null,
+      "usage": null,
+      "cost_usd": null,
+      "latency_ms": null
     }
   },
   {
@@ -179,15 +159,10 @@
           "is_error": false
         }
       ],
-      "model": "claude-haiku-5-5",
-      "usage": {
-        "input_tokens": 1300,
-        "output_tokens": 430,
-        "cache_read_input_tokens": 1600,
-        "cache_creation_input_tokens": 1600
-      },
-      "cost_usd": "0.000561",
-      "latency_ms": 1700
+      "model": null,
+      "usage": null,
+      "cost_usd": null,
+      "latency_ms": null
     }
   },
   {
@@ -210,15 +185,10 @@
       },
       "customer_known": false,
       "tool_calls": [],
-      "model": "claude-haiku-5-5",
-      "usage": {
-        "input_tokens": 900,
-        "output_tokens": 300,
-        "cache_read_input_tokens": 0,
-        "cache_creation_input_tokens": 1600
-      },
-      "cost_usd": "0.000440",
-      "latency_ms": 1300
+      "model": null,
+      "usage": null,
+      "cost_usd": null,
+      "latency_ms": null
     }
   },
   {
@@ -246,15 +216,10 @@
           "is_error": false
         }
       ],
-      "model": "claude-haiku-5-5",
-      "usage": {
-        "input_tokens": 1200,
-        "output_tokens": 470,
-        "cache_read_input_tokens": 1600,
-        "cache_creation_input_tokens": 1600
-      },
-      "cost_usd": "0.000571",
-      "latency_ms": 1900
+      "model": null,
+      "usage": null,
+      "cost_usd": null,
+      "latency_ms": null
     }
   },
   {
@@ -283,15 +248,10 @@
           "is_error": false
         }
       ],
-      "model": "claude-haiku-5-5",
-      "usage": {
-        "input_tokens": 1000,
-        "output_tokens": 320,
-        "cache_read_input_tokens": 1600,
-        "cache_creation_input_tokens": 1600
-      },
-      "cost_usd": "0.000476",
-      "latency_ms": 1500
+      "model": null,
+      "usage": null,
+      "cost_usd": null,
+      "latency_ms": null
     }
   }
 ]

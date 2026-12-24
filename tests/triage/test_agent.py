@@ -6,17 +6,21 @@ from dataclasses import replace
 from decimal import Decimal
 from typing import Any
 
+import httpx2
 import pytest
 import scenarios
+from anthropic import AsyncAnthropic
 from claude_replay import CASSETTE_DIR, DUMMY_API_KEY, ReplayTransport, replay_client
 from scenarios import Scenario
 
-from ai_desk.triage.agent import TriageOutcome, run_triage
+from ai_desk.triage.agent import TriageOutcome, reservation_usd, run_triage
 from ai_desk.triage.directory import FixtureDirectory
 from ai_desk.triage.pricing import TokenUsage, UnknownModelError
 from ai_desk.triage.prompt import SYSTEM_PROMPT
 
 MODEL = "claude-haiku-5-5"
+# 16000 input tokens at USD 0.10 and 2048 output tokens at USD 0.50 per million.
+ATTEMPT = Decimal("0.002624")
 SYSTEM_BLOCKS = [{"type": "text", "text": SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}]
 Triage = Callable[..., tuple[TriageOutcome, ReplayTransport]]
 
@@ -65,7 +69,7 @@ def test_routine_inquiry_without_tools(triage: Triage) -> None:
 
     [request] = transport.requests
     assert request["model"] == MODEL
-    assert request["max_tokens"] == 4096
+    assert request["max_tokens"] == 2048
     assert request["output_config"]["effort"] == "low"
     assert request["output_config"]["format"]["type"] == "json_schema"
     assert request["system"] == SYSTEM_BLOCKS
@@ -139,7 +143,7 @@ def test_bad_tool_calls_are_reported_back(triage: Triage) -> None:
     ("scenario", "status", "error_code", "output_tokens"),
     [
         (scenarios.REFUSAL, "refused", "refusal", 12),
-        (scenarios.MAX_TOKENS, "error", "max_tokens", 4096),
+        (scenarios.MAX_TOKENS, "error", "max_tokens", 2048),
         (scenarios.SCHEMA_FAILED, "error", "schema_failed", 150),
         (scenarios.INVALID_OUTPUT, "error", "invalid_output", 150),
     ],
@@ -190,7 +194,10 @@ def test_api_errors(
 
     assert (outcome.status, outcome.error_code, outcome.result) == ("error", error_code, None)
     assert outcome.usage == TokenUsage()
-    assert outcome.cost_usd == 0
+    # An error status is not billed. A timeout says nothing about what was spent.
+    unmetered = 1 if error_code == "timeout" else 0
+    assert outcome.unmetered_attempts == unmetered
+    assert outcome.cost_usd == unmetered * ATTEMPT
     assert len(transport.requests) == 1
     assert [record.getMessage() for record in caplog.records if record.name.startswith("ai_")] == [
         f"Triage API call failed: {exception}"
@@ -274,3 +281,54 @@ def test_replay_refuses_more_requests_than_recorded() -> None:
 
     assert asyncio.run(call_twice()).error_code == "api_error"
     assert transport.violations == ["cassette holds only 1 interactions"]
+
+
+@pytest.mark.parametrize(
+    ("scenario", "unmetered", "measured_input"),
+    [
+        (scenarios.EMPTY_BODY, 1, 0),
+        (scenarios.NO_USAGE, 1, 0),
+        (scenarios.NULL_COUNTS, 1, 0),
+        (scenarios.NULL_CONTENT, 0, 700),
+        (scenarios.NULL_TOOL_NAME, 0, 700),
+    ],
+)
+def test_malformed_response_never_escapes(
+    triage: Triage, scenario: Scenario, unmetered: int, measured_input: int
+) -> None:
+    outcome, transport = triage(scenario)
+
+    assert (outcome.status, outcome.error_code) == ("error", "invalid_output")
+    assert outcome.usage.input_tokens == measured_input
+    assert outcome.unmetered_attempts == unmetered
+    assert outcome.cost_usd > 0
+    assert outcome.cost_usd >= unmetered * ATTEMPT
+    assert len(transport.requests) == 1
+
+
+def test_connection_error_is_counted_at_the_worst_case() -> None:
+    def refuse(request: httpx2.Request) -> httpx2.Response:
+        raise httpx2.ConnectError("refused", request=request)
+
+    async def call() -> TriageOutcome:
+        async with AsyncAnthropic(
+            api_key=DUMMY_API_KEY,
+            base_url="https://api.anthropic.com",
+            max_retries=0,
+            http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(refuse)),
+        ) as client:
+            return await run_triage(
+                client,
+                scenarios.ROUTINE_QUOTE.inquiry,
+                model=MODEL,
+                directory=FixtureDirectory(),
+            )
+
+    outcome = asyncio.run(call())
+
+    assert outcome.error_code == "api_error"
+    assert (outcome.unmetered_attempts, outcome.cost_usd) == (1, ATTEMPT)
+
+
+def test_reservation_covers_every_turn_at_the_worst_case() -> None:
+    assert reservation_usd(MODEL) == 4 * ATTEMPT == Decimal("0.010496")

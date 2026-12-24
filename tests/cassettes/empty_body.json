@@ -1,0 +1,13 @@
+{
+  "name": "empty_body",
+  "recorded": false,
+  "note": "Hand-written: a response the API should never send.",
+  "interactions": [
+    {
+      "response": {
+        "status": 200,
+        "body": {}
+      }
+    }
+  ]
+}

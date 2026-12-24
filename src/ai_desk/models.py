@@ -33,11 +33,15 @@ class Base(DeclarativeBase):
 
 
 class TriageRun(Base):
-    """One live triage of a customer inquiry: run log, spend counter and rate limit."""
+    """One live triage of a customer inquiry: run log, spend counter and rate limit.
+
+    A row is written as `pending`, holding the most the run could cost, before Claude is
+    called, and then updated. One that stays pending keeps that cost.
+    """
 
     __tablename__ = "triage_runs"
     __table_args__ = (
-        CheckConstraint("status IN ('ok', 'refused', 'error')", name="status_valid"),
+        CheckConstraint("status IN ('pending', 'ok', 'refused', 'error')", name="status_valid"),
         CheckConstraint("(status = 'ok') = (result IS NOT NULL)", name="result_iff_ok"),
         CheckConstraint("input_tokens >= 0", name="input_tokens_non_negative"),
         CheckConstraint("output_tokens >= 0", name="output_tokens_non_negative"),

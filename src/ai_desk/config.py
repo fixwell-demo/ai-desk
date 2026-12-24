@@ -6,6 +6,8 @@ from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_core import PydanticUseDefault
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from ai_desk.triage.pricing import PRICES_PER_MTOK
+
 Environment = Literal["local", "test", "production"]
 
 
@@ -30,9 +32,15 @@ class Settings(BaseSettings):
     requests_per_minute: int = Field(default=30, ge=1, validation_alias="REQUESTS_PER_MINUTE")
     ip_hash_secret: SecretStr | None = Field(default=None, validation_alias="IP_HASH_SECRET")
 
-    @field_validator("daily_budget_usd", "live_runs_per_hour", "requests_per_minute", mode="before")
+    @field_validator(
+        "anthropic_model",
+        "daily_budget_usd",
+        "live_runs_per_hour",
+        "requests_per_minute",
+        mode="before",
+    )
     @classmethod
-    def _empty_limit_is_the_default(cls, value: object) -> object:
+    def _empty_is_the_default(cls, value: object) -> object:
         if value == "":
             raise PydanticUseDefault
         return value
@@ -42,6 +50,14 @@ class Settings(BaseSettings):
     def _empty_key_is_not_set(cls, value: object) -> object:
         # .env.example ships the variable with an empty value.
         return None if value == "" else value
+
+    @field_validator("anthropic_model")
+    @classmethod
+    def _model_has_a_price(cls, model: str) -> str:
+        # Without a price no cost can be counted: better found at startup than per request.
+        if model not in PRICES_PER_MTOK:
+            raise ValueError("ANTHROPIC_MODEL has no entry in the pricing table")
+        return model
 
     @model_validator(mode="after")
     def _production_needs_a_stable_secret(self) -> Self:

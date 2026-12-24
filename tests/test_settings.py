@@ -8,6 +8,7 @@ from ai_desk.config import Settings
 VARIABLES = (
     "APP_ENV",
     "ANTHROPIC_API_KEY",
+    "ANTHROPIC_MODEL",
     "DAILY_BUDGET_USD",
     "LIVE_RUNS_PER_HOUR",
     "REQUESTS_PER_MINUTE",
@@ -97,3 +98,16 @@ def test_production_needs_an_ip_hash_secret(
     assert "IP_HASH_SECRET" in message
     assert "api-key-not-real" not in message
     assert "db-password-not-real" not in message
+
+
+def test_empty_model_is_the_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ANTHROPIC_MODEL", "")
+
+    assert _settings().anthropic_model == "claude-haiku-5-5"
+
+
+def test_unpriced_model_fails_at_startup(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("ANTHROPIC_MODEL", "some-other-model")
+
+    with pytest.raises(ValidationError, match="ANTHROPIC_MODEL"):
+        _settings()
