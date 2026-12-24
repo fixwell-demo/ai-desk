@@ -325,6 +325,55 @@ def test_no_reservation_means_no_call_and_no_file(
     assert api.claude_requests == 0 and api.stored() == []
 
 
+def commit_then_fail(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The row is written, but the caller is told it was not."""
+    real = AsyncSession.commit
+
+    async def commit(self: AsyncSession) -> None:
+        await real(self)
+        raise OperationalError("SQL", {}, Exception("connection lost"))
+
+    monkeypatch.setattr(AsyncSession, "commit", commit)
+
+
+def test_a_reservation_that_exists_after_all_keeps_its_file(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    commit_then_fail(monkeypatch)
+
+    body = upload(api.client("extraction_ok"), make_png()).json()
+
+    assert (body["mode"], body["reason"]) == ("unavailable", "store_unavailable")
+    assert api.claude_requests == 0
+    [row] = api.rows()
+    [path] = api.stored()
+    assert (row.status, path.stem) == ("pending", str(row.file_id))
+
+
+def test_a_file_whose_reservation_cannot_be_checked_is_left_for_the_purge(
+    api: Api, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    break_commit(monkeypatch, after=0)
+
+    async def unreachable(self: AsyncSession, *args: Any, **kwargs: Any) -> Any:
+        raise OperationalError("SQL", {}, Exception("connection lost"))
+
+    client = api.client("extraction_ok")
+    real = service.Extractor._reserve
+
+    async def reserve(*args: Any, **kwargs: Any) -> Any:
+        # The database goes away with the commit, after the limits were read.
+        monkeypatch.setattr(AsyncSession, "scalar", unreachable)
+        return await real(*args, **kwargs)
+
+    monkeypatch.setattr(service.Extractor, "_reserve", reserve)
+
+    body = upload(client, make_png()).json()
+
+    assert body["reason"] == "store_unavailable"
+    assert api.rows() == [] and len(api.stored()) == 1
+
+
 def test_failure_to_record_a_paid_run_fails_the_request(
     api: Api, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:

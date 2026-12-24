@@ -25,6 +25,7 @@ from pypdf.generic import (
     IndirectObject,
     NameObject,
     NumberObject,
+    TextStringObject,
 )
 
 MAX_PAGES = 5
@@ -56,19 +57,48 @@ ACTIVE_ACTIONS = frozenset(
 )
 ACTIVE_SUBTYPES = frozenset({"/FileAttachment", "/RichMedia", "/Movie", "/Screen", "/Sound", "/3D"})
 
-# "12 0 obj", as a parser scanning the whole file would find it.
-_SPACE = rb"[\x00\t\n\x0c\r ]+"
+# PDF whitespace, NUL included, and comments: what may stand between two tokens.
+_SPACE = rb"[\x00\t\n\x0c\r ]"
+_GAP = rb"(?:" + _SPACE + rb"|%[^\r\n]*[\r\n])+"
+# "12 0 obj", as a parser scanning the whole file would find it, whatever stands before it.
+# The look-behind only keeps the search linear: a match starts where the digits do.
 _OBJECT_HEADER = re.compile(
-    rb"(?<![0-9A-Za-z.])([0-9]{1,10})" + _SPACE + rb"([0-9]{1,5})" + _SPACE + rb"obj(?![A-Za-z])"
+    rb"(?<![0-9])([0-9]+)" + _GAP + rb"([0-9]+)" + _GAP + rb"obj(?![A-Za-z])"
 )
-_STARTXREF = re.compile(rb"startxref" + _SPACE + rb"([0-9]{1,10})")
+_STARTXREF = re.compile(rb"startxref" + _SPACE + rb"+([0-9]{1,10})")
+_SUBSECTION = re.compile(_SPACE + rb"*([0-9]{1,10}) +([0-9]{1,10})")
+_ENTRY = re.compile(_SPACE + rb"*[0-9]{10} [0-9]{5} [nf]")
+_TRAILER = re.compile(_SPACE + rb"*trailer")
+
+# A name of anything else may end earlier for another parser: at a NUL, for one.
+_PLAIN_NAME = re.compile(r"/[!-~]*")
+LINK_SCHEMES = (b"http:", b"https:", b"mailto:")
 
 
 def _resolved(value: object) -> object:
     return value.get_object() if isinstance(value, IndirectObject) else value
 
 
-def _has_active_content(trailer: DictionaryObject) -> bool:
+def _is_allowed_link(uri: object) -> bool:
+    if isinstance(uri, TextStringObject):
+        uri = uri.original_bytes
+    if not isinstance(uri, bytes):
+        return False
+    return uri.strip(b"\x00\t\n\x0c\r ").lower().startswith(LINK_SCHEMES)
+
+
+def _is_active(item: DictionaryObject) -> bool:
+    if ACTIVE_KEYS.intersection(item.keys()):
+        return True
+    action, subtype = _resolved(item.get("/S")), _resolved(item.get("/Subtype"))
+    if isinstance(action, str) and action in ACTIVE_ACTIONS:
+        return True
+    if action == "/URI" and not _is_allowed_link(_resolved(item.get("/URI"))):
+        return True
+    return isinstance(subtype, str) and subtype in ACTIVE_SUBTYPES
+
+
+def _objection(trailer: DictionaryObject) -> str | None:
     """Walks everything the trailer leads to: the catalog, its name trees, actions, pages."""
     seen: set[tuple[int, int]] = set()
     stack: list[object] = [trailer]
@@ -84,22 +114,41 @@ def _has_active_content(trailer: DictionaryObject) -> bool:
         visited += 1
         if visited > MAX_OBJECTS:
             raise ValueError("too many objects")
-        if isinstance(item, DictionaryObject):
-            if ACTIVE_KEYS.intersection(item.keys()):
-                return True
-            action, subtype = _resolved(item.get("/S")), _resolved(item.get("/Subtype"))
-            if isinstance(action, str) and action in ACTIVE_ACTIONS:
-                return True
-            if isinstance(subtype, str) and subtype in ACTIVE_SUBTYPES:
-                return True
+        if isinstance(item, NameObject):
+            if not _PLAIN_NAME.fullmatch(item):
+                return "unreadable"
+        elif isinstance(item, DictionaryObject):
+            if not all(_PLAIN_NAME.fullmatch(key) for key in item):
+                return "unreadable"
+            if _is_active(item):
+                return "active_content"
             stack.extend(item.values())
         elif isinstance(item, ArrayObject):
             stack.extend(item)
-    return False
+    return None
 
 
 def _value(node: DictionaryObject, key: str) -> object:
     return _resolved(node.raw_get(key)) if key in node else None
+
+
+def _each_number_listed_once(data: bytes, table: int) -> bool:
+    """Reads the table itself: the parser keeps one of two entries for a number silently."""
+    position = table + len(b"xref")
+    seen: set[int] = set()
+    while not _TRAILER.match(data, position):
+        section = _SUBSECTION.match(data, position)
+        if section is None:
+            return False
+        position = section.end()
+        first, count = int(section[1]), int(section[2])
+        for number in range(first, first + count):
+            entry = _ENTRY.match(data, position)
+            if entry is None or number in seen:
+                return False
+            seen.add(number)
+            position = entry.end()
+    return True
 
 
 def _objects_accounted_for(data: bytes, reader: PdfReader) -> bool:
@@ -110,6 +159,8 @@ def _objects_accounted_for(data: bytes, reader: PdfReader) -> bool:
         return False
     start = _STARTXREF.search(data)
     if start is None or not data.startswith(b"xref", int(start[1])):
+        return False
+    if not _each_number_listed_once(data, int(start[1])):
         return False
     seen: set[int] = set()
     for header in _OBJECT_HEADER.finditer(data):
@@ -239,7 +290,9 @@ def _inspect(data: bytes) -> dict[str, int | str]:
     if not pages:
         return {"reason": "unreadable"}
     numbers = {(page.idnum, page.generation) for page in pages}
-    if _has_active_content(reader.trailer) or not _opens_only_a_page(root, numbers):
+    if objection := _objection(reader.trailer):
+        return {"reason": objection}
+    if not _opens_only_a_page(root, numbers):
         return {"reason": "active_content"}
     if _holds_more_than_pages(root, pages) or len(reader.pages) != len(pages):
         return {"reason": "unreadable"}

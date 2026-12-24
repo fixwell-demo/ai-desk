@@ -32,14 +32,10 @@ def main(argv: Sequence[str] | None = None) -> None:
         raise SystemExit(1) from None
     finally:
         engine.dispose()
-    print(f"Uploads purged: {result.expired} expired, {result.orphans} without a run.")
-    if result.missing:
-        print(
-            f"{result.missing} uploads due for deletion are not in UPLOAD_DIR; they are left "
-            "as kept. Is this the directory the app writes to?",
-            file=sys.stderr,
-        )
-        raise SystemExit(1)
+    print(
+        f"Uploads purged: {result.expired} expired, {result.gone} already gone, "
+        f"{result.orphans} without a run."
+    )
 
 
 if __name__ == "__main__":

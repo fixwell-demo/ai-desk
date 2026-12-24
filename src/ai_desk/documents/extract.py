@@ -138,8 +138,8 @@ async def _count_input(client: AsyncAnthropic, messages: list[MessageParam], *, 
     )
     tokens: object = counted.input_tokens
     # The SDK does not validate responses.
-    if type(tokens) is not int:
-        raise TypeError("the count is not a number")
+    if type(tokens) is not int or tokens <= 0:
+        raise ValueError("the count is not a number of tokens")
     return tokens
 
 

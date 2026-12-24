@@ -143,7 +143,9 @@ class Extractor:
             run_id = await self._reserve(document, sample, file_id)
         except SQLAlchemyError as error:
             _log_failure("database", error)
-            if file_id is not None:
+            # A commit can fail after the row was written: only a file that surely has no
+            # row is removed here. The purge sees to any other.
+            if file_id is not None and await self._has_no_row(file_id):
                 self._remove(file_id, document.media_type)
             return _not_live("store_unavailable", sample)
 
@@ -209,6 +211,15 @@ class Extractor:
             session.add(run)
             await session.commit()
         return run.id
+
+    async def _has_no_row(self, file_id: UUID) -> bool:
+        statement = select(ExtractionRun.id).where(ExtractionRun.file_id == file_id)
+        try:
+            async with self.sessionmaker() as session:
+                return await session.scalar(statement) is None
+        except SQLAlchemyError as error:
+            _log_failure("database", error)
+            return False
 
     def _remove(self, file_id: UUID, media_type: MediaType) -> None:
         try:

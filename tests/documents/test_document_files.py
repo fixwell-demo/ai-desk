@@ -32,6 +32,85 @@ from ai_desk.documents.samples import load_document_samples
 SAMPLES = load_document_samples()
 
 
+PAGE = "/Type /Page"
+JS = "<< /S /JavaScript /JS (app.alert) >>"
+
+
+def _shadow_object() -> bytes:
+    """An object defined a second time, which the table does not point at."""
+    shadow = f"1 0 obj\n<< /Type /Catalog /Pages 2 0 R /OpenAction {JS} >>\nendobj\n"
+    return make_pdf().replace(b"xref\n0", shadow.encode() + b"xref\n0", 1)
+
+
+def _unlisted_object() -> bytes:
+    hidden = b"99 0 obj\n<< /Type /Page >>\nendobj\n"
+    return make_pdf().replace(b"xref\n0", hidden + b"xref\n0", 1)
+
+
+def _table_from_one() -> bytes:
+    """Parses, but only after a warning: the table does not start at object 0."""
+    return make_pdf().replace(b"xref\n0 6\n0000000000 65535 f \n", b"xref\n1 5\n")
+
+
+def _stamp_with_text() -> bytes:
+    stream = "BT /F1 2 Tf 5 100 Td (words) Tj ET"
+    form = f"<< /Type /XObject /Subtype /Form /BBox [0 0 9 9] /Length {len(stream)} >>"
+    number = first_extra()
+    return make_pdf(
+        page=f"/Annots [<< /Subtype /Stamp /Rect [0 0 9 9] /AP << /N {number} 0 R >> >>]",
+        extra=(f"{form}\nstream\n{stream}\nendstream",),
+    )
+
+
+PAGE_OBJECT = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 9 9] >>"
+
+
+def _second_tree(pages: int) -> bytes:
+    """A second `/Pages` hidden behind a name with a NUL, which other parsers end at it."""
+    kids = " ".join(f"{5 + index} 0 R" for index in range(pages))
+    return pdf_from_objects(
+        [
+            "<< /Type /Catalog /Pages 2 0 R /Pages\0 4 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            PAGE_OBJECT,
+            f"<< /Type /Pages /Kids [{kids}] /Count {pages} >>",
+            *[PAGE_OBJECT.replace("2 0 R", "4 0 R")] * pages,
+        ]
+    )
+
+
+def _redefined(prefix: str = "x", header: str = "1 0 obj", *, listed: bool = False) -> bytes:
+    """A second catalog before the table; `listed` adds a second subsection that names it."""
+    base = make_pdf()
+    table = base.index(b"xref\n0")
+    catalog = f"<< /Type /Catalog /Pages 2 0 R /OpenAction {JS} >>"
+    hidden = f"{prefix}{header}\n{catalog}\nendobj\n".encode()
+    out = base[:table] + hidden + base[table:]
+    out = out.replace(b"startxref\n%d" % table, b"startxref\n%d" % (table + len(hidden)))
+    if listed:
+        row = f"1 1\n{table + len(prefix):010} 00000 n \n".encode()
+        out = out.replace(b"trailer", row + b"trailer")
+    return out
+
+
+def _number_twice_in_the_table() -> bytes:
+    """Nothing hidden in the body: the table alone names object 1 a second time."""
+    base = make_pdf()
+    offset = base.index(b"1 0 obj")
+    return base.replace(b"trailer", f"1 1\n{offset:010} 00000 n \ntrailer".encode())
+
+
+def _link(uri: str) -> bytes:
+    return make_pdf(page=f"/Annots [<< /Subtype /Link /A << /S /URI /URI ({uri}) >> >>]")
+
+
+def _launch_by_reference() -> bytes:
+    return make_pdf(
+        catalog=f"/OpenAction {first_extra()} 0 R",
+        extra=("<< /S /Launch /F (calc.exe) >>",),
+    )
+
+
 @pytest.mark.parametrize(
     ("data", "media_type", "pages", "size"),
     [
@@ -67,6 +146,9 @@ SAMPLES = load_document_samples()
         (rewritten_by_pypdf(SAMPLES["job-sheet"].path.read_bytes()), "application/pdf", 2, None),
         (rewritten_by_pypdf(make_pdf(5, text="Parts")), "application/pdf", 5, None),
         (make_pdf(catalog="/AcroForm << /Fields [] >>"), "application/pdf", 1, None),
+        (_link("http://example.com/a"), "application/pdf", 1, None),
+        (_link("  HTTPS://example.com/a  "), "application/pdf", 1, None),
+        (_link("MailTo:office@example.com"), "application/pdf", 1, None),
     ],
     ids=[
         "png",
@@ -83,6 +165,9 @@ SAMPLES = load_document_samples()
         "pdf-other-producer",
         "pdf-other-producer-5",
         "pdf-empty-form",
+        "pdf-http-link",
+        "pdf-https-link-padded",
+        "pdf-mailto-link",
     ],
 )
 def test_accepted(data: bytes, media_type: str, pages: int, size: tuple[int, int] | None) -> None:
@@ -91,43 +176,6 @@ def test_accepted(data: bytes, media_type: str, pages: int, size: tuple[int, int
     assert (document.media_type, document.pages) == (media_type, pages)
     assert document.data == data
     assert (None if document.width is None else (document.width, document.height)) == size
-
-
-PAGE = "/Type /Page"
-JS = "<< /S /JavaScript /JS (app.alert) >>"
-
-
-def _shadow_object() -> bytes:
-    """An object defined a second time, which the table does not point at."""
-    shadow = f"1 0 obj\n<< /Type /Catalog /Pages 2 0 R /OpenAction {JS} >>\nendobj\n"
-    return make_pdf().replace(b"xref\n0", shadow.encode() + b"xref\n0", 1)
-
-
-def _unlisted_object() -> bytes:
-    hidden = b"99 0 obj\n<< /Type /Page >>\nendobj\n"
-    return make_pdf().replace(b"xref\n0", hidden + b"xref\n0", 1)
-
-
-def _table_from_one() -> bytes:
-    """Parses, but only after a warning: the table does not start at object 0."""
-    return make_pdf().replace(b"xref\n0 6\n0000000000 65535 f \n", b"xref\n1 5\n")
-
-
-def _stamp_with_text() -> bytes:
-    stream = "BT /F1 2 Tf 5 100 Td (words) Tj ET"
-    form = f"<< /Type /XObject /Subtype /Form /BBox [0 0 9 9] /Length {len(stream)} >>"
-    number = first_extra()
-    return make_pdf(
-        page=f"/Annots [<< /Subtype /Stamp /Rect [0 0 9 9] /AP << /N {number} 0 R >> >>]",
-        extra=(f"{form}\nstream\n{stream}\nendstream",),
-    )
-
-
-def _launch_by_reference() -> bytes:
-    return make_pdf(
-        catalog=f"/OpenAction {first_extra()} 0 R",
-        extra=("<< /S /Launch /F (calc.exe) >>",),
-    )
 
 
 REJECTED: dict[str, tuple[bytes, str]] = {
@@ -264,6 +312,59 @@ REJECTED: dict[str, tuple[bytes, str]] = {
     ),
     "open-action-not-a-page": (make_pdf(catalog="/OpenAction [2 0 R /Fit]"), "active_content"),
     "goto-by-name": (make_pdf(catalog="/OpenAction << /S /GoTo /D (top) >>"), "active_content"),
+    # Names another parser ends earlier than this one does.
+    "nul-after-open-action": (
+        make_pdf(catalog=f"/OpenAction\0{JS}"),
+        "unreadable",
+    ),
+    "nul-after-kids-and-count": (
+        pdf_from_objects(
+            [
+                "<< /Type /Catalog /Pages 2 0 R >>",
+                "<< /Type /Pages /Kids [3 0 R] /Count 1 /Kids\0[3 0 R 4 0 R] /Count\0 2 >>",
+                PAGE_OBJECT,
+                PAGE_OBJECT,
+            ]
+        ),
+        "unreadable",
+    ),
+    "nul-after-second-pages": (_second_tree(600), "unreadable"),
+    "nul-in-a-name-value": (
+        make_pdf(catalog="/OpenAction << /S /JavaScript\0/JS\0(x) >>"),
+        "unreadable",
+    ),
+    "nul-in-the-trailer": (
+        make_pdf().replace(b"/Root 1 0 R", b"/Root 1 0 R /Root\0 1 0 R"),
+        "unreadable",
+    ),
+    "escaped-nul-in-a-name": (make_pdf(catalog="/X /Y#00"), "unreadable"),
+    "no-break-space-in-a-name": (make_pdf(catalog=f"/OpenAction\xa0{JS}"), "unreadable"),
+    "space-in-a-name": (make_pdf(catalog="/X /Two#20Words"), "unreadable"),
+    # A second definition that a scan of the file would find.
+    "redefined-after-a-letter": (_redefined(), "unreadable"),
+    "redefined-after-a-comment-sign": (_redefined("%."), "unreadable"),
+    "redefined-with-a-comment-inside": (_redefined("", "1 0 %\nobj"), "unreadable"),
+    "redefined-in-a-second-subsection": (_redefined(listed=True), "unreadable"),
+    "number-twice-in-the-table": (_number_twice_in_the_table(), "unreadable"),
+    # Where a link may lead.
+    "link-javascript": (_link("javascript:alert"), "active_content"),
+    "link-file": (_link("file:///etc/passwd"), "active_content"),
+    "link-data": (_link("data:text/html,x"), "active_content"),
+    "link-without-scheme": (_link("example.com/x"), "active_content"),
+    "link-then-javascript": (
+        make_pdf(
+            page="/Annots [<< /Subtype /Link /A << /S /URI /URI (https://example.com) "
+            "/Next << /S /URI /URI (javascript:alert) >> >> >>]"
+        ),
+        "active_content",
+    ),
+    "outline-javascript-link": (
+        make_pdf(
+            catalog="/Outlines << /First << /Title (x) "
+            "/A << /S /URI /URI (javascript:alert) >> >> >>"
+        ),
+        "active_content",
+    ),
     # Text that the page cap would not see.
     "annotation-free-text": (
         make_pdf(page="/Annots [<< /Subtype /FreeText /Contents (" + "word " * 50000 + ") >>]"),

@@ -216,6 +216,10 @@ def refusal_to_count(status: int, kind: str) -> dict[str, Any]:
         ({"count_tokens": True, "timeout": True}, "timeout"),
         (counted(None), "api_error"),
         (counted("12"), "api_error"),
+        (counted(0), "api_error"),
+        (counted(-1), "api_error"),
+        (counted(1.5), "api_error"),
+        (counted(True), "api_error"),
         ({"count_tokens": True, "response": {"status": 200, "body": []}}, "api_error"),
     ],
 )
