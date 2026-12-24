@@ -5,9 +5,9 @@ entries:
     title: "LLM evaluation suite: accuracy, cost per task, regression gate"
     status: planned
     url:
-    try:
-    source:
-    tests:
+    try: Open the report page to see accuracy per label with intervals, the urgency confusion matrix and cost per case for the latest run.
+    source: src/ai_desk/evals/
+    tests: tests/evals/
     runs:
   - skill: ai-triage-agent
     title: Triage agent with tools and a human approval step

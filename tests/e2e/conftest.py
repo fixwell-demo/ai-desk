@@ -9,7 +9,7 @@ import pytest
 import uvicorn
 from anthropic import AsyncAnthropic
 from claude_replay import ReplayTransport, replay_client
-from conftest import build_settings
+from conftest import REPORTS_DIR, build_settings
 from playwright.sync_api import Page, ViewportSize
 from pytest_playwright.pytest_playwright import CreateContextCallback
 from sqlalchemy import Engine
@@ -29,11 +29,16 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
 
 
 @contextmanager
-def _serve(database_url: str, claude_client: AsyncAnthropic | None) -> Iterator[str]:
-    app = create_app(
-        build_settings(database_url=database_url, requests_per_minute=1000),
-        claude_client=claude_client,
+def serve(
+    database_url: str,
+    claude_client: AsyncAnthropic | None,
+    *,
+    reports_dir: Path = REPORTS_DIR,
+) -> Iterator[str]:
+    settings = build_settings(
+        database_url=database_url, requests_per_minute=1000, reports_dir=reports_dir
     )
+    app = create_app(settings, claude_client=claude_client)
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=0, log_level="warning"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
@@ -53,7 +58,7 @@ def _serve(database_url: str, claude_client: AsyncAnthropic | None) -> Iterator[
 @pytest.fixture
 def replay_app(runs_engine: Engine, database_url: str) -> Iterator[str]:
     """The app with no Claude client."""
-    with _serve(database_url, None) as url:
+    with serve(database_url, None) as url:
         yield url
 
 
@@ -61,7 +66,7 @@ def replay_app(runs_engine: Engine, database_url: str) -> Iterator[str]:
 def live_app(runs_engine: Engine, database_url: str) -> Iterator[str]:
     """The app with a client that answers from a cassette."""
     transport = ReplayTransport("routine_quote")
-    with _serve(database_url, replay_client(transport)) as url:
+    with serve(database_url, replay_client(transport)) as url:
         yield url
     assert transport.violations == []
 

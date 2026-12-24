@@ -6,5 +6,7 @@
 !src
 !migrations
 !docker
+!evals
+!reports
 **/__pycache__
 **/*.py[cod]

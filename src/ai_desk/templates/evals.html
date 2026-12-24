@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Triage evaluation - Fixwell AI desk{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block scripts %}<script src="/static/evals.js" defer></script>{% endblock %}
+
+{% macro data_table(id, caption, headers, rows) %}
+{# Should a font be too wide all the same, the table scrolls here and not the page. #}
+<div class="table-wrap" role="region" tabindex="0" aria-labelledby="{{ id }}-caption">
+  <table id="{{ id }}">
+    <caption id="{{ id }}-caption">{{ caption }}</caption>
+    <thead>
+      <tr>{% for header in headers %}<th scope="col">{{ breakable(header) }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr><th scope="row">{{ breakable(row[0]) }}</th>{% for cell in row[1:] %}<td>{{ cell }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{% macro accuracy_figure(section) %}
+{% set chart = section.accuracy.chart %}
+<figure id="{{ section.id }}-accuracy">
+  <figcaption><strong>Accuracy by label</strong> <span>{{ section.answerer }}</span></figcaption>
+  <p class="key">
+    <span class="key-item">
+      <svg class="swatch" viewBox="0 0 8 18" width="8" height="18" aria-hidden="true" focusable="false" data-key="baseline"><line class="baseline" x1="4" x2="4" y1="1" y2="17"/></svg>
+      Majority-class baseline
+    </span>
+    <span class="key-item">
+      <svg class="swatch" viewBox="0 0 24 18" width="24" height="18" aria-hidden="true" focusable="false" data-key="interval"><path class="whisker" d="M2 9H22M2 4V14M22 4V14"/></svg>
+      95% interval over cases
+    </span>
+  </p>
+  <svg class="chart" viewBox="0 0 {{ width }} {{ chart.height }}" role="img" aria-label="{{ section.accuracy.summary }}" data-table="{{ section.id }}-accuracy-table">
+    {% for x, share in chart.ticks %}
+    <line class="grid" x1="{{ x }}" x2="{{ x }}" y1="18" y2="{{ chart.axis_y }}"/>
+    {% if share % 50 == 0 %}
+    <text class="tick" x="{{ x }}" y="{{ chart.axis_y + 15 }}" text-anchor="{{ 'start' if share == 0 else 'middle' }}">{{ share }}%</text>
+    {% endif %}
+    {% endfor %}
+    {% for mark in section.accuracy.marks %}
+    {% set bar = mark.bar %}
+    <g class="mark" tabindex="0" aria-label="{{ mark.label }}: {{ mark.value }}. {{ mark.detail }}" data-label="{{ mark.label }}" data-value="{{ mark.value }}" data-detail="{{ mark.detail }}">
+      <rect class="hit" x="0" y="{{ bar.label_y - 13 }}" width="{{ width }}" height="46"/>
+      <text class="name" x="{{ chart.plot_left }}" y="{{ bar.label_y }}">{{ mark.label }}</text>
+      {% if bar.path %}<path class="bar" d="{{ bar.path }}"/>{% endif %}
+      {% if bar.baseline_x is not none %}
+      <line class="halo" x1="{{ bar.baseline_x }}" x2="{{ bar.baseline_x }}" y1="{{ bar.bar_y - 3 }}" y2="{{ bar.bar_y + chart.bar_height + 3 }}"/>
+      <line class="baseline" x1="{{ bar.baseline_x }}" x2="{{ bar.baseline_x }}" y1="{{ bar.bar_y - 3 }}" y2="{{ bar.bar_y + chart.bar_height + 3 }}"/>
+      {% endif %}
+      {% if bar.low_x is not none %}
+      {% set middle = bar.bar_y + chart.bar_height / 2 %}
+      {% set whisker = "M%s %sH%s M%s %sv8 M%s %sv8"|format(bar.low_x, middle, bar.high_x, bar.low_x, middle - 4, bar.high_x, middle - 4) %}
+      <path class="halo" d="{{ whisker }}"/>
+      <path class="whisker" d="{{ whisker }}"/>
+      {% endif %}
+      <text class="value" x="{{ width - 1 }}" y="{{ bar.bar_y + 13 }}" text-anchor="end">{{ mark.value }}</text>
+    </g>
+    {% endfor %}
+  </svg>
+</figure>
+{% endmacro %}
+
+{% macro matrix_figure(section) %}
+{% set matrix = section.matrix.chart %}
+<figure id="{{ section.id }}-matrix" class="matrix">
+  <figcaption><strong>Urgency: expected and answered</strong> <span>{{ section.answerer }}</span></figcaption>
+  <p class="key">Counts of {{ section.matrix.total }} case runs; refused and truncated ones are left out. “none”: no usable answer. The stronger the shade, the more it holds.</p>
+  <svg class="chart" viewBox="0 0 {{ width }} {{ matrix.height }}" role="img" aria-label="{{ section.matrix.summary }}" data-table="{{ section.id }}-matrix-table">
+    <text class="axis-title" x="{{ matrix.row_header + (width - matrix.row_header) / 2 }}" y="13" text-anchor="middle">Answered</text>
+    <text class="axis-title" x="0" y="34">Expected</text>
+    {% for key, label in section.matrix.columns %}
+    <text class="name" x="{{ matrix.cells[loop.index0].x + matrix.cell_width / 2 }}" y="34" text-anchor="middle">{{ label }}</text>
+    {% endfor %}
+    {% for key in section.matrix.urgencies %}
+    <text class="name" x="0" y="{{ matrix.cells[loop.index0 * section.matrix.columns|length].y + matrix.cell_height / 2 + 5 }}">{{ key }}</text>
+    {% endfor %}
+    {% for cell in matrix.cells %}
+    {% if cell.answered == "no_answer" %}
+    {% set detail = "Expected %s, no usable answer"|format(cell.expected) %}
+    {% else %}
+    {% set detail = "Expected %s, answered %s"|format(cell.expected, cell.answered) %}
+    {% endif %}
+    <g class="mark heat-{{ cell.level }}" tabindex="0" aria-label="{{ detail }}: {{ cell.count }}" data-label="Case runs" data-value="{{ cell.count }}" data-detail="{{ detail }}">
+      <rect class="cell" x="{{ cell.x }}" y="{{ cell.y }}" width="{{ matrix.cell_width }}" height="{{ matrix.cell_height }}" rx="4"/>
+      <text class="count" x="{{ cell.x + matrix.cell_width / 2 }}" y="{{ cell.y + matrix.cell_height / 2 + 5 }}" text-anchor="middle">{{ cell.count }}</text>
+    </g>
+    {% endfor %}
+  </svg>
+</figure>
+{% endmacro %}
+
+{% block content %}
+<p><a class="tap" href="/">Back to Fixwell AI desk</a></p>
+<h1>Triage evaluation</h1>
+<p class="intro">Each inquiry gets four labels: category, urgency, whether a person must handle it and the suggested action. They are compared with a labelled set of {{ dataset_size or "" }} fictional inquiries, and cost and latency are measured in live runs. Every case goes through the same code path the service uses. Infrastructure failures, refusals and truncated answers are counted separately from wrong answers.</p>
+
+{% if not report %}
+<p class="banner">No report has been published yet.</p>
+{% else %}
+  {% if report.kind == "selfcheck" %}
+  <p class="banner banner-replay">Pipeline self-check — no model was called. Three synthetic systems were run to prove the evaluation pipeline, not the model. A live run replaces this report.</p>
+  {% else %}
+  <p class="banner {{ 'banner-error' if incomplete else 'banner-live' }}">{{ headline }}{% if incomplete %} Incomplete run: {{ incomplete }}.{% endif %}</p>
+  {% endif %}
+
+  {% for section in sections %}
+  <section class="run" aria-labelledby="{{ section.id }}-title">
+    <h2 id="{{ section.id }}-title">{{ section.title }}</h2>
+    <dl class="tiles">
+      {% for tile in section.tiles %}
+      <div>
+        <dt>{{ tile.label }}</dt>
+        <dd><span class="figure">{{ tile.value }}</span>{% if tile.detail %} <span class="hint">{{ tile.detail }}</span>{% endif %}</dd>
+      </div>
+      {% endfor %}
+    </dl>
+    <dl class="counts">
+      {% for label, count in section.counts %}
+      <div><dt>{{ label }}</dt><dd>{{ count }}</dd></div>
+      {% endfor %}
+    </dl>
+
+    <div class="pair">
+      {{ accuracy_figure(section) }}
+      {{ matrix_figure(section) }}
+    </div>
+
+    <div class="pair">
+      {{ data_table(section.id ~ "-accuracy-table", "Accuracy by label: " ~ section.answerer,
+                    ["Label", "Accuracy", "n", "95% interval", "Baseline"], section.tables.accuracy) }}
+      {{ data_table(section.id ~ "-matrix-table", "Urgency, expected by answered: " ~ section.answerer,
+                    ["Expected"] + section.matrix.headers, section.matrix.rows) }}
+      {{ data_table(section.id ~ "-category-table", "Accuracy by category (n: cases): " ~ section.answerer,
+                    ["Service", "n"] + section.tables.category_headers, section.tables.categories) }}
+      {{ data_table(section.id ~ "-person-table", "Needs a person: " ~ section.answerer,
+                    ["Measure", "Value", "Correct", "95% interval"], section.tables.needs_human) }}
+      {{ data_table(section.id ~ "-rows-table", "Row classes: " ~ section.answerer,
+                    ["Class", "Case runs"], section.tables.row_classes) }}
+    </div>
+    <p class="hint">{{ all_correct_note }}</p>
+  </section>
+  {% endfor %}
+
+  <h2>How to read this</h2>
+  <ul class="intro">
+    <li>The 95% interval (Wilson) is the range the true accuracy plausibly lies in: with {{ dataset_size }} cases it is wide. It is counted over cases, so repeating them does not narrow it.</li>
+    <li>The majority-class baseline is what always giving the commonest answer scores. An accuracy close to it shows nothing.</li>
+    <li>Invalid: no usable answer, counted wrong on every label, and as a miss where a person was needed. Refused: the model declined, counted neither right nor wrong.</li>
+    <li>Truncated: the answer hit the length limit, counted neither right nor wrong.</li>
+    <li>Infrastructure error: the request got no answer, or not the one asked for. It says nothing about the model.</li>
+  </ul>
+{% endif %}
+
+<h2>Reports</h2>
+{% if links %}
+<ul class="reports">
+  {% for link in links %}
+  <li><a class="tap" href="/evals/{{ link.name|urlencode }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.text }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+<p><a class="tap" href="{{ readme_url }}">The dataset and its labelling rules (GitHub)</a></p>
+{% endblock %}

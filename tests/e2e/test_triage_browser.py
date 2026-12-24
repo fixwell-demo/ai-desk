@@ -281,3 +281,23 @@ def test_keyboard_only(page: Page, replay_app: str) -> None:
     tab_to(page, "#run")
     page.keyboard.press("Space")
     expect(result.locator(".banner")).to_contain_text("Stored example")
+
+
+def test_figures_fit_with_a_wide_font(page: Page, live_app: str) -> None:
+    page.set_viewport_size({"width": 320, "height": 640})
+    page.goto(f"{live_app}/triage")
+    write_own(page, "Could you quote a move-out clean for a two-bedroom flat next month?")
+    run_triage(page)
+    expect(page.locator(".figures")).to_be_visible()
+
+    page.evaluate("document.body.style.fontFamily = \"Verdana, 'DejaVu Sans', sans-serif\"")
+
+    assert_no_horizontal_overflow(page)
+    assert (
+        page.evaluate(
+            "[...document.querySelectorAll('#result *')]"
+            ".filter(node => node.scrollWidth > node.clientWidth + 1 && node.clientWidth > 0)"
+            ".map(node => node.outerHTML)"
+        )
+        == []
+    )

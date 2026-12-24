@@ -20,7 +20,7 @@ and all data is made up.
 
 | Feature | Status |
 |---|---|
-| LLM evaluation suite: accuracy, cost per task, regression gate | planned |
+| LLM evaluation suite: accuracy, cost per task, regression gate | pipeline built; first live run pending |
 | Triage agent with tools and a human approval step | triage built, runs locally; approval queue planned |
 | MCP server with a read-only, least-privilege database role | planned |
 | Prompt-injection test set and its results | planned |
@@ -47,6 +47,28 @@ Without `ANTHROPIC_API_KEY` in `.env` nothing is sent to the model: the page rep
 stored examples and says so. With a key, live runs are limited by a daily budget
 (`DAILY_BUDGET_USD`), a per-visitor hourly limit and a concurrency cap; when a limit is
 reached the page falls back to stored runs and names the reason.
+
+## Evaluation
+
+`evals/dataset/triage.jsonl` holds 48 fictional inquiries with expected labels
+(`evals/dataset/README.md` describes the set and how it was labelled). Each case goes
+through the same `run_triage` call the service uses and is graded per label.
+
+```sh
+make eval        # the CI gate: no network
+make eval-live   # a live run; needs ANTHROPIC_API_KEY, prints its worst-case cost first
+```
+
+- `make eval` runs a self-check of the pipeline: the reference answers must score 1.0,
+  a majority-class answerer must score exactly the baseline, and a deliberately wrong
+  answerer must score 0. Once responses from a live run are recorded, it also replays
+  them and fails on a regression against `evals/baseline.json` (accuracy per label,
+  cost per case, refusal, truncation and invalid-output rates).
+- Infrastructure failures, refusals and truncated answers are counted separately from
+  wrong answers. Intervals are Wilson 95% over cases.
+- Reports are committed under `reports/` (JSON and Markdown) and rendered at
+  http://localhost:8600/evals. The current report is the pipeline self-check: no model
+  was called, and the page says so.
 
 ## Tests and recorded responses
 

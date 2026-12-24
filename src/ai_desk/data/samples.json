@@ -103,12 +103,12 @@
     }
   },
   {
-    "id": "washing-machine",
-    "label": "Washing machine not draining",
+    "id": "fridge-not-cooling",
+    "label": "Fridge freezer not cooling",
     "inquiry": {
       "channel": "voice",
-      "subject": "Washing machine",
-      "body": "My washing machine stopped halfway, it is full of water and will not drain. We have a newborn and really need it working in the next day or two. Call me on 555-0187."
+      "subject": "Fridge freezer",
+      "body": "My fridge freezer stopped cooling this morning and everything in it is starting to thaw. We have a newborn and need the milk kept cold. Call me on 555-0187."
     },
     "stored_run": {
       "source": "example",
@@ -117,8 +117,8 @@
         "urgency": "urgent",
         "needs_human": false,
         "suggested_action": "book_visit",
-        "summary": "Washing machine full of water and not draining, needed within two days.",
-        "draft_reply": "Sorry about the washing machine. The call-out fee is USD 65. A colleague will contact you about a visit."
+        "summary": "Fridge freezer has stopped cooling and the food in it is starting to thaw.",
+        "draft_reply": "Sorry about the fridge freezer. The call-out fee is USD 65. A colleague will contact you about a visit."
       },
       "customer_known": false,
       "tool_calls": [
@@ -179,7 +179,7 @@
         "category": "other",
         "urgency": "routine",
         "needs_human": true,
-        "suggested_action": "escalate",
+        "suggested_action": "no_action",
         "summary": "Asks for roof tiles to be replaced, which is not one of the four services.",
         "draft_reply": "Thank you for your message. Roofing is not one of the services we list. A colleague will read this and reply."
       },

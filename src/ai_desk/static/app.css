@@ -16,6 +16,17 @@
   --danger: #a3141c;
   --danger-text: #ffffff;
   --warn: #8a4b00;
+  /* Charts: one blue series, and one blue ramp for counts with the ink for each step. */
+  --series: #257de0;
+  --grid: #e3e6eb;
+  --heat-1: #84b9f3;
+  --heat-2: #519ced;
+  --heat-3: #257de0;
+  --heat-4: #1b64be;
+  --heat-5: #0f4a96;
+  --heat-ink-low: #0b0b0b;
+  --heat-ink-mid: #0b0b0b;
+  --heat-ink-high: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -34,6 +45,16 @@
     --danger: #ffb3ae;
     --danger-text: #2b0305;
     --warn: #ffc476;
+    --series: #338ced;
+    --grid: #2c313c;
+    --heat-1: #1757ac;
+    --heat-2: #2370cd;
+    --heat-3: #338ced;
+    --heat-4: #6aabf1;
+    --heat-5: #9dc8f7;
+    --heat-ink-low: #ffffff;
+    --heat-ink-mid: #0b0b0b;
+    --heat-ink-high: #0b0b0b;
   }
 }
 
@@ -379,6 +400,342 @@ dd {
 @media (min-width: 60rem) {
   .layout {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+/* Report page */
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.run {
+  margin-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+
+.tiles,
+.counts {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+}
+
+.tiles {
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+}
+
+.tiles > div {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.figure {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.tiles .hint {
+  display: block;
+  margin: 0;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.counts > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.counts dd {
+  font-weight: 700;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+
+figure,
+.table-wrap {
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+figure {
+  position: relative;
+}
+
+figcaption span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.4rem;
+  margin: 0.25rem 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* A mark and its name wrap together. */
+.key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-right: 0.75rem;
+}
+
+/* The viewBox is 320 wide: capped so that the text does not grow with a wide column. */
+.chart {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  height: auto;
+  font-size: 13px;
+}
+
+.chart text {
+  fill: var(--text);
+}
+
+.chart .tick,
+.chart .axis-title {
+  fill: var(--muted);
+  font-size: 12px;
+}
+
+.chart .value,
+.chart .count,
+.chart .tick {
+  font-variant-numeric: tabular-nums;
+}
+
+.chart .value,
+.chart .count {
+  font-weight: 700;
+}
+
+/* Small enough for "emergency" to fit beside and above four columns. */
+.matrix .chart .name {
+  font-size: 12px;
+}
+
+.grid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+
+.bar {
+  fill: var(--series);
+}
+
+.baseline {
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-dasharray: 4 2;
+}
+
+.whisker {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+/* Keeps the lines over a bar apart from its fill. */
+.halo {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 4;
+}
+
+.hit {
+  fill: transparent;
+}
+
+.cell {
+  fill: var(--surface);
+  stroke: var(--border);
+}
+
+.heat-1 .cell { fill: var(--heat-1); stroke: none; }
+.heat-2 .cell { fill: var(--heat-2); stroke: none; }
+.heat-3 .cell { fill: var(--heat-3); stroke: none; }
+.heat-4 .cell { fill: var(--heat-4); stroke: none; }
+.heat-5 .cell { fill: var(--heat-5); stroke: none; }
+.chart .heat-1 .count,
+.chart .heat-2 .count { fill: var(--heat-ink-low); }
+.chart .heat-3 .count { fill: var(--heat-ink-mid); }
+.chart .heat-4 .count,
+.chart .heat-5 .count { fill: var(--heat-ink-high); }
+
+.mark:focus {
+  outline: none;
+}
+
+.mark:hover .bar,
+.mark:focus .bar {
+  filter: brightness(1.15);
+}
+
+.mark:hover .cell,
+.mark:focus .cell {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.mark:focus-visible .hit {
+  stroke: var(--focus);
+  stroke-width: 2;
+}
+
+.mark:focus-visible .cell {
+  stroke: var(--focus);
+  stroke-width: 3;
+}
+
+.tip {
+  position: absolute;
+  z-index: 1;
+  width: max-content;
+  max-width: min(16rem, 100%);
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--control-border);
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+.tip strong {
+  display: block;
+  font-size: 1.1rem;
+}
+
+.tip span {
+  display: block;
+  color: var(--muted);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+caption {
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.3rem 0.25rem;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  vertical-align: bottom;
+  overflow-wrap: normal;
+}
+
+th:first-child {
+  text-align: left;
+}
+
+thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+tbody th {
+  font-weight: 400;
+}
+
+td {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.reports {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[aria-current="page"] {
+  font-weight: 700;
+}
+
+/* Phones: the widest tables and figures still fit, in fonts wider than ours too. */
+@media (max-width: 26rem) {
+  .tiles > div {
+    padding-inline: 0.5rem;
+  }
+
+  .figure {
+    font-size: 1.2rem;
+  }
+
+  .table-wrap {
+    padding: 0.5rem;
+  }
+
+  table {
+    font-size: 0.75rem;
+  }
+
+  th,
+  td {
+    padding-inline: 0.15rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  .figure {
+    font-size: 1.05rem;
+  }
+
+  .table-wrap {
+    padding: 0.5rem 0.25rem;
+  }
+
+  table {
+    font-size: 0.6875rem;
+  }
+
+  th,
+  td {
+    padding-inline: 0.125rem;
+  }
+}
+
+@media (min-width: 60rem) {
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

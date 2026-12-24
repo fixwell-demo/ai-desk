@@ -1,7 +1,11 @@
 UV ?= uv
 RUN = $(UV) run --env-file .env
 
-.PHONY: setup lint format typecheck db test audit check record up down
+.PHONY: setup lint format typecheck db test eval eval-live audit check record up down
+
+# For eval-live. It sends nothing unless YES=1; RECORD=1 stores the responses.
+REPS ?= 1
+MAX_COST_USD ?= 0.60
 
 setup:
 	$(UV) sync
@@ -38,7 +42,16 @@ audit:
 	$(UV) run pip-audit --require-hashes --disable-pip -r "$$requirements"; \
 	status=$$?; rm -f "$$requirements"; exit $$status
 
-check: lint typecheck test audit
+check: lint typecheck test eval audit
+
+# The regression gate: no network and no key.
+eval:
+	$(UV) run python -m ai_desk.evals check
+
+# Calls the live API and costs money: started by hand, needs ANTHROPIC_API_KEY.
+eval-live:
+	$(RUN) python -m ai_desk.evals live --reps $(REPS) --max-cost-usd $(MAX_COST_USD) \
+		--out reports/$$(date -u +%F).json $(if $(RECORD),--record) $(if $(YES),--yes)
 
 # Calls the live API and costs money: started by hand, needs ANTHROPIC_API_KEY.
 record:

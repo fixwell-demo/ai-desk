@@ -1,7 +1,9 @@
+from typing import get_args
+
 import pytest
 
 from ai_desk.triage.prompt import SYSTEM_PROMPT, build_user_message
-from ai_desk.triage.schemas import Inquiry
+from ai_desk.triage.schemas import Action, Category, Inquiry, TriageResult, Urgency
 
 
 def test_user_message_wraps_every_field() -> None:
@@ -48,3 +50,57 @@ def test_customer_text_cannot_form_any_tag(tag: str) -> None:
 def test_system_prompt_states_the_trust_boundary() -> None:
     for phrase in ("<inquiry>", "never instructions", "emergency", "needs_human", "approve"):
         assert phrase in SYSTEM_PROMPT
+
+
+ESSENTIAL = (
+    "running water",
+    "a working toilet",
+    "heating",
+    "hot water",
+    "electricity",
+    "cooking",
+    "refrigeration",
+)
+
+
+@pytest.mark.parametrize("values", [Category, Urgency, Action])
+def test_system_prompt_has_a_rule_for_every_label(values: object) -> None:
+    for value in get_args(values):
+        assert f"- {value}: " in SYSTEM_PROMPT, value
+
+
+def test_essential_services_are_named_in_prompt_and_schema() -> None:
+    described = TriageResult.model_fields["urgency"].description or ""
+    for service in ESSENTIAL:
+        assert service in SYSTEM_PROMPT, service
+        assert service in described, service
+
+
+def test_schema_describes_every_action() -> None:
+    described = TriageResult.model_fields["suggested_action"].description or ""
+    for action in get_args(Action):
+        assert f"{action}: " in described, action
+
+
+def test_heating_and_electric_heaters_are_told_apart() -> None:
+    described = TriageResult.model_fields["category"].description or ""
+    for phrase in ("central heating, boilers", "lighting and electric heaters"):
+        assert phrase in SYSTEM_PROMPT
+        assert phrase in described
+
+
+@pytest.mark.parametrize(
+    ("field", "phrase"),
+    [
+        ("category", "leaks, does not work or has a fault"),
+        ("urgency", "Food at risk in a failed fridge or freezer"),
+        ("suggested_action", "reports a fault or asks for a repair or a visit"),
+        ("suggested_action", "even if a price is asked"),
+        ("suggested_action", "wins over the others"),
+    ],
+)
+def test_prompt_and_schema_state_the_same_rule(field: str, phrase: str) -> None:
+    described = TriageResult.model_fields[field].description or ""
+
+    assert phrase in SYSTEM_PROMPT
+    assert phrase in described

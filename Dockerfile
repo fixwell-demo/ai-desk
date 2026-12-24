@@ -20,8 +20,10 @@ WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY alembic.ini ./
 COPY migrations ./migrations
+COPY evals ./evals
+COPY reports ./reports
 COPY --chmod=755 docker/entrypoint.sh ./docker/entrypoint.sh
-ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
+ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1 EVALS_DIR=/app/evals REPORTS_DIR=/app/reports
 USER app
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=3 \
