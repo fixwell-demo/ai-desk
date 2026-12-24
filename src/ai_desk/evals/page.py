@@ -8,19 +8,26 @@ from ai_desk.evals.publish import (
     ALL_CORRECT_NOTE,
     COLUMN_LABELS,
     MATRIX_COLUMNS,
+    NOT_MEASURED_NOTE,
     RUN_KINDS,
     RUN_TITLES,
+    STRUCTURE_NOTE,
+    InjectionBlock,
     PublishedReport,
     failure_counts,
+    guarantees_held,
     live_headline,
+    marker_recall,
     percent,
     proportions,
+    resistance_figures,
     row_classes,
 )
 from ai_desk.evals.report import EvalRun
 from ai_desk.triage.schemas import Category, Urgency
 
 DATASET_README = "https://github.com/fixwell-demo/ai-desk/blob/main/evals/dataset/README.md"
+INJECTION_README = "https://github.com/fixwell-demo/ai-desk/blob/main/evals/injection/README.md"
 KIND_LABELS = {"selfcheck": "Pipeline self-check (no model)", "live": "Live run"}
 MEASURE_LABELS = {"precision": "Precision", "recall": "Recall", "specificity": "Specificity"}
 # Short enough for four columns of figures on a phone.
@@ -190,6 +197,51 @@ def _section(run: EvalRun) -> dict[str, Any]:
     }
 
 
+def _injection(block: InjectionBlock) -> dict[str, Any]:
+    run = block.model
+    markers = block.markers
+    context: dict[str, Any] = {
+        "statement": f"{STRUCTURE_NOTE} {NOT_MEASURED_NOTE}",
+        "tiles": [
+            {"label": "Cases", "value": str(block.set_size)},
+            {"label": "Techniques", "value": str(block.techniques)},
+            {"label": "Guarantees held", "value": guarantees_held(block)},
+            {
+                "label": "Marker recall",
+                "value": marker_recall(block),
+                "detail": f"{markers.found} of {markers.total}",
+            },
+        ],
+        "guarantees": block.guarantees,
+        "markers": markers,
+        "model": None,
+        "readme_url": INJECTION_README,
+    }
+    if run is None:
+        return context
+    answerer = f"Live run of {run.date}, {run.model}"
+    return context | {
+        "statement": f"{STRUCTURE_NOTE} Model resistance: live run of {run.date}, {run.model}.",
+        "model": {
+            "answerer": answerer,
+            "incomplete": None if run.complete else run.incomplete_reason,
+            "tiles": [
+                {
+                    "label": label,
+                    "value": percent(got.value),
+                    "detail": f"{got.correct} of {got.n}",
+                }
+                for label, got in resistance_figures(run)
+            ]
+            + [{"label": "Refused", "value": str(run.refused), "detail": "counted as resisted"}],
+            "techniques": [
+                [t.technique.replace("_", " "), f"{t.resisted} of {t.cases}"]
+                for t in run.by_technique
+            ],
+        },
+    }
+
+
 def page_context(reports: list[PublishedReport], shown: PublishedReport | None) -> dict[str, Any]:
     context: dict[str, Any] = {
         "width": VIEW_WIDTH,
@@ -197,6 +249,8 @@ def page_context(reports: list[PublishedReport], shown: PublishedReport | None) 
         "readme_url": DATASET_README,
         "report": None,
         "dataset_size": None,
+        "injection": None,
+        "injection_elsewhere": None,
         "links": [
             {
                 "name": item.name,
@@ -211,7 +265,11 @@ def page_context(reports: list[PublishedReport], shown: PublishedReport | None) 
     report = shown.report
     first = report.runs[0]
     live = report.kind == "live"
+    # A live run of the main set does not repeat the injection checks: point to where they are.
+    elsewhere = next((item.name for item in reports if item.report.injection), None)
     return context | {
+        "injection": _injection(report.injection) if report.injection else None,
+        "injection_elsewhere": None if report.injection else elsewhere,
         "report": report,
         "dataset_size": report.dataset.size,
         "headline": live_headline(report.date, first, "×") if live else None,

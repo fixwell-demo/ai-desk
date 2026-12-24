@@ -297,7 +297,8 @@ dd {
 }
 
 #result .banner,
-.banner {
+.banner,
+.statement {
   margin: 0 0 1rem;
   padding: 0.85rem 1rem;
   border: 2px solid var(--control-border);
@@ -678,6 +679,28 @@ tbody th {
 td {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* A banner's look, for a statement further down the page. */
+.statement {
+  border-style: dashed;
+  border-left-style: solid;
+  font-size: 1rem;
+}
+
+.guarantees th,
+.guarantees td {
+  vertical-align: top;
+}
+
+.meaning {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.case-ids {
+  overflow-wrap: anywhere;
 }
 
 .reports {

@@ -9,6 +9,11 @@
   "Voice receptionist in the browser with barge-in",
   "Per-visitor and daily spend caps with replay fallback",
 ] %}
+{# By position in the list; the rest is planned. #}
+{% set states = {
+  1: "pipeline built, awaiting first live run",
+  4: "structural tests built; model resistance awaiting first live run",
+} %}
 
 {% block content %}
 <h1>Fixwell AI desk</h1>
@@ -20,7 +25,7 @@
 <h2>Features</h2>
 <ul class="features">
   {% for feature in features %}
-  <li><span>{{ feature }}</span> <span class="status">{{ "pipeline built, awaiting first live run" if loop.first else "planned" }}</span></li>
+  <li><span>{{ feature }}</span> <span class="status">{{ states.get(loop.index, "planned") }}</span></li>
   {% endfor %}
 </ul>
 {% endblock %}

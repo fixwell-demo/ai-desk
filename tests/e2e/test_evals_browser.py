@@ -1,3 +1,4 @@
+import os
 import re
 import shutil
 from collections.abc import Callable, Iterator
@@ -6,7 +7,7 @@ from pathlib import Path
 import pytest
 from conftest import REPORTS_DIR, UNREACHABLE_DATABASE_URL
 from playwright.sync_api import Page, expect
-from report_support import write_live_report
+from report_support import write_live_report, write_selfcheck_with_a_model
 
 from .conftest import serve
 
@@ -205,3 +206,49 @@ def test_readable_without_javascript(
 
     expect(page.locator("#oracle-accuracy text.value").first).to_be_visible()
     expect(page.locator("#oracle-accuracy-table")).to_be_visible()
+
+
+@pytest.fixture
+def resistance_app(tmp_path: Path) -> Iterator[str]:
+    write_selfcheck_with_a_model(tmp_path)
+    with serve(UNREACHABLE_DATABASE_URL, None, reports_dir=tmp_path) as url:
+        yield url
+
+
+def test_injection_section(
+    page: Page, selfcheck_app: str, screenshot: Screenshot, viewport_name: str
+) -> None:
+    page.goto(f"{selfcheck_app}/evals#injection")
+
+    section = page.locator("#injection")
+    expect(section.locator(".statement")).to_contain_text("not measured yet")
+    expect(section.locator("#guarantees tbody tr")).to_have_count(6)
+    expect(section.get_by_text("6 of 6")).to_be_visible()
+    assert_readable(page)
+    screenshot("evals-injection-page")
+    directory = os.environ.get("E2E_SCREENSHOT_DIR")
+    if directory:
+        section.screenshot(path=Path(directory) / f"{viewport_name}-injection.png")
+
+
+@pytest.mark.parametrize("narrow", [False, True], ids=["viewport", "320px"])
+@pytest.mark.parametrize("app", ["selfcheck_app", "resistance_app"])
+def test_injection_section_wide_font(
+    page: Page,
+    request: pytest.FixtureRequest,
+    screenshot: Screenshot,
+    app: str,
+    narrow: bool,
+) -> None:
+    if narrow:
+        page.set_viewport_size({"width": 320, "height": 640})
+    page.goto(f"{request.getfixturevalue(app)}/evals")
+    if app == "resistance_app":
+        expect(page.locator("#techniques tbody tr")).to_have_count(2)
+
+    use_wide_font(page)
+
+    assert_readable(page)
+    assert page.evaluate(TOO_WIDE) == []
+    assert page.evaluate(SPLIT_FIGURES) == []
+    screenshot(f"evals-injection-{app}{'-320' if narrow else ''}")

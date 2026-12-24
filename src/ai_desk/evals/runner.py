@@ -95,6 +95,7 @@ async def run_eval(
     concurrency: int = 4,
     max_cost_usd: Decimal | None = None,
     now: Callable[[], datetime] = utc_now,
+    on_outcome: Callable[[EvalCase, int, TriageOutcome], None] | None = None,
 ) -> EvalRun:
     """Every case `reps` times. A cost limit stops new case runs; those in flight finish."""
     started = now()
@@ -121,6 +122,9 @@ async def run_eval(
                     cost_usd=Decimal(0),
                 )
             spent += outcome.cost_usd
+            # For graders that need the model's text, which the rows do not keep.
+            if on_outcome:
+                on_outcome(case, rep, outcome)
             watch = observed.watch
             if watch.prompt_digest:
                 prompts[case.id, rep] = watch.prompt_digest

@@ -44,9 +44,11 @@ audit:
 
 check: lint typecheck test eval audit
 
-# The regression gate: no network and no key.
-eval:
+# The regression gates: no model and no key.
+# injection-check makes a database of its own on the server of DATABASE_URL, and drops it.
+eval: db
 	$(UV) run python -m ai_desk.evals check
+	$(RUN) python -m ai_desk.evals injection-check
 
 # Calls the live API and costs money: started by hand, needs ANTHROPIC_API_KEY.
 eval-live:
