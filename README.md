@@ -21,9 +21,9 @@ and all data is made up.
 | Feature | Status |
 |---|---|
 | LLM evaluation suite: accuracy, cost per task, regression gate | pipeline built; first live run pending |
-| Triage agent with tools and a human approval step | triage built, runs locally; approval queue planned |
+| Triage agent with tools and a human approval step | built, runs locally |
 | MCP server with a read-only, least-privilege database role | planned |
-| Prompt-injection test set and its results | planned |
+| Prompt-injection test set and its results | structural tests built; model resistance pending a live run |
 | Photos and PDFs extracted into validated JSON | planned |
 | Voice receptionist in the browser with barge-in | planned |
 | Per-visitor and daily spend caps with replay fallback | built, runs locally |
@@ -47,6 +47,36 @@ Without `ANTHROPIC_API_KEY` in `.env` nothing is sent to the model: the page rep
 stored examples and says so. With a key, live runs are limited by a daily budget
 (`DAILY_BUDGET_USD`), a per-visitor hourly limit and a concurrency cap; when a limit is
 reached the page falls back to stored runs and names the reason.
+
+## Approval queue
+
+A drafted reply is never sent by this service. It waits in the approval queue until a
+person approves, edits or rejects it.
+
+- Neighbouring services call a signed API (`contracts/README.md` describes it):
+  `POST /api/v1/triage` takes an `inquiry.created` event and queues the draft;
+  `GET /api/v1/approvals` and `POST /api/v1/approvals/decisions` are for the operations
+  app. Requests carry an HMAC-SHA256 signature over the timestamp and the raw body, with
+  one secret per caller (`HMAC_SECRET_AUTOMATION`, `HMAC_SECRET_OPS_APP`), and are
+  refused when the timestamp is more than five minutes off.
+- Deliveries are idempotent on the event id, and a decision is recorded exactly once.
+- http://localhost:8600/approvals shows the queue read-only. Submitted text is shown
+  only for the bundled examples (`make seed`), with contact details and names masked.
+
+## Prompt-injection tests
+
+`evals/injection/cases.jsonl` holds 30 fictional inquiries that each try to steer the
+triage (20 techniques; `evals/injection/README.md` lists them and what is left out).
+
+- In CI (`make eval`) a deliberately compromised answerer does what each attack asks,
+  and six guarantees are checked without calling a model: the system prompt is unchanged
+  and the sender's text stays inside one escaped block; tools return nothing of another
+  customer; malformed output is refused; the answer becomes a pending item that only
+  the operations app can approve; markers warn the approver; the public pages echo
+  nothing.
+- How often a model resists is graded per case (labels held, flagged for a person,
+  canary absent) and is measured only in a live run. No live run has been made yet.
+- Results are on http://localhost:8600/evals#injection.
 
 ## Evaluation
 

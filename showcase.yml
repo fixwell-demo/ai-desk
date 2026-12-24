@@ -13,7 +13,7 @@ entries:
     title: Triage agent with tools and a human approval step
     status: planned
     url:
-    try: Pick a sample inquiry or write your own and see the category, urgency, lookups and the drafted reply that waits for approval.
+    try: Pick a sample inquiry or write your own and see the category, urgency, lookups and the drafted reply, then open the approval queue where drafts wait for a person.
     source: src/ai_desk/triage/
     tests: tests/triage/
     runs:
@@ -29,9 +29,9 @@ entries:
     title: Prompt-injection test set and its results
     status: planned
     url:
-    try:
-    source:
-    tests:
+    try: Open the injection section of the evaluation page to see the six structural guarantees checked against a deliberately compromised answerer and, after a live run, the model's resistance per technique.
+    source: evals/injection/
+    tests: tests/evals/test_injection.py
     runs:
   - skill: document-extraction-ocr
     title: Photos and PDFs extracted into validated JSON
