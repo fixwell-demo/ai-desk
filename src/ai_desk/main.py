@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from anthropic import AsyncAnthropic
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -13,6 +13,8 @@ from fastapi.templating import Jinja2Templates
 from ai_desk.claude import create_client
 from ai_desk.config import Settings, get_settings
 from ai_desk.db import check_database, create_engine, create_sessionmaker
+from ai_desk.evals.page import page_context
+from ai_desk.evals.publish import PublishedReport, load_reports
 from ai_desk.security import RequestGuardMiddleware, SecurityHeadersMiddleware
 from ai_desk.triage.directory import FixtureDirectory
 from ai_desk.triage.limits import LiveSlots, SlidingWindowLimiter
@@ -57,6 +59,7 @@ def create_app(
         app.state.settings = settings
         app.state.directory = FixtureDirectory()
         app.state.samples = load_samples()
+        app.state.reports = load_reports(settings.reports_dir)
         app.state.limiter = limiter
         app.state.live_slots = LiveSlots(MAX_CONCURRENT_LIVE)
         # Without a configured secret the hashes only need to agree within this process.
@@ -111,5 +114,21 @@ def create_app(
     async def triage_page(request: Request) -> HTMLResponse:
         samples = list(request.app.state.samples.values())
         return templates.TemplateResponse(request, "triage.html", {"samples": samples})
+
+    def evals_response(request: Request, name: str | None) -> HTMLResponse:
+        reports: list[PublishedReport] = request.app.state.reports
+        # A name is only ever compared with what was loaded: it never becomes a path.
+        shown = next((item for item in reports if name is None or item.name == name), None)
+        if name is not None and shown is None:
+            raise HTTPException(404)
+        return templates.TemplateResponse(request, "evals.html", page_context(reports, shown))
+
+    @app.get("/evals", response_class=HTMLResponse)
+    async def latest_evals(request: Request) -> HTMLResponse:
+        return evals_response(request, None)
+
+    @app.get("/evals/{name}", response_class=HTMLResponse)
+    async def evals_report(request: Request, name: str) -> HTMLResponse:
+        return evals_response(request, name)
 
     return app

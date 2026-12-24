@@ -14,6 +14,7 @@ from ai_desk.evals.baselines import null_client_for, oracle_client_for, oracle_i
 from ai_desk.evals.dataset import EvalCase, load_dataset
 from ai_desk.evals.gate import Baseline, baseline_from, check, load_baseline
 from ai_desk.evals.metrics import FIELDS, Metrics
+from ai_desk.evals.publish import Report
 from ai_desk.evals.recordings import (
     RecordingError,
     load_recording,
@@ -365,8 +366,12 @@ def test_live_run_writes_report_and_recordings(
     )
 
     assert code == 0
-    report = EvalRun.model_validate_json(out.read_text(encoding="utf-8"))
-    assert (report.kind, len(report.rows), report.complete) == ("live", 86, True)
+    report = Report.model_validate_json(out.read_text(encoding="utf-8"))
+    [live] = report.runs
+    assert (report.kind, len(live.rows), live.complete) == ("live", 86, True)
+    markdown = out.with_suffix(".md").read_text(encoding="utf-8")
+    assert markdown.startswith("Live run of ")
+    assert fake_key not in markdown
     recordings = sorted((evals_copy / "recordings").glob("*.json"))
     assert len(recordings) == 43
     text = recordings[0].read_text(encoding="utf-8")

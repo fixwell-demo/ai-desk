@@ -20,6 +20,7 @@ from ai_desk.main import create_app
 # Nothing listens on port 1, so tests built on this URL never reach a database.
 UNREACHABLE_DATABASE_URL = "postgresql+psycopg://x:x@127.0.0.1:1/x"
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
+REPORTS_DIR = Path(__file__).resolve().parents[1] / "reports"
 
 ClientFactory = Callable[..., TestClient]
 
@@ -89,6 +90,7 @@ def build_settings(
     daily_budget_usd: Decimal = Decimal("0.25"),
     live_runs_per_hour: int = 5,
     requests_per_minute: int = 30,
+    reports_dir: Path = REPORTS_DIR,
 ) -> Settings:
     # Every value that .env could supply is pinned. Above all the key: no test may
     # build a client that reaches the live API.
@@ -101,6 +103,7 @@ def build_settings(
         live_runs_per_hour=live_runs_per_hour,
         requests_per_minute=requests_per_minute,
         ip_hash_secret=SecretStr("test-ip-hash-secret-not-real"),
+        reports_dir=reports_dir,
     )
 
 
@@ -117,6 +120,7 @@ def make_client() -> Iterator[ClientFactory]:
         daily_budget_usd: Decimal = Decimal("0.25"),
         live_runs_per_hour: int = 5,
         requests_per_minute: int = 30,
+        reports_dir: Path = REPORTS_DIR,
     ) -> TestClient:
         settings = build_settings(
             environment,
@@ -124,6 +128,7 @@ def make_client() -> Iterator[ClientFactory]:
             daily_budget_usd=daily_budget_usd,
             live_runs_per_hour=live_runs_per_hour,
             requests_per_minute=requests_per_minute,
+            reports_dir=reports_dir,
         )
         client = TestClient(
             create_app(settings, claude_client=claude_client),

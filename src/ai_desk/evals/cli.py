@@ -1,11 +1,12 @@
-"""`python -m ai_desk.evals check | run | live`."""
+"""`python -m ai_desk.evals check | run | report | live`."""
 
 import argparse
 import asyncio
 import os
 import sys
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from datetime import UTC, date, datetime, time
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from ai_desk.evals.baselines import null_client_for, oracle_client_for
 from ai_desk.evals.dataset import EvalCase, dataset_path, evals_dir, load_dataset
 from ai_desk.evals.gate import baseline_from, check, load_baseline
 from ai_desk.evals.metrics import FIELDS, Metrics, compute_metrics
+from ai_desk.evals.publish import build_report, write_report
 from ai_desk.evals.recordings import has_recordings, load_recording, save_recording
 from ai_desk.evals.report import EvalRun, RunKind, write_run
 from ai_desk.evals.runner import CaseClient, ClientFor, observed_client, run_eval, utc_now
@@ -46,6 +48,7 @@ def _run(
     model: str = DEFAULT_MODEL,
     reps: int = 1,
     max_cost_usd: Decimal | None = None,
+    now: Callable[[], datetime] | None = None,
 ) -> EvalRun:
     return asyncio.run(
         run_eval(
@@ -56,17 +59,21 @@ def _run(
             directory=FixtureDirectory(),
             reps=reps,
             max_cost_usd=max_cost_usd,
-            now=utc_now,
+            now=now or utc_now,
         )
     )
 
 
-def _offline_run(cases: list[EvalCase], kind: RunKind) -> EvalRun:
+def _offline_run(
+    cases: list[EvalCase], kind: RunKind, now: Callable[[], datetime] | None = None
+) -> EvalRun:
     if kind == "oracle":
-        return _run(cases, kind, oracle_client_for(DEFAULT_MODEL))
-    if kind == "null":
-        return _run(cases, kind, null_client_for(cases, DEFAULT_MODEL))
-    return _run(cases, kind, _replay_client_for(evals_dir() / "recordings", DEFAULT_MODEL))
+        client_for = oracle_client_for(DEFAULT_MODEL)
+    elif kind == "null":
+        client_for = null_client_for(cases, DEFAULT_MODEL)
+    else:
+        client_for = _replay_client_for(evals_dir() / "recordings", DEFAULT_MODEL)
+    return _run(cases, kind, client_for, now=now)
 
 
 def _summary(metrics: Metrics) -> str:
@@ -155,6 +162,21 @@ def _write_offline(kind: RunKind, out: Path) -> int:
     return 0 if run.complete else 1
 
 
+def _write_selfcheck(on: date, out: Path) -> int:
+    cases = load_dataset(dataset_path())
+    # Stamped from the date, so that the same inputs give the same bytes.
+    midnight = datetime.combine(on, time(), UTC)
+    runs = [_offline_run(cases, kind, lambda: midnight) for kind in ("oracle", "null")]
+    if not all(run.complete for run in runs):
+        for run in runs:
+            _print_errors(run)
+        return 1
+    path = out / f"{on}-selfcheck.json"
+    markdown = write_report(build_report("selfcheck", runs), path)
+    print(f"Wrote {path} and {markdown}.")
+    return 0
+
+
 async def _live_run(
     cases: list[EvalCase],
     settings: Settings,
@@ -221,7 +243,7 @@ def _live(args: argparse.Namespace, live_transport: httpx2.AsyncBaseTransport | 
             max_cost_usd=args.max_cost_usd,
         )
     )
-    write_run(run, args.out)
+    write_report(build_report("live", [run]), args.out)
     print(_summary(run.metrics))
     _print_errors(run)
 
@@ -269,6 +291,10 @@ def _parser() -> argparse.ArgumentParser:
     run = commands.add_parser("run", help="write a run without calling the API")
     run.add_argument("--kind", choices=("oracle", "null", "replay"), required=True)
     run.add_argument("--out", type=Path, required=True)
+    report = commands.add_parser("report", help="write a report to publish, without the API")
+    report.add_argument("--kind", choices=("selfcheck",), required=True)
+    report.add_argument("--date", type=date.fromisoformat, required=True)
+    report.add_argument("--out", type=Path, required=True, help="directory of the reports")
     live = commands.add_parser("live", help="call the API: costs money")
     live.add_argument("--reps", type=_positive_int, default=1)
     live.add_argument("--max-cost-usd", type=_positive_usd, required=True)
@@ -288,5 +314,7 @@ def main(
             return _check()
         case "run":
             return _write_offline(args.kind, args.out)
+        case "report":
+            return _write_selfcheck(args.date, args.out)
         case _:
             return _live(args, live_transport)

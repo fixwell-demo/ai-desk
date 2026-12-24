@@ -14,11 +14,12 @@
 <h1>Fixwell AI desk</h1>
 <p>AI features for the fictional Fixwell Home Services: inquiry triage with human approval, an evaluation suite, an MCP server, document extraction and a voice receptionist.</p>
 <p><a class="tap" href="/triage">Try the inquiry triage demo</a></p>
+<p><a class="tap" href="/evals">See the triage evaluation</a></p>
 
 <h2>Features</h2>
 <ul class="features">
   {% for feature in features %}
-  <li><span>{{ feature }}</span> <span class="status">planned</span></li>
+  <li><span>{{ feature }}</span> <span class="status">{{ "pipeline built, awaiting first live run" if loop.first else "planned" }}</span></li>
   {% endfor %}
 </ul>
 {% endblock %}

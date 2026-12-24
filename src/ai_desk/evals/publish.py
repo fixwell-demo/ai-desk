@@ -1,0 +1,205 @@
+"""A published report: the runs behind one set of figures, as JSON and as a short Markdown."""
+
+import json
+import logging
+from datetime import UTC, date
+from pathlib import Path
+from typing import Literal, NamedTuple, Self
+
+from pydantic import BaseModel, ValidationError, model_validator
+
+from ai_desk.evals.metrics import FIELDS, INVALID_CLASSES, Metrics, Proportion
+from ai_desk.evals.report import EvalRun, RunKind
+
+logger = logging.getLogger(__name__)
+
+ReportKind = Literal["selfcheck", "live"]
+
+# What a report of each kind holds, so that synthetic answers cannot be published as a model's.
+RUN_KINDS: dict[ReportKind, tuple[RunKind, ...]] = {
+    "selfcheck": ("oracle", "null"),
+    "live": ("live",),
+}
+RUN_TITLES: dict[RunKind, str] = {
+    "oracle": "Reference answers (oracle)",
+    "null": "Majority-class answerer (null baseline)",
+    "replay": "Replayed model run",
+    "live": "Model run",
+}
+FIELD_LABELS: dict[str, str] = {
+    "category": "Category",
+    "urgency": "Urgency",
+    "needs_human": "Needs a person",
+    "suggested_action": "Suggested action",
+    "all_correct": "All four labels",
+}
+SELFCHECK_NOTE = (
+    "Pipeline self-check: no model was called. The reference answers and a majority-class "
+    "answerer were sent through the full pipeline."
+)
+
+
+class ReportDataset(BaseModel):
+    size: int
+    digest: str
+
+
+class Report(BaseModel):
+    date: date
+    kind: ReportKind
+    runs: list[EvalRun]
+    dataset: ReportDataset
+    note: str
+
+    @model_validator(mode="after")
+    def _runs_fit(self) -> Self:
+        if tuple(run.kind for run in self.runs) != RUN_KINDS[self.kind]:
+            raise ValueError(f"a {self.kind} report holds the runs {RUN_KINDS[self.kind]}")
+        if any(
+            (run.dataset_size, run.dataset_digest) != (self.dataset.size, self.dataset.digest)
+            for run in self.runs
+        ):
+            raise ValueError("every run must be of the report's dataset")
+        return self
+
+
+class PublishedReport(NamedTuple):
+    # The file name without its suffix: the report's address on the page.
+    name: str
+    report: Report
+
+
+def percent(value: float | None) -> str:
+    return "n/a" if value is None else f"{value * 100:.1f}".removesuffix(".0") + "%"
+
+
+def interval(got: Proportion) -> str:
+    return "n/a" if got.value is None else f"{percent(got.low)} to {percent(got.high)}"
+
+
+def repetitions(reps: int) -> str:
+    return f"{reps} repetition" if reps == 1 else f"{reps} repetitions"
+
+
+def live_headline(on: date, run: EvalRun, times: str = "x") -> str:
+    return (
+        f"Live run of {on}: {run.model}, {run.dataset_size} cases {times} {repetitions(run.reps)}."
+    )
+
+
+def proportions(metrics: Metrics) -> list[tuple[str, Proportion, float | None]]:
+    """Label, accuracy and majority baseline of each field and of all four together."""
+    return [
+        (
+            FIELD_LABELS[name],
+            metrics.all_correct if name == "all_correct" else metrics.accuracy[name],
+            metrics.majority_baseline.get(name),
+        )
+        for name in (*FIELDS, "all_correct")
+    ]
+
+
+def row_classes(metrics: Metrics) -> list[tuple[str, int]]:
+    named = [(name.replace("_", " ").capitalize(), n) for name, n in metrics.row_classes.items()]
+    return [*named, ("Infrastructure errors", metrics.error_count)]
+
+
+def failure_counts(metrics: Metrics) -> list[tuple[str, int]]:
+    counts = metrics.row_classes
+    return [
+        ("Refused", counts.get("refused", 0)),
+        ("Invalid", sum(counts.get(name, 0) for name in INVALID_CLASSES)),
+        ("Truncated", counts.get("truncated", 0)),
+        ("Infrastructure errors", metrics.error_count),
+    ]
+
+
+def build_report(kind: ReportKind, runs: list[EvalRun]) -> Report:
+    on = runs[0].started_at.astimezone(UTC).date()
+    note = SELFCHECK_NOTE
+    if kind == "live":
+        note = live_headline(on, runs[0])
+        if not runs[0].complete:
+            note += f" Incomplete run: {runs[0].incomplete_reason}."
+    dataset = ReportDataset(size=runs[0].dataset_size, digest=runs[0].dataset_digest)
+    return Report(date=on, kind=kind, runs=runs, dataset=dataset, note=note)
+
+
+def _table(headers: list[str], rows: list[list[str]]) -> list[str]:
+    lines = [headers, ["---"] * len(headers), *rows]
+    return ["| " + " | ".join(cells) + " |" for cells in lines] + [""]
+
+
+def _cost_lines(metrics: Metrics) -> list[str]:
+    lines: list[str] = []
+    if metrics.cost_mean_usd is not None:
+        lines.append(f"- Cost per case: USD {metrics.cost_mean_usd:.6f}")
+        tokens = metrics.tokens_per_case
+        lines.append(
+            "- Tokens per case: "
+            f"{tokens['input_tokens']:.0f} input, {tokens['output_tokens']:.0f} output, "
+            f"{tokens['cache_read_input_tokens']:.0f} cache read, "
+            f"{tokens['cache_creation_input_tokens']:.0f} cache write"
+        )
+    if metrics.latency_p50_ms is not None and metrics.latency_p95_ms is not None:
+        lines.append(
+            f"- Latency: p50 {metrics.latency_p50_ms:.0f} ms, p95 {metrics.latency_p95_ms:.0f} ms"
+        )
+    return [*lines, ""] if lines else []
+
+
+def render_markdown(report: Report) -> str:
+    lines = [
+        report.note,
+        "",
+        f"# Triage evaluation, {report.date}",
+        "",
+        f"Dataset: {report.dataset.size} cases, digest `{report.dataset.digest}`.",
+        "",
+    ]
+    for run in report.runs:
+        lines += [f"## {RUN_TITLES[run.kind]}", ""]
+        lines += _table(
+            ["Label", "Accuracy", "Correct", "95% interval", "Majority baseline"],
+            [
+                [name, percent(got.value), f"{got.correct}/{got.n}", interval(got), percent(base)]
+                for name, got, base in proportions(run.metrics)
+            ],
+        )
+        lines += _table(
+            ["Row class", "Count"],
+            [[name, str(count)] for name, count in row_classes(run.metrics)],
+        )
+        if report.kind == "live":
+            lines += _cost_lines(run.metrics)
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def write_report(report: Report, path: Path) -> Path:
+    """The report as JSON at `path` and as Markdown beside it, whose path is returned."""
+    markdown = path.with_suffix(".md")
+    if markdown == path:
+        markdown = path.with_name(f"{path.name}.md")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(report.model_dump(mode="json"), indent=2) + "\n"
+    path.write_text(text, encoding="utf-8")
+    markdown.write_text(render_markdown(report), encoding="utf-8")
+    return markdown
+
+
+def load_reports(directory: Path) -> list[PublishedReport]:
+    """Newest first, a live run before a self-check of the same day. Bad files are skipped."""
+    reports: list[PublishedReport] = []
+    for path in directory.glob("*.json"):
+        try:
+            report = Report.model_validate_json(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValidationError) as error:
+            # The type only: a validation error repeats what the file holds.
+            logger.warning("skipped a report file: %s", type(error).__name__)
+            continue
+        reports.append(PublishedReport(path.stem, report))
+    return sorted(
+        reports,
+        key=lambda item: (item.report.date, item.report.kind == "live", item.name),
+        reverse=True,
+    )

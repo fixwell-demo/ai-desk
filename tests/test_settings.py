@@ -13,6 +13,7 @@ VARIABLES = (
     "LIVE_RUNS_PER_HOUR",
     "REQUESTS_PER_MINUTE",
     "IP_HASH_SECRET",
+    "REPORTS_DIR",
 )
 
 
@@ -34,6 +35,7 @@ def test_defaults() -> None:
     assert settings.live_runs_per_hour == 5
     assert settings.requests_per_minute == 30
     assert settings.ip_hash_secret is None
+    assert (settings.reports_dir / "2026-12-24-selfcheck.json").is_file()
 
 
 def test_environment_overrides(monkeypatch: pytest.MonkeyPatch) -> None:

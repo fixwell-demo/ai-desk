@@ -1,5 +1,6 @@
 from decimal import Decimal
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal, Self
 
 from pydantic import Field, SecretStr, field_validator, model_validator
@@ -9,6 +10,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from ai_desk.triage.pricing import PRICES_PER_MTOK
 
 Environment = Literal["local", "test", "production"]
+
+# `reports/` of a source checkout: an installed package has to be told.
+REPOSITORY_REPORTS = Path(__file__).resolve().parents[2] / "reports"
 
 
 class Settings(BaseSettings):
@@ -32,11 +36,15 @@ class Settings(BaseSettings):
     requests_per_minute: int = Field(default=30, ge=1, validation_alias="REQUESTS_PER_MINUTE")
     ip_hash_secret: SecretStr | None = Field(default=None, validation_alias="IP_HASH_SECRET")
 
+    # Published evaluation reports, read at startup.
+    reports_dir: Path = Field(default=REPOSITORY_REPORTS, validation_alias="REPORTS_DIR")
+
     @field_validator(
         "anthropic_model",
         "daily_budget_usd",
         "live_runs_per_hour",
         "requests_per_minute",
+        "reports_dir",
         mode="before",
     )
     @classmethod

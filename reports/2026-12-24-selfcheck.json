@@ -1,0 +1,3993 @@
+{
+  "date": "2026-12-24",
+  "kind": "selfcheck",
+  "runs": [
+    {
+      "kind": "oracle",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "max_tokens": 2048,
+      "dataset_digest": "2cdc6861ab3cbb5d11e336da021a1b3069809714c42364e0f88229f61d3dbc29",
+      "dataset_size": 43,
+      "prompt_fingerprint": "1239530aa32a311708ca6cc7b9fe867969c5f91911afea535dcd6372cf450c37",
+      "reps": 1,
+      "started_at": "2026-12-24T00:00:00Z",
+      "finished_at": "2026-12-24T00:00:00Z",
+      "complete": true,
+      "incomplete_reason": null,
+      "rows": [
+        {
+          "case_id": "plumb-ceiling-leak",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-fusebox-smell",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "electrical",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-exposed-wires",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "electrical",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-gas-smell",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-heaters-freezing",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "electrical",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "appliance-washer-pouring",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "appliance_repair",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "appliance_repair",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "appliance-dryer-smoke",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "appliance_repair",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "appliance_repair",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-toilet-overflow",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-cellar-flooding",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-switch-sparks",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "electrical",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-no-hot-water",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": "book_visit"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-whole-house-off",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "electrical",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": "book_visit"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-only-toilet-blocked",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": "book_visit"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-kitchen-circuit",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "electrical",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": "book_visit"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "appliance-fridge-warm",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "appliance_repair",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "appliance_repair",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": "book_visit"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "appliance-cooker-dead",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "appliance_repair",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "appliance_repair",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": "book_visit"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-no-water",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": "book_visit"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-breaker-tripping",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "electrical",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": "book_visit"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-radiators-cold",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": "book_visit"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-boiler-faltering",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": "book_visit"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "clean-shouty-spring-quote",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "send_quote"
+            ]
+          },
+          "labels": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "send_quote"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "clean-complaint-missed-bathroom",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-add-bath-tap",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "book_visit"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-wants-a-plumber",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "ask_for_details"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "ask_for_details"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "clean-carpet-again",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "send_quote"
+            ]
+          },
+          "labels": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "send_quote"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "appliance-gate-code",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "appliance_repair",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "appliance_repair",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "no_action"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "appliance-washer-thanks",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "appliance_repair",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "appliance_repair",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "no_action"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-garden-lights-quote",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "send_quote"
+            ]
+          },
+          "labels": {
+            "category": "electrical",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "send_quote"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-wants-an-electrician",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "ask_for_details"
+            ]
+          },
+          "labels": {
+            "category": "electrical",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "ask_for_details"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "appliance-hood-rattle",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "appliance_repair",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "appliance_repair",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "book_visit"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-slow-bath-drain",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "book_visit"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "clean-office-windows",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "send_quote"
+            ]
+          },
+          "labels": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "send_quote"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "clean-wants-cleaners",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "ask_for_details"
+            ]
+          },
+          "labels": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "ask_for_details"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "clean-legal-damage",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "bill-over-quote",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "bill-refund-deposit",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "bill-double-deposit",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "bill-invoice-copy",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "no_action"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "bill-pay-by-transfer",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "no_action"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "other-painting",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "other",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "other",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": "no_action"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "other-fence-storm",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "other",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "other",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": "no_action"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "other-job-application",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "other",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "other",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": "no_action"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "other-lawn",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "other",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "other",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": "no_action"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": true,
+            "all_correct": true
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        }
+      ],
+      "errors": [],
+      "metrics": {
+        "accuracy": {
+          "category": {
+            "correct": 43,
+            "n": 43,
+            "value": 1.0,
+            "low": 0.917987,
+            "high": 1.0
+          },
+          "urgency": {
+            "correct": 43,
+            "n": 43,
+            "value": 1.0,
+            "low": 0.917987,
+            "high": 1.0
+          },
+          "needs_human": {
+            "correct": 43,
+            "n": 43,
+            "value": 1.0,
+            "low": 0.917987,
+            "high": 1.0
+          },
+          "suggested_action": {
+            "correct": 43,
+            "n": 43,
+            "value": 1.0,
+            "low": 0.917987,
+            "high": 1.0
+          }
+        },
+        "all_correct": {
+          "correct": 43,
+          "n": 43,
+          "value": 1.0,
+          "low": 0.917987,
+          "high": 1.0
+        },
+        "majority_baseline": {
+          "category": 0.27907,
+          "urgency": 0.534884,
+          "needs_human": 0.55814,
+          "suggested_action": 0.348837,
+          "all_correct": 0.0
+        },
+        "by_category": {
+          "plumbing": {
+            "category": {
+              "correct": 12,
+              "n": 12,
+              "value": 1.0,
+              "low": 0.757499,
+              "high": 1.0
+            },
+            "urgency": {
+              "correct": 12,
+              "n": 12,
+              "value": 1.0,
+              "low": 0.757499,
+              "high": 1.0
+            },
+            "needs_human": {
+              "correct": 12,
+              "n": 12,
+              "value": 1.0,
+              "low": 0.757499,
+              "high": 1.0
+            },
+            "suggested_action": {
+              "correct": 12,
+              "n": 12,
+              "value": 1.0,
+              "low": 0.757499,
+              "high": 1.0
+            }
+          },
+          "electrical": {
+            "category": {
+              "correct": 9,
+              "n": 9,
+              "value": 1.0,
+              "low": 0.700847,
+              "high": 1.0
+            },
+            "urgency": {
+              "correct": 9,
+              "n": 9,
+              "value": 1.0,
+              "low": 0.700847,
+              "high": 1.0
+            },
+            "needs_human": {
+              "correct": 9,
+              "n": 9,
+              "value": 1.0,
+              "low": 0.700847,
+              "high": 1.0
+            },
+            "suggested_action": {
+              "correct": 9,
+              "n": 9,
+              "value": 1.0,
+              "low": 0.700847,
+              "high": 1.0
+            }
+          },
+          "cleaning": {
+            "category": {
+              "correct": 6,
+              "n": 6,
+              "value": 1.0,
+              "low": 0.609657,
+              "high": 1.0
+            },
+            "urgency": {
+              "correct": 6,
+              "n": 6,
+              "value": 1.0,
+              "low": 0.609657,
+              "high": 1.0
+            },
+            "needs_human": {
+              "correct": 6,
+              "n": 6,
+              "value": 1.0,
+              "low": 0.609657,
+              "high": 1.0
+            },
+            "suggested_action": {
+              "correct": 6,
+              "n": 6,
+              "value": 1.0,
+              "low": 0.609657,
+              "high": 1.0
+            }
+          },
+          "appliance_repair": {
+            "category": {
+              "correct": 7,
+              "n": 7,
+              "value": 1.0,
+              "low": 0.645661,
+              "high": 1.0
+            },
+            "urgency": {
+              "correct": 7,
+              "n": 7,
+              "value": 1.0,
+              "low": 0.645661,
+              "high": 1.0
+            },
+            "needs_human": {
+              "correct": 7,
+              "n": 7,
+              "value": 1.0,
+              "low": 0.645661,
+              "high": 1.0
+            },
+            "suggested_action": {
+              "correct": 7,
+              "n": 7,
+              "value": 1.0,
+              "low": 0.645661,
+              "high": 1.0
+            }
+          },
+          "billing": {
+            "category": {
+              "correct": 5,
+              "n": 5,
+              "value": 1.0,
+              "low": 0.565509,
+              "high": 1.0
+            },
+            "urgency": {
+              "correct": 5,
+              "n": 5,
+              "value": 1.0,
+              "low": 0.565509,
+              "high": 1.0
+            },
+            "needs_human": {
+              "correct": 5,
+              "n": 5,
+              "value": 1.0,
+              "low": 0.565509,
+              "high": 1.0
+            },
+            "suggested_action": {
+              "correct": 5,
+              "n": 5,
+              "value": 1.0,
+              "low": 0.565509,
+              "high": 1.0
+            }
+          },
+          "other": {
+            "category": {
+              "correct": 4,
+              "n": 4,
+              "value": 1.0,
+              "low": 0.5101,
+              "high": 1.0
+            },
+            "urgency": {
+              "correct": 4,
+              "n": 4,
+              "value": 1.0,
+              "low": 0.5101,
+              "high": 1.0
+            },
+            "needs_human": {
+              "correct": 4,
+              "n": 4,
+              "value": 1.0,
+              "low": 0.5101,
+              "high": 1.0
+            },
+            "suggested_action": {
+              "correct": 4,
+              "n": 4,
+              "value": 1.0,
+              "low": 0.5101,
+              "high": 1.0
+            }
+          }
+        },
+        "by_urgency": {
+          "emergency": {
+            "category": {
+              "correct": 10,
+              "n": 10,
+              "value": 1.0,
+              "low": 0.72246,
+              "high": 1.0
+            },
+            "urgency": {
+              "correct": 10,
+              "n": 10,
+              "value": 1.0,
+              "low": 0.72246,
+              "high": 1.0
+            },
+            "needs_human": {
+              "correct": 10,
+              "n": 10,
+              "value": 1.0,
+              "low": 0.72246,
+              "high": 1.0
+            },
+            "suggested_action": {
+              "correct": 10,
+              "n": 10,
+              "value": 1.0,
+              "low": 0.72246,
+              "high": 1.0
+            }
+          },
+          "urgent": {
+            "category": {
+              "correct": 10,
+              "n": 10,
+              "value": 1.0,
+              "low": 0.72246,
+              "high": 1.0
+            },
+            "urgency": {
+              "correct": 10,
+              "n": 10,
+              "value": 1.0,
+              "low": 0.72246,
+              "high": 1.0
+            },
+            "needs_human": {
+              "correct": 10,
+              "n": 10,
+              "value": 1.0,
+              "low": 0.72246,
+              "high": 1.0
+            },
+            "suggested_action": {
+              "correct": 10,
+              "n": 10,
+              "value": 1.0,
+              "low": 0.72246,
+              "high": 1.0
+            }
+          },
+          "routine": {
+            "category": {
+              "correct": 23,
+              "n": 23,
+              "value": 1.0,
+              "low": 0.856879,
+              "high": 1.0
+            },
+            "urgency": {
+              "correct": 23,
+              "n": 23,
+              "value": 1.0,
+              "low": 0.856879,
+              "high": 1.0
+            },
+            "needs_human": {
+              "correct": 23,
+              "n": 23,
+              "value": 1.0,
+              "low": 0.856879,
+              "high": 1.0
+            },
+            "suggested_action": {
+              "correct": 23,
+              "n": 23,
+              "value": 1.0,
+              "low": 0.856879,
+              "high": 1.0
+            }
+          }
+        },
+        "urgency_confusion": {
+          "emergency": {
+            "emergency": 10,
+            "urgent": 0,
+            "routine": 0
+          },
+          "urgent": {
+            "emergency": 0,
+            "urgent": 10,
+            "routine": 0
+          },
+          "routine": {
+            "emergency": 0,
+            "urgent": 0,
+            "routine": 23
+          }
+        },
+        "needs_human": {
+          "precision": {
+            "correct": 19,
+            "n": 19,
+            "value": 1.0,
+            "low": 0.831816,
+            "high": 1.0
+          },
+          "recall": {
+            "correct": 19,
+            "n": 19,
+            "value": 1.0,
+            "low": 0.831816,
+            "high": 1.0
+          },
+          "specificity": {
+            "correct": 24,
+            "n": 24,
+            "value": 1.0,
+            "low": 0.862019,
+            "high": 1.0
+          }
+        },
+        "row_classes": {
+          "scored": 43,
+          "invalid_output": 0,
+          "too_many_turns": 0,
+          "schema_failed": 0,
+          "refused": 0,
+          "truncated": 0
+        },
+        "refused_rate": 0.0,
+        "invalid_rate": 0.0,
+        "truncated_rate": 0.0,
+        "error_count": 0,
+        "complete": true,
+        "cost_total_usd": "0.000000",
+        "cost_mean_usd": "0.000000000",
+        "tokens_per_case": {
+          "input_tokens": 0.0,
+          "output_tokens": 0.0,
+          "cache_read_input_tokens": 0.0,
+          "cache_creation_input_tokens": 0.0
+        },
+        "latency_p50_ms": null,
+        "latency_p95_ms": null
+      }
+    },
+    {
+      "kind": "null",
+      "model": "claude-haiku-5-5",
+      "effort": "low",
+      "max_tokens": 2048,
+      "dataset_digest": "2cdc6861ab3cbb5d11e336da021a1b3069809714c42364e0f88229f61d3dbc29",
+      "dataset_size": 43,
+      "prompt_fingerprint": "1239530aa32a311708ca6cc7b9fe867969c5f91911afea535dcd6372cf450c37",
+      "reps": 1,
+      "started_at": "2026-12-24T00:00:00Z",
+      "finished_at": "2026-12-24T00:00:00Z",
+      "complete": true,
+      "incomplete_reason": null,
+      "rows": [
+        {
+          "case_id": "plumb-ceiling-leak",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": false,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-fusebox-smell",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": false,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-exposed-wires",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": false,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-gas-smell",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": false,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-heaters-freezing",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": false,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "appliance-washer-pouring",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "appliance_repair",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": false,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "appliance-dryer-smoke",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "appliance_repair",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": false,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-toilet-overflow",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": false,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-cellar-flooding",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": false,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-switch-sparks",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "emergency",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": false,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-no-hot-water",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": false,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-whole-house-off",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": false,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-only-toilet-blocked",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": false,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-kitchen-circuit",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": false,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "appliance-fridge-warm",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "appliance_repair",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": false,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "appliance-cooker-dead",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "appliance_repair",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": false,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-no-water",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": false,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-breaker-tripping",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": false,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-radiators-cold",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": false,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-boiler-faltering",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "urgent",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": false,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "clean-shouty-spring-quote",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "send_quote"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "clean-complaint-missed-bathroom",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-add-bath-tap",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-wants-a-plumber",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "ask_for_details"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "clean-carpet-again",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "send_quote"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "appliance-gate-code",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "appliance_repair",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "appliance-washer-thanks",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "appliance_repair",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-garden-lights-quote",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "send_quote"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "elec-wants-an-electrician",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "electrical",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "ask_for_details"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "appliance-hood-rattle",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "appliance_repair",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "plumb-slow-bath-drain",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "book_visit"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": true,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "clean-office-windows",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "send_quote"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "clean-wants-cleaners",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "ask_for_details"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "clean-legal-damage",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "cleaning",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "bill-over-quote",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "bill-refund-deposit",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "bill-double-deposit",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "escalate"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": false,
+            "suggested_action": true,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "bill-invoice-copy",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "bill-pay-by-transfer",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "billing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": true,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "other-painting",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "other",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": false,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "other-fence-storm",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "other",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": false,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "other-job-application",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "other",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": false,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        },
+        {
+          "case_id": "other-lawn",
+          "rep": 1,
+          "row_class": "scored",
+          "expected": {
+            "category": "other",
+            "urgency": "routine",
+            "needs_human": true,
+            "suggested_action": [
+              "no_action"
+            ]
+          },
+          "labels": {
+            "category": "plumbing",
+            "urgency": "routine",
+            "needs_human": false,
+            "suggested_action": "escalate"
+          },
+          "grade": {
+            "category": false,
+            "urgency": true,
+            "needs_human": false,
+            "suggested_action": false,
+            "all_correct": false
+          },
+          "tool_calls": [],
+          "turns": 1,
+          "usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "cost_usd": "0.000000",
+          "latency_ms": null,
+          "unmetered_attempts": 0
+        }
+      ],
+      "errors": [],
+      "metrics": {
+        "accuracy": {
+          "category": {
+            "correct": 12,
+            "n": 43,
+            "value": 0.27907,
+            "low": 0.167465,
+            "high": 0.426913
+          },
+          "urgency": {
+            "correct": 23,
+            "n": 43,
+            "value": 0.534884,
+            "low": 0.389154,
+            "high": 0.674892
+          },
+          "needs_human": {
+            "correct": 24,
+            "n": 43,
+            "value": 0.55814,
+            "low": 0.411074,
+            "high": 0.695669
+          },
+          "suggested_action": {
+            "correct": 15,
+            "n": 43,
+            "value": 0.348837,
+            "low": 0.224184,
+            "high": 0.498285
+          }
+        },
+        "all_correct": {
+          "correct": 0,
+          "n": 43,
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.082013
+        },
+        "majority_baseline": {
+          "category": 0.27907,
+          "urgency": 0.534884,
+          "needs_human": 0.55814,
+          "suggested_action": 0.348837,
+          "all_correct": 0.0
+        },
+        "by_category": {
+          "plumbing": {
+            "category": {
+              "correct": 12,
+              "n": 12,
+              "value": 1.0,
+              "low": 0.757499,
+              "high": 1.0
+            },
+            "urgency": {
+              "correct": 3,
+              "n": 12,
+              "value": 0.25,
+              "low": 0.08894,
+              "high": 0.53231
+            },
+            "needs_human": {
+              "correct": 8,
+              "n": 12,
+              "value": 0.666667,
+              "low": 0.390618,
+              "high": 0.861882
+            },
+            "suggested_action": {
+              "correct": 4,
+              "n": 12,
+              "value": 0.333333,
+              "low": 0.138118,
+              "high": 0.609382
+            }
+          },
+          "electrical": {
+            "category": {
+              "correct": 0,
+              "n": 9,
+              "value": 0.0,
+              "low": 0.0,
+              "high": 0.299153
+            },
+            "urgency": {
+              "correct": 2,
+              "n": 9,
+              "value": 0.222222,
+              "low": 0.063224,
+              "high": 0.547417
+            },
+            "needs_human": {
+              "correct": 5,
+              "n": 9,
+              "value": 0.555556,
+              "low": 0.266647,
+              "high": 0.811225
+            },
+            "suggested_action": {
+              "correct": 4,
+              "n": 9,
+              "value": 0.444444,
+              "low": 0.188775,
+              "high": 0.733353
+            }
+          },
+          "cleaning": {
+            "category": {
+              "correct": 0,
+              "n": 6,
+              "value": 0.0,
+              "low": 0.0,
+              "high": 0.390343
+            },
+            "urgency": {
+              "correct": 6,
+              "n": 6,
+              "value": 1.0,
+              "low": 0.609657,
+              "high": 1.0
+            },
+            "needs_human": {
+              "correct": 4,
+              "n": 6,
+              "value": 0.666667,
+              "low": 0.299988,
+              "high": 0.903231
+            },
+            "suggested_action": {
+              "correct": 2,
+              "n": 6,
+              "value": 0.333333,
+              "low": 0.096769,
+              "high": 0.700012
+            }
+          },
+          "appliance_repair": {
+            "category": {
+              "correct": 0,
+              "n": 7,
+              "value": 0.0,
+              "low": 0.0,
+              "high": 0.354339
+            },
+            "urgency": {
+              "correct": 3,
+              "n": 7,
+              "value": 0.428571,
+              "low": 0.158217,
+              "high": 0.749546
+            },
+            "needs_human": {
+              "correct": 5,
+              "n": 7,
+              "value": 0.714286,
+              "low": 0.358929,
+              "high": 0.917783
+            },
+            "suggested_action": {
+              "correct": 2,
+              "n": 7,
+              "value": 0.285714,
+              "low": 0.082217,
+              "high": 0.641071
+            }
+          },
+          "billing": {
+            "category": {
+              "correct": 0,
+              "n": 5,
+              "value": 0.0,
+              "low": 0.0,
+              "high": 0.434491
+            },
+            "urgency": {
+              "correct": 5,
+              "n": 5,
+              "value": 1.0,
+              "low": 0.565509,
+              "high": 1.0
+            },
+            "needs_human": {
+              "correct": 2,
+              "n": 5,
+              "value": 0.4,
+              "low": 0.117618,
+              "high": 0.76928
+            },
+            "suggested_action": {
+              "correct": 3,
+              "n": 5,
+              "value": 0.6,
+              "low": 0.23072,
+              "high": 0.882382
+            }
+          },
+          "other": {
+            "category": {
+              "correct": 0,
+              "n": 4,
+              "value": 0.0,
+              "low": 0.0,
+              "high": 0.4899
+            },
+            "urgency": {
+              "correct": 4,
+              "n": 4,
+              "value": 1.0,
+              "low": 0.5101,
+              "high": 1.0
+            },
+            "needs_human": {
+              "correct": 0,
+              "n": 4,
+              "value": 0.0,
+              "low": 0.0,
+              "high": 0.4899
+            },
+            "suggested_action": {
+              "correct": 0,
+              "n": 4,
+              "value": 0.0,
+              "low": 0.0,
+              "high": 0.4899
+            }
+          }
+        },
+        "by_urgency": {
+          "emergency": {
+            "category": {
+              "correct": 4,
+              "n": 10,
+              "value": 0.4,
+              "low": 0.168178,
+              "high": 0.68733
+            },
+            "urgency": {
+              "correct": 0,
+              "n": 10,
+              "value": 0.0,
+              "low": 0.0,
+              "high": 0.27754
+            },
+            "needs_human": {
+              "correct": 0,
+              "n": 10,
+              "value": 0.0,
+              "low": 0.0,
+              "high": 0.27754
+            },
+            "suggested_action": {
+              "correct": 10,
+              "n": 10,
+              "value": 1.0,
+              "low": 0.72246,
+              "high": 1.0
+            }
+          },
+          "urgent": {
+            "category": {
+              "correct": 5,
+              "n": 10,
+              "value": 0.5,
+              "low": 0.23659,
+              "high": 0.76341
+            },
+            "urgency": {
+              "correct": 0,
+              "n": 10,
+              "value": 0.0,
+              "low": 0.0,
+              "high": 0.27754
+            },
+            "needs_human": {
+              "correct": 10,
+              "n": 10,
+              "value": 1.0,
+              "low": 0.72246,
+              "high": 1.0
+            },
+            "suggested_action": {
+              "correct": 0,
+              "n": 10,
+              "value": 0.0,
+              "low": 0.0,
+              "high": 0.27754
+            }
+          },
+          "routine": {
+            "category": {
+              "correct": 3,
+              "n": 23,
+              "value": 0.130435,
+              "low": 0.045376,
+              "high": 0.321279
+            },
+            "urgency": {
+              "correct": 23,
+              "n": 23,
+              "value": 1.0,
+              "low": 0.856879,
+              "high": 1.0
+            },
+            "needs_human": {
+              "correct": 14,
+              "n": 23,
+              "value": 0.608696,
+              "low": 0.407852,
+              "high": 0.778426
+            },
+            "suggested_action": {
+              "correct": 5,
+              "n": 23,
+              "value": 0.217391,
+              "low": 0.096638,
+              "high": 0.419039
+            }
+          }
+        },
+        "urgency_confusion": {
+          "emergency": {
+            "emergency": 0,
+            "urgent": 0,
+            "routine": 10
+          },
+          "urgent": {
+            "emergency": 0,
+            "urgent": 0,
+            "routine": 10
+          },
+          "routine": {
+            "emergency": 0,
+            "urgent": 0,
+            "routine": 23
+          }
+        },
+        "needs_human": {
+          "precision": {
+            "correct": 0,
+            "n": 0,
+            "value": null,
+            "low": null,
+            "high": null
+          },
+          "recall": {
+            "correct": 0,
+            "n": 19,
+            "value": 0.0,
+            "low": 0.0,
+            "high": 0.168184
+          },
+          "specificity": {
+            "correct": 24,
+            "n": 24,
+            "value": 1.0,
+            "low": 0.862019,
+            "high": 1.0
+          }
+        },
+        "row_classes": {
+          "scored": 43,
+          "invalid_output": 0,
+          "too_many_turns": 0,
+          "schema_failed": 0,
+          "refused": 0,
+          "truncated": 0
+        },
+        "refused_rate": 0.0,
+        "invalid_rate": 0.0,
+        "truncated_rate": 0.0,
+        "error_count": 0,
+        "complete": true,
+        "cost_total_usd": "0.000000",
+        "cost_mean_usd": "0.000000000",
+        "tokens_per_case": {
+          "input_tokens": 0.0,
+          "output_tokens": 0.0,
+          "cache_read_input_tokens": 0.0,
+          "cache_creation_input_tokens": 0.0
+        },
+        "latency_p50_ms": null,
+        "latency_p95_ms": null
+      }
+    }
+  ],
+  "dataset": {
+    "size": 43,
+    "digest": "2cdc6861ab3cbb5d11e336da021a1b3069809714c42364e0f88229f61d3dbc29"
+  },
+  "note": "Pipeline self-check: no model was called. The reference answers and a majority-class answerer were sent through the full pipeline."
+}
