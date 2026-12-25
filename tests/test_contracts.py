@@ -8,6 +8,7 @@ import pytest
 from pydantic import BaseModel
 
 from ai_desk.approvals.schemas import Decision, InquiryCreated, IntakeResponse, Item
+from ai_desk.runs.schemas import Runs
 
 CONTRACTS = Path(__file__).resolve().parents[1] / "contracts"
 MODELS: dict[str, type[BaseModel]] = {
@@ -16,6 +17,7 @@ MODELS: dict[str, type[BaseModel]] = {
     "ai-desk.approval.item.json": Item,
     "ai-desk.approval.decision.json": Decision,
 }
+RUNS_SCHEMA = "runs.schema.json"
 
 
 def shape(node: dict[str, Any], root: dict[str, Any], path: str = "") -> dict[str, Any]:
@@ -52,6 +54,18 @@ def test_schema_agrees_with_the_model(name: str) -> None:
     assert shape(published, published) == shape(model, model)
 
 
+def test_the_runs_schema_agrees_with_the_model() -> None:
+    """The hub's schema, which lets a project add fields and leave the slug out: we do neither."""
+    published = json.loads((CONTRACTS / RUNS_SCHEMA).read_text(encoding="utf-8"))
+    model = Runs.model_json_schema()
+    ours, theirs = shape(model, model), shape(published, published)
+
+    assert theirs.pop(" required") == ["runs"]
+    assert ours.pop(" required") == ["runs", "skill"]
+    assert ours == theirs
+
+
 def test_every_schema_is_checked() -> None:
-    assert sorted(path.name for path in CONTRACTS.glob("*.json")) == sorted(MODELS)
+    checked = sorted([*MODELS, RUNS_SCHEMA])
+    assert sorted(path.name for path in CONTRACTS.glob("*.json")) == checked
     assert (CONTRACTS / "README.md").is_file()

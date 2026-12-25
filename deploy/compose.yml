@@ -30,6 +30,8 @@ services:
       APP_ENV: production
       PUBLIC_HOSTS: ai.fixwelldemo.com
       PUBLIC_BASE_URL: https://ai.fixwelldemo.com
+      # The pages that may read /demo/runs from a browser.
+      HUB_ORIGINS: https://fixwelldemo.com
       # The server takes connections from Cloudflare only, which sets this header itself.
       CLIENT_IP_HEADER: cf-connecting-ip
       DATABASE_URL: postgresql+psycopg://ai_desk_app:${APP_DB_PASSWORD:-}@db:5432/ai_desk

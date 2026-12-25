@@ -25,6 +25,10 @@ from ai_desk.evals.page import page_context
 from ai_desk.evals.publish import PublishedReport, load_reports
 from ai_desk.mcp_server import demo as mcp_demo
 from ai_desk.mcp_server.server import McpEndpoint, build_service
+from ai_desk.runs.cors import RunsCorsMiddleware
+from ai_desk.runs.mcp_log import McpLog, recorder
+from ai_desk.runs.routes import router as runs_router
+from ai_desk.runs.sources import load_injection_run
 from ai_desk.security import (
     MCP_PATH,
     MCP_REQUESTS_PER_MINUTE,
@@ -89,6 +93,8 @@ def create_app(
         app.state.samples = load_samples()
         app.state.document_samples = load_document_samples()
         app.state.reports = load_reports(settings.reports_dir)
+        app.state.injection_run = load_injection_run()
+        app.state.mcp_log = McpLog()
         app.state.limiter = limiter
         app.state.live_slots = LiveSlots(MAX_CONCURRENT_LIVE)
         # Without a configured secret the hashes only need to agree within this process.
@@ -104,7 +110,8 @@ def create_app(
         app.state.sessionmaker = create_sessionmaker(engine)
         try:
             # Built here and not with the app: its session manager runs once per instance.
-            async with build_service(settings) as app.state.mcp:
+            middleware = [recorder(app.state.mcp_log)]
+            async with build_service(settings, middleware=middleware) as app.state.mcp:
                 yield
         finally:
             if own_client is not None:
@@ -125,6 +132,7 @@ def create_app(
         mcp_limiter=SlidingWindowLimiter(MCP_REQUESTS_PER_MINUTE),
         ip_header=settings.client_ip_header,
     )
+    app.add_middleware(RunsCorsMiddleware, origins=settings.hub_origin_list)
     app.add_middleware(SecurityHeadersMiddleware, hsts=production)
     app.mount("/static", StaticFiles(directory=PACKAGE_DIR / "static"), name="static")
     # Jinja2Templates autoescapes .html templates.
@@ -133,6 +141,7 @@ def create_app(
     app.include_router(documents_router)
     app.include_router(approvals_router)
     app.include_router(mcp_demo.router)
+    app.include_router(runs_router)
     # A route and not a mount: exactly this path, with every method.
     app.router.routes.append(Route(MCP_PATH, McpEndpoint()))
     app.add_exception_handler(RequestValidationError, _invalid_request)

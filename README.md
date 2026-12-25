@@ -203,6 +203,16 @@ server's `.env` needs.
 - Every night a `reset` service removes stored uploads and visitor-created queue items
   and restores the examples.
 
+## Run log
+
+`GET /demo/runs?skill=<slug>` returns the last runs of one feature as JSON
+(`contracts/runs.schema.json`): when, what came in, what went out, how long it took and
+whether it succeeded. The lab's index page fetches it from the browser, so this one
+path answers with CORS for that origin only. Nothing a visitor typed or uploaded
+appears in it, nor any name or address: each line is built from labels, counts, costs
+and the names of the bundled samples, and a test stores marker text in every free-text
+field and checks that none of it comes out.
+
 ## Configuration
 
 Settings come from environment variables. Copy `.env.example` to `.env` and fill it

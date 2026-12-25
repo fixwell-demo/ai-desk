@@ -8,6 +8,7 @@ JSON Schemas (draft 2020-12) of what the services send each other. All data is f
 | `ai-desk.triage.response.json` | The 201 and 200 answers of that endpoint |
 | `ai-desk.approval.item.json` | One item of the approval queue |
 | `ai-desk.approval.decision.json` | The body of `POST /api/v1/approvals/decisions` |
+| `runs.schema.json` | The hub's shape of `GET /demo/runs?skill=<slug>`: public, unsigned, no free text |
 
 ## Signing
 

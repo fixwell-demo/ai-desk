@@ -113,6 +113,7 @@ def build_settings(
     upload_dir: Path = UNUSED_UPLOAD_DIR,
     client_ip_header: str | None = None,
     public_base_url: str | None = None,
+    hub_origins: str = "",
 ) -> Settings:
     secrets = {name: SecretStr(value) for name, value in (hmac_secrets or {}).items()}
     # Every value that .env could supply is pinned. Above all the key: no test may
@@ -125,6 +126,7 @@ def build_settings(
         public_hosts=public_hosts,
         client_ip_header=client_ip_header,
         public_base_url=public_base_url,
+        hub_origins=hub_origins,
         environment=environment,
         anthropic_api_key=None,
         anthropic_model="claude-haiku-5-5",
@@ -158,6 +160,7 @@ def make_client(tmp_path: Path) -> Iterator[ClientFactory]:
         upload_dir: Path = tmp_path / "uploads",
         client_ip_header: str | None = None,
         public_base_url: str | None = None,
+        hub_origins: str = "",
         **mcp: str | None,
     ) -> TestClient:
         settings = build_settings(
@@ -171,6 +174,7 @@ def make_client(tmp_path: Path) -> Iterator[ClientFactory]:
             upload_dir=upload_dir,
             client_ip_header=client_ip_header,
             public_base_url=public_base_url,
+            hub_origins=hub_origins,
             **mcp,  # pyright: ignore[reportArgumentType]
         )
         client = TestClient(
