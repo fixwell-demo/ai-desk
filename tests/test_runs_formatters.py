@@ -9,16 +9,19 @@ from typing import Any, get_args
 from uuid import uuid4
 
 import pytest
+from pydantic import BaseModel
 from report_support import live_run
-from runs_support import NOW, extraction_row, triage_row
+from runs_support import NOW, extraction_row, filled, triage_row
 
+from ai_desk.documents.checks import Check
 from ai_desk.documents.samples import load_document_samples
+from ai_desk.documents.schemas import DocumentExtraction
 from ai_desk.evals.publish import ResistanceRun, TechniqueCount
 from ai_desk.runs import formatters
 from ai_desk.runs.mcp_log import McpCall
 from ai_desk.triage.agent import ErrorCode
-from ai_desk.triage.samples import load_samples
-from ai_desk.triage.schemas import Action, Category, Channel, Urgency
+from ai_desk.triage.samples import ToolCallSummary, load_samples
+from ai_desk.triage.schemas import Action, Category, Channel, Inquiry, TriageResult, Urgency
 
 SAMPLES = load_samples()
 DOCUMENTS = load_document_samples()
@@ -328,27 +331,27 @@ def test_no_stored_text_reaches_the_output(seed: int) -> None:
     def maybe(real: str) -> str:
         return random_.choice([real, junk()])
 
+    def text(path: str) -> str:
+        return junk()
+
+    def choice(path: str, options: tuple[Any, ...]) -> Any:
+        return maybe(random_.choice(options))
+
+    def flag(path: str) -> Any:
+        return random_.choice([True, False, None, junk()])
+
+    def stored(model: type[BaseModel]) -> dict[str, Any]:
+        return filled(model, text, choice=choice, flag=flag)
+
     status = random_.choice(["ok", "error", "refused"])
     triaged = triage_row(
         status=status,
         error_code=None if status == "ok" else maybe("timeout"),
         sample_id=random_.choice([None, junk(), *SAMPLES]),
         source_event_id=random_.choice([None, uuid4()]),
-        inquiry={
-            "channel": maybe("email"),
-            "subject": junk(),
-            "body": junk(),
-            "customer_email": junk(),
-        },
-        result={
-            "category": maybe("billing"),
-            "urgency": maybe("routine"),
-            "needs_human": random_.choice([True, False, junk()]),
-            "suggested_action": maybe("escalate"),
-            "summary": junk(),
-            "draft_reply": junk(),
-        },
-        tool_calls=[{"name": maybe("get_service_info"), "is_error": True, "input": junk()}],
+        inquiry=stored(Inquiry),
+        result=stored(TriageResult),
+        tool_calls=[stored(ToolCallSummary) | {"name": maybe("get_service_info"), "input": junk()}],
         model=junk(),
     )
     extracted = extraction_row(
@@ -356,14 +359,9 @@ def test_no_stored_text_reaches_the_output(seed: int) -> None:
         error_code=None if status == "ok" else maybe("api_error"),
         sample_id=random_.choice([None, junk(), *DOCUMENTS]),
         media_type=maybe("application/pdf"),
-        result={
-            "document_type": maybe("receipt"),
-            "vendor_name": junk(),
-            "customer_name": junk(),
-            "notes": junk(),
-            "line_items": [{"description": junk()}],
-        },
-        checks=[{"name": junk(), "passed": random_.choice([True, None, junk()]), "detail": junk()}],
+        result=stored(DocumentExtraction),
+        checks=[stored(Check)],
+        model=junk(),
     )
 
     runs = [
@@ -376,3 +374,22 @@ def test_no_stored_text_reaches_the_output(seed: int) -> None:
     for run in runs:
         _only_vocabulary(run.input)
         _only_vocabulary(run.output)
+
+
+class _Later(BaseModel):
+    count: int
+
+
+def test_a_field_of_a_type_that_cannot_be_marked_fails_loudly() -> None:
+    with pytest.raises(TypeError, match="_Later.count"):
+        filled(_Later, lambda path: path)
+
+
+def test_every_string_of_a_nested_model_is_marked() -> None:
+    result = filled(DocumentExtraction, lambda path: f"mark:{path}")
+
+    assert result["document_number"] == "mark:DocumentExtraction.document_number"
+    assert result["job_reference"] == "mark:DocumentExtraction.job_reference"
+    assert result["line_items"][0]["description"] == (
+        "mark:DocumentExtraction.line_items.description"
+    )
