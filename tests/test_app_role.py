@@ -19,6 +19,7 @@ from conftest import (
 )
 from documents_support import cassette, make_png
 from psycopg import errors
+from runs_support import SKILLS
 from signed import SECRETS, event, signed_get, signed_post
 from sqlalchemy import Engine, create_engine, make_url, text
 from sqlalchemy.exc import DBAPIError
@@ -398,4 +399,11 @@ def test_every_database_path_of_the_application(
     answered = triage.post("/api/mcp-demo/call", json=call)
     assert answered.json()["is_error"] is False, answered.text
     assert triage.post("/api/mcp-demo/proof").status_code == 200
+
+    for skill in SKILLS:
+        runs = triage.get("/demo/runs", params={"skill": skill})
+        assert runs.status_code == 200, runs.text
+        # The live runs above, read back.
+        assert bool(runs.json()["runs"]) == (skill != "voice-ai-receptionist"), skill
+
     assert routine.violations == extraction.violations == []

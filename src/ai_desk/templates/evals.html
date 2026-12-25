@@ -209,6 +209,7 @@
                   ["Technique", "Resisted"], injection.model.techniques) }}
     {% endif %}
     <p><a class="tap" href="{{ injection.readme_url }}">The injection set and what it leaves out (GitHub)</a></p>
+    <p><a class="tap" href="/demo/runs?skill=prompt-injection-tests">Last runs (JSON)</a></p>
   </section>
   {% endif %}
 {% endif %}
@@ -222,4 +223,5 @@
 </ul>
 {% endif %}
 <p><a class="tap" href="{{ readme_url }}">The dataset and its labelling rules (GitHub)</a></p>
+<p><a class="tap" href="/demo/runs?skill=llm-evaluation-suite">Last runs (JSON)</a></p>
 {% endblock %}

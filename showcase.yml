@@ -8,7 +8,7 @@ entries:
     try: Open the report page to see the first live run on 48 labelled inquiries, with accuracy per label and its interval, the urgency confusion matrix, cost per case and latency. The recorded responses are replayed in CI, which fails on a regression.
     source: src/ai_desk/evals/
     tests: tests/evals/
-    runs:
+    runs: https://ai.fixwelldemo.com/demo/runs?skill=llm-evaluation-suite
   - skill: ai-triage-agent
     title: Triage agent with tools and a human approval step
     status: live
@@ -16,7 +16,7 @@ entries:
     try: Pick a sample inquiry or write your own and see the category, urgency, the lookups the model made and the drafted reply. Then open the approval queue to see drafts waiting for a person. Decisions are recorded through a signed API for the operations app, which the tests cover.
     source: src/ai_desk/triage/
     tests: tests/triage/
-    runs:
+    runs: https://ai.fixwelldemo.com/demo/runs?skill=ai-triage-agent
   - skill: mcp-server
     title: MCP server with a read-only, least-privilege database role
     status: live
@@ -24,7 +24,7 @@ entries:
     try: Call a tool for each of the two demo companies, then run the permission attempts and watch PostgreSQL refuse every write and every read outside the two views. Or connect your own MCP client with the demo token shown on the page.
     source: src/ai_desk/mcp_server/
     tests: tests/test_mcp_role.py
-    runs:
+    runs: https://ai.fixwelldemo.com/demo/runs?skill=mcp-server
   - skill: prompt-injection-tests
     title: Prompt-injection test set and its results
     status: live
@@ -32,7 +32,7 @@ entries:
     try: Open the injection section of the evaluation page to see the six structural guarantees checked against a deliberately compromised answerer, and the model's resistance per technique in the first live run. You can also paste an attack into the triage page.
     source: evals/injection/
     tests: tests/evals/test_injection.py
-    runs:
+    runs: https://ai.fixwelldemo.com/demo/runs?skill=prompt-injection-tests
   - skill: document-extraction-ocr
     title: Photos and PDFs extracted into validated JSON
     status: live
@@ -40,7 +40,7 @@ entries:
     try: Pick the sample invoice whose total does not add up, or upload a photo or screenshot of your own document, and see the extracted fields next to it with the arithmetic checks.
     source: src/ai_desk/documents/
     tests: tests/documents/
-    runs:
+    runs: https://ai.fixwelldemo.com/demo/runs?skill=document-extraction-ocr
   - skill: voice-ai-receptionist
     title: Voice receptionist in the browser with barge-in
     status: planned
@@ -56,4 +56,4 @@ entries:
     try: Run the triage six times. The first five are live model runs. The sixth replays a stored run and says that you have used your live runs for this hour.
     source: src/ai_desk/triage/service.py
     tests: tests/api/test_triage_api.py
-    runs:
+    runs: https://ai.fixwelldemo.com/demo/runs?skill=llm-cost-controls

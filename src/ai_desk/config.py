@@ -23,6 +23,7 @@ HOST = re.compile(r"(?:[A-Za-z0-9.-]+|\[[0-9A-Fa-f:.]+\])(?::[0-9]{1,5})?")
 BASE_URL = re.compile(rf"(?:https|http)://(?:{HOST.pattern})")
 HEADER_NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
 DEFAULT_PUBLIC_HOSTS = "localhost,127.0.0.1"
+DEFAULT_HUB_ORIGINS = "https://fixwelldemo.com"
 PACKAGE_DIR = Path(__file__).resolve().parent
 REPOSITORY_REPORTS = Path(__file__).resolve().parents[2] / "reports"
 
@@ -50,6 +51,8 @@ class Settings(BaseSettings):
     # Where visitors reach the deployment, for the addresses its pages show. Unset: as the
     # request came in, which behind a proxy that ends TLS says http.
     public_base_url: str | None = Field(default=None, validation_alias="PUBLIC_BASE_URL")
+    # The origins whose pages may read /demo/runs from a browser, comma-separated.
+    hub_origins: str = Field(default=DEFAULT_HUB_ORIGINS, validation_alias="HUB_ORIGINS")
     # The request header in which a proxy in front names the visitor's address. Only for a
     # proxy that overwrites it: a visitor who can set it picks their own rate limit.
     client_ip_header: str | None = Field(default=None, validation_alias="CLIENT_IP_HEADER")
@@ -87,6 +90,7 @@ class Settings(BaseSettings):
         "reports_dir",
         "upload_dir",
         "public_hosts",
+        "hub_origins",
         mode="before",
     )
     @classmethod
@@ -139,6 +143,15 @@ class Settings(BaseSettings):
             raise ValueError("PUBLIC_HOSTS must be host names, comma-separated")
         return ",".join(names)
 
+    @field_validator("hub_origins")
+    @classmethod
+    def _origins(cls, value: str) -> str:
+        # As a browser sends them: lower case, and nothing after the host. No wildcard.
+        origins = [origin.strip().lower() for origin in value.split(",") if origin.strip()]
+        if not origins or not all(BASE_URL.fullmatch(origin) for origin in origins):
+            raise ValueError("HUB_ORIGINS must be origins such as https://<host>, comma-separated")
+        return ",".join(origins)
+
     @field_validator("client_ip_header")
     @classmethod
     def _header_name(cls, name: str | None) -> str | None:
@@ -166,6 +179,10 @@ class Settings(BaseSettings):
     @property
     def public_host_list(self) -> list[str]:
         return self.public_hosts.split(",")
+
+    @property
+    def hub_origin_list(self) -> list[str]:
+        return self.hub_origins.split(",")
 
     @field_validator("upload_dir")
     @classmethod

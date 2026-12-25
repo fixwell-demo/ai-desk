@@ -1,10 +1,12 @@
 """The Streamable HTTP endpoint at /mcp: stateless, answering in JSON."""
 
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from typing import Any
 from uuid import UUID
 
+from mcp.server.context import ServerMiddleware
 from mcp.server.mcpserver import MCPServer
 from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
 from mcp.server.transport_security import TransportSecuritySettings
@@ -53,7 +55,9 @@ def _has_port(host: str) -> bool:
 
 
 @asynccontextmanager
-async def build_service(settings: Settings) -> AsyncGenerator[McpService | None]:
+async def build_service(
+    settings: Settings, *, middleware: Sequence[ServerMiddleware[Any]] = ()
+) -> AsyncGenerator[McpService | None]:
     """The running server, or None unless both a database login and a token are configured."""
     url = settings.mcp_db_readonly_url
     tokens = configured_tokens(settings)
@@ -70,6 +74,7 @@ async def build_service(settings: Settings) -> AsyncGenerator[McpService | None]
         instructions=INSTRUCTIONS,
         log_level=None,
         subscriptions=False,
+        middleware=middleware,
     )
     tools.register(server, reader)
     # Building the SDK's own app is what creates the session manager; only that is used.
